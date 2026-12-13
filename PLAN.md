@@ -11,7 +11,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 (AAA-trailer look). Smooth on a **warm** iPhone is non-negotiable.
 
 ## Status (overwrite every session; a new chat resumes from here)
-**Where we are (13 Dec 20:30 CT):** S1 done. **S2 (look + sound) about 70% done.** Then S3 crew, S4 the run itself.
+**Where we are (13 Dec 15:10 CT):** S1 done. **S2 (look + sound) about 70% done.** Then S3 crew, S4 the run itself.
 Frame budget: steady 30 fps, every view <= 26 ms warm (cockpit measured 19.6 ms warm, so ~6 ms spare).
 
 | Piece | State | Still needed |
