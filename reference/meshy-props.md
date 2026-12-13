@@ -41,3 +41,13 @@ For the two marked *green*, replace "Worn matt black paint" in the style block w
 | `mk14-sight.glb` | WWII RAF Mk XIV bombsight sighting head: a compact grey-black box on a short column with a tilted rectangular glass reflector plate on top. |
 | `browning-303.glb` | Single WWII Browning .303 Mk II aircraft machine gun with perforated barrel jacket and an ammunition feed chute on the side. |
 | `fn20-seat.glb` | WWII Frazer-Nash FN20 rear turret gunner's seat with the twin spade-grip control handles in front of it. |
+
+## Crew (to replace the Whiskey 7 paratroopers; Claude re-rigs them with the Whiskey 7 Meshy pipeline)
+Meshy: Image to 3D, **A-pose**, remesh to **≈ 50k**, 2K textures, so the file stays under 30 MB. Faces mostly hidden by mask and goggles on purpose.
+**Figure style block** (paste after each line instead of the prop style block):
+`Full-body studio photograph of one man standing in an A-pose: arms straight and held out about 30 degrees from the body, palms facing in, facing the camera, feet shoulder-width apart, whole body in frame, plain seamless mid-grey backdrop, soft even studio light, realistic worn wartime kit. No props, no other people, no text, no badges with writing, no logos, no watermark.`
+| File | Figure line for Gemini (then the figure style block) |
+| --- | --- |
+| `crew-pilot.glb` | RAF Bomber Command pilot, 1944: brown leather Type C flying helmet with round earphone covers, rubber oxygen mask clipped on and covering the lower face, flying goggles pushed up on the helmet, sheepskin Irvin jacket with the fleece collar turned up, khaki battledress trousers, black 1941-pattern fleece-lined flying boots, parachute harness straps over the jacket, leather gauntlets. |
+| `crew-navigator.glb` | RAF Bomber Command navigator, 1944: brown leather flying helmet, oxygen mask hanging unclipped on one side, blue-grey RAF battledress blouse with sergeant's chevrons, yellow inflatable Mae West life vest over it, parachute harness, black flying boots, no gloves. |
+| `crew-gunner.glb` | RAF Bomber Command air gunner, 1944: bulky one-piece electrically heated flying suit in khaki-yellow canvas with zips and cable plug, brown leather flying helmet, oxygen mask clipped on, goggles over the eyes, Mae West life vest, parachute harness, black flying boots, heavy leather gauntlets. |
