@@ -119,15 +119,12 @@ function buildForwardSection(mats) {
   addBox(structGeos, 0.24, 0.22, 0.26, -0.14, 0.02, -5.32, 0.2, 0, 0, 4, 4, 4);
   addCyl(structGeos, 0.03, 0.04, 0.28, 12, 4, false, -0.14, 0.18, -5.28, -0.35);
 
-  // Navigator & wireless operator radio equipment racks (unchanged).
-  addBox(structGeos, 0.36, 0.42, 0.65, -0.78, 0.98, 0.65, 0, 0, 0, 4, 5, 6);
-  addBox(structGeos, 0.28, 0.30, 0.42, -0.76, 0.92, -0.60, 0, 0, 0, 4, 4, 4);
+  // Navigator's table and the radio stack are Meshy props now (lanc-cockpit-props.js).
 
   // 3. Aft floor (z = -1.25 to +2.45), nose step-down floor, main spar step, nav/radio desks, cushion.
   addBox(floorGeos, 1.72, 0.08, 3.70, 0, -0.04, 0.60, 0, 0, 0, 14, 2, 24);
   addBox(floorGeos, 1.38, 0.08, 2.2, 0, -0.34, -4.55, 0, 0, 0, 12, 2, 18);
   addBox(floorGeos, 1.66, 0.42, 0.28, 0, 0.18, 1.28, 0, 0, 0, 12, 5, 4);   // iconic Lancaster main spar step
-  addBox(floorGeos, 0.62, 0.06, 1.15, -0.62, 0.72, -0.58, 0, 0, 0, 8, 2, 12); // nav table
   addBox(floorGeos, 0.56, 0.06, 0.95, -0.64, 0.72, 0.65, 0, 0, 0, 6, 2, 10);  // wireless desk
   addBox(floorGeos, 0.68, 0.10, 1.25, -0.14, -0.24, -4.55, 0, 0, 0, 8, 2, 12); // bomb aimer's prone cushion
 
@@ -141,8 +138,8 @@ function buildForwardSection(mats) {
   blisterDome.translate(0, 0.46, -5.08);
   glassGeos.push(prep(blisterDome));
 
-  // 5. Aft wireless operator radio dial (cockpit dials now live in cockpit.glb).
-  addBox(dialGeos, 0.02, 0.10, 0.18, -0.59, 0.95, 0.65, 0, 0, 0, 1, 1, 1);
+  // 5. (radio dial now on the Meshy radio stack)
+  addBox(dialGeos, 0.001, 0.001, 0.001, 0, -5, 0, 0, 0, 0, 1, 1, 1);
 
   const addMerged = (geos, mat, name, cast) => {
     const merged = mergeGeometries(geos, false);

@@ -30,7 +30,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   (SCOUT-004). Route: **Meshy hero props** (owner's credits, `reference/meshy-props.md`, Claude fits them) + Claude's
   cockpit lighting pass (merged: bake no longer self-glows, metal sheen, subtler frost). Real cockpit 11.3 ms warm.
 - **13 Dec 17:45: first Meshy props in** (Claude): owner's instrument panel + control column + pilot's seat + engineer's panel + throttles, slimmed 28 MB → 0.6 MB each
-  (~20k tris), old baked panel face, yoke, seat, engineer panel + levers cut at load (`lanc-cockpit-props.js`). +10 draws, 535k tris at the seat view (cap 600k). Worn-metal detail on the baked
+  (~20k tris), old baked panel face, yoke, seat, engineer panel + levers cut at load; nav table + radio stack (Meshy) aft (`lanc-cockpit-props.js`). +10 draws, 535k tris at the seat view (cap 600k). Worn-metal detail on the baked
   walls/frames (`lanc-wear.js`, triplanar PaintedMetal014, +0 draws, 6 texture reads/pixel). Phone test pending.
 - **13 Dec 19:40: cockpit surroundings, code part** (Claude; owner: "panel up front, blank space around"): walls RAF interior
   green below the sills (`lanc-wear.js` repaint + night fill), `lanc-kit.js` = formers with lightening holes, pipes, cable looms,

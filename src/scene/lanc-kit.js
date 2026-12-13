@@ -12,7 +12,7 @@ const COL = {
   green: 0x56634a, black: 0x151617, metal: 0x3c3f41, red: 0x8a1812,
   yellow: 0xc29a1c, cable: 0x221f1a, canvas: 0x5a5440, brass: 0x7a6334,
 };
-const NAV_LAMP = new THREE.Vector3(-0.62, 1.05, -0.62);
+const NAV_LAMP = new THREE.Vector3(-0.55, 1.15, -0.75);   // lamp on the Meshy nav table
 
 // Inner skin half-width at height y: cockpit tub (z < -1.25, built in cockpit.glb) or aft round hull.
 function wallX(y, z) {
@@ -140,8 +140,6 @@ function build() {
   box(0.30, 0.22, 0.38, 0.62, 0.11, 0.05, COL.canvas, -0.06);
 
   // Aft: navigator's lamp, nav table edge lip, radio cabling, oxygen bottles low on the floor.
-  cyl(0.03, 0.08, NAV_LAMP.x, NAV_LAMP.y, NAV_LAMP.z, COL.black, 0, 0.6, 10);
-  box(0.62, 0.03, 0.02, -0.62, 0.76, -0.01, COL.black);
   for (const z of [0.9, 1.15]) cyl(0.07, 0.55, 0.70, 0.12, z, COL.black, Math.PI / 2, 0, 12);
 
   const merged = mergeGeometries(parts, false);

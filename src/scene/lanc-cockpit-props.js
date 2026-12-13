@@ -1,5 +1,5 @@
 // Hero props for the pilot's cockpit: the owner's Meshy AI models (instrument panel, control column, pilot's seat,
-// engineer's fuel panel, throttle quadrant),
+// engineer's fuel panel, throttle quadrant, nav table, radio stack),
 // slimmed for the phone (Draco, 1024 textures, ~20k tris each). They replace the baked Blender panel
 // face and yoke: cutBoxes() deletes the old geometry they cover, once, when cockpit.glb loads.
 import * as THREE from 'three';
@@ -17,6 +17,10 @@ export const PROPS = [
   { file: 'assets/models/meshy-engineer-panel.glb', name: 'meshyEngPanel', scale: 0.35, pos: [0.83, 0.88, -2.55], rotY: -Math.PI / 2, glow: 0.35 },
   // Throttle quadrant on the old pedestal (top y 0.68): 8 levers in a row across, pushed forward (turned 90°).
   { file: 'assets/models/meshy-throttles.glb', name: 'meshyThrottles', scale: 0.17, pos: [-0.02, 0.842, -2.86], rotY: Math.PI / 2, glow: 0 },
+  // Behind the curtain (aft hull): navigator's table + seat against the port wall, chair toward the aisle,
+  // and the wireless operator's T1154/R1155 stack on his desk, faces turned to the aisle so they read from forward.
+  { file: 'assets/models/meshy-nav-table.glb', name: 'meshyNavTable', scale: 0.6, pos: [-0.58, 0.572, -0.6], rotY: Math.PI / 2, glow: 0 },
+  { file: 'assets/models/meshy-radio.glb', name: 'meshyRadio', scale: 0.3, pos: [-0.79, 1.04, 0.65], rotY: Math.PI / 2, glow: 0.2 },
 ];
 
 // Old geometry the props cover (triangles wholly inside are dropped).
