@@ -25,6 +25,10 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 16:45: film look + radio voice merged** (Claude, owner OK'd stills): `src/core/film.js` = whole post chain in one full-screen pass + tiny bloom chain, "Night raid" grade, 2x MSAA (`?film=classic` old chain, `?ab` split, `?msaa=4`). `src/scene/sound-radio.js` = intercom / R/T voice filter (`?radio=mic` hold-to-talk). Owner to run hub: LOOK split, LISTEN radio, QUICK old vs new.
 - **13 Dec 16:50: NEON-005 merged** (2 rounds: mock-up + build): Blender cockpit, baked matt black, green UV dials,
   frosted canopy; 51 draws, 353k tris. Claude repair: glass colour map removed (sooty frost halo). Phone test pending.
+- **13 Dec 17:15:** owner: real cockpit reads as "Flight Simulator 98", not AAA. No free Lancaster interiors exist
+  (SCOUT-004). Route: **Meshy hero props** (owner's credits, `reference/meshy-props.md`, Claude fits them) + Claude's
+  cockpit lighting pass (merged: bake no longer self-glows, metal sheen, subtler frost). Real cockpit 11.3 ms warm.
+- **13 Dec 17:15: NEON-008 merged** (2 rounds): Blender-painted town Rudd with factory target + old town, 3D fires on it.
 - **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 
 ## The key lesson from Whiskey 7
@@ -102,6 +106,7 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-008 burning ground | Neon | 2 | none | merged 13 Dec; mock-up, then factory + old town + build |
 | NEON-005 cockpit look | Neon | 2 | 1 line: glass colour map off | merged 13 Dec; mock-up then build, honest ? on phone ms |
 | NEON-007 engine sound | Neon | 1 | none | merged 13 Dec; clean, measured levels/nodes, honest ? on the sound itself |
 | NEON-004 cockpit glazing | Neon | 1 | none | merged 13 Dec; in budget, honest; glass too milky (look fixed in S2) |
