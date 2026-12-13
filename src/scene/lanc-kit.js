@@ -115,7 +115,7 @@ function build() {
     tube(wallRun(s, 0.52, 0.12, -1.05, 2.3), 0.013, COL.yellow, 40, 6);
 
     // Junction boxes and conduits on the cockpit walls below the sill.
-    for (const [y, z, w, h] of [[0.48, -2.62, 0.10, 0.08], [0.74, -2.20, 0.14, 0.10], [0.42, -1.78, 0.08, 0.12]]) {
+    for (const [y, z, w, h] of [[0.74, -2.20, 0.14, 0.10], [0.42, -1.78, 0.08, 0.12]]) {
       const x = s * (wallX(y, z) - 0.07);
       box(0.05, h, w, x, y, z, COL.black, s * 0.25);
     }
@@ -125,11 +125,7 @@ function build() {
   tube([[0.46, 0.0, -3.30], [0.46, 0.60, -3.30], [0.47, 0.72, -3.18], [0.47, 0.72, -2.98], [0.46, 0.60, -2.92], [0.46, 0.05, -2.92]]
     .map((p) => new THREE.Vector3(...p)), 0.012, COL.yellow, 40, 6);
 
-  // Port wall behind the pilot: oxygen regulator (box + dial + hose), intercom box.
-  box(0.05, 0.16, 0.12, -0.90, 0.80, -1.95, COL.black);
-  cyl(0.032, 0.012, -0.872, 0.82, -1.95, COL.brass, 0, Math.PI / 2, 14);
-  tube([[-0.88, 0.72, -1.95], [-0.80, 0.55, -2.05], [-0.62, 0.45, -2.25], [-0.55, 0.50, -2.40]].map((p) => new THREE.Vector3(...p)), 0.011, COL.black, 24, 6);
-  box(0.06, 0.10, 0.08, -0.92, 0.62, -1.62, COL.black);
+  // (Pilot's oxygen regulator + intercom box: Meshy crew panel now, lanc-cockpit-props.js.)
 
   // Starboard behind the engineer: fire extinguisher in its clips, parachute stowage.
   cyl(0.042, 0.30, 0.84, 0.46, -1.80, COL.red, 0, 0, 12);

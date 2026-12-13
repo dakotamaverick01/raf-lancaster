@@ -1,6 +1,6 @@
 // Hero props for the pilot's cockpit: the owner's Meshy AI models (instrument panel, control column, pilot's seat,
 // engineer's fuel panel, throttle quadrant, nav table, radio stack,
-// Gee box, oxygen bottles),
+// Gee box, oxygen bottles, crew panels, fuse box),
 // slimmed for the phone (Draco, 1024 textures, ~20k tris each). They replace the baked Blender panel
 // face and yoke: cutBoxes() deletes the old geometry they cover, once, when cockpit.glb loads.
 import * as THREE from 'three';
@@ -25,6 +25,12 @@ export const PROPS = [
   // Gee indicator on a shelf above the nav table, screen toward the navigator; oxygen bottle rack on the starboard floor.
   { file: 'assets/models/meshy-gee.glb', name: 'meshyGee', scale: 0.27, pos: [-0.64, 1.28, -0.30], rotY: 0, glow: 0.35 },
   { file: 'assets/models/meshy-oxygen.glb', name: 'meshyOxygen', scale: 0.4, pos: [0.52, 0.113, 1.0], rotY: Math.PI / 2, glow: 0 },
+  // Wall dressing: crew oxygen/intercom panel at three stations (pilot port wall, engineer starboard, wireless op),
+  // an open fuse box on the port cockpit wall. Backs sit on the skin; faces point into the cabin.
+  { file: 'assets/models/meshy-crew-panel.glb', name: 'meshyCrewPanelPilot', scale: 0.18, pos: [-0.89, 0.75, -1.95], rotY: Math.PI / 2, glow: 0.2 },
+  { file: 'assets/models/meshy-crew-panel.glb', name: 'meshyCrewPanelEng', scale: 0.18, pos: [0.885, 0.75, -1.45], rotY: -Math.PI / 2, glow: 0.2 },
+  { file: 'assets/models/meshy-crew-panel.glb', name: 'meshyCrewPanelWop', scale: 0.18, pos: [-0.92, 1.1, 1.25], rotY: Math.PI / 2, glow: 0.2 },
+  { file: 'assets/models/meshy-fuse-box.glb', name: 'meshyFuseBox', scale: 0.17, pos: [-0.74, 0.5, -2.62], rotY: Math.PI / 2, glow: 0 },
 ];
 
 // Old geometry the props cover (triangles wholly inside are dropped).
