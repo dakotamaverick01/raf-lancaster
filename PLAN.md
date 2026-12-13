@@ -87,6 +87,7 @@ The owner pastes the Copy, never types numbers.
 | 13 Dec | Ground: **live 3D fires/smoke/markers on a Blender-painted ground picture** (rendered once). Video dropped: it saved nothing (13.8 vs 13.5 ms). `?ground=video` stays only as an old test. |
 | 13 Dec | **Budgets agreed** (table above). Every brief quotes its line; over budget = fix brief, not merge. Quick speed test (~2 min) for routine checks, full test at stage gates. |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
+| 13 Dec | Ride stays **60 fps**; each look pass must pay for itself (cockpit quick test ≤ 13.5 ms). 13.5 already holds 60 (limit 16.7); 12 was heat margin. |
 | 13 Dec | S2: 3 Neon lanes at once in two waves; interiors as Blender scripts with **baked shading** (mock-up stills first); engines **code-made** from Whiskey 7's sound bed. |
 
 ## Parked (decided the next day, never mid-stage)
