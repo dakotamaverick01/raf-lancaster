@@ -26,11 +26,23 @@
 <p class="how">Before each test: Low Power Mode off, not charging, phone held sideways. Tap a test, tap
 "board", then do what the box on screen says. At the end tap <b>Copy</b> and paste it in the chat.</p>
 
-<a class="test now" href="./?view=cockpit&amp;test=look&amp;secs=90">
+<a class="test now" href="./?view=cockpit&amp;test=look&amp;secs=120&amp;autores=0">
+  <div class="name">SLOW PATCH 1: cockpit, sound ON (finds what causes the slow patch)</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes · stays at 60 on purpose, so the slow patch shows</div>
+</a>
+<a class="test next" href="./?view=cockpit&amp;test=look&amp;secs=120&amp;autores=0&amp;nosound">
+  <div class="name">SLOW PATCH 2: same, sound OFF (straight after test 1, no break)</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes</div>
+</a>
+<a class="test next" href="./?view=cockpit&amp;test=still&amp;secs=120&amp;autores=0">
+  <div class="name">SLOW PATCH 3: same, sound ON, phone down (rules out where you look)</div>
+  <div class="meta"><span class="still">Put it down, don't touch</span> · 2 minutes</div>
+</a>
+<a class="test" href="./?view=cockpit&amp;test=look&amp;secs=90">
   <div class="name">LISTEN: the four Merlins from the cockpit (sound ON, ringer switch on, volume up)</div>
   <div class="meta"><span class="look">Look around slowly, listen</span> · 1½ minutes</div>
 </a>
-<a class="test next" href="./?view=rear&amp;test=look&amp;secs=60">
+<a class="test" href="./?view=rear&amp;test=look&amp;secs=60">
   <div class="name">LISTEN: rear turret (thinner engines, more wind)</div>
   <div class="meta"><span class="look">Look around slowly, listen</span> · 1 minute</div>
 </a>
