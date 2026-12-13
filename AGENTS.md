@@ -17,6 +17,11 @@ commands, open the scene in its browser and push branches.
    3. Runs `node tools/serve.mjs` and opens the brief's review links in its browser at
       **844×390** (an iPhone held sideways). Looks at the result and fixes what's wrong.
       Saves the screenshots the brief asks for to `review/NEON-NNN/` (JPG, ≤ 300 KB each).
+      **Show them as you go:** take each review shot as an Antigravity **screenshot artifact** (and a short browser
+      recording for anything that moves), so the owner can watch them appear in the conversation, and embed every
+      one in your **Walkthrough** artifact with one line saying what it shows. Where you changed how something
+      looks, show **before and after** side by side. The same files go in `review/NEON-NNN/` so Claude reviews the
+      same images. No personal paths, usernames or computer names in shots, file names or captions.
    4. Runs `node tools/check.mjs NEON-NNN` until it prints **PASS**.
    5. Writes `review/NEON-NNN/SELF-CHECK.md`: each line of the brief's "Done when" marked ✓ / ✗ / ?
       with the screenshot that shows it, and the readout numbers against the brief's budget. Be honest:
