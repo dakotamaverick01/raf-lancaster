@@ -17,7 +17,7 @@ Frame budget: steady 30 fps, every view <= 26 ms warm (cockpit measured 19.6 ms 
 | Piece | State | Still needed |
 | --- | --- | --- |
 | Cockpit (pilot) | Meshy panel, yoke, seat, engineer panel, throttles; worn metal, kit, green paint | phone look test; small fixes |
-| Cabin aft (nav, radio) | Meshy nav table, radio, Gee, oxygen, crew panels; starboard clutter | NEON-010 fill (spar, astrodome, bunk) |
+| Cabin aft (nav, radio) | Meshy nav table, radio, Gee, oxygen, crew panels; clutter; NEON-010 spar, stringers, astrodome, bunk, bulkhead door | phone look; `?view=aft` is ~750k tris (cap 600k, Meshy props seen end-on): trim if the speed test is slow |
 | Nose (bomb aimer) | NEON-009 merged: Blender nose, Mk XIV sight + glowing reticle; camera = aimer's eyes | phone look; Meshy Mk XIV head optional |
 | Rear turret | NEON-006 merged: Blender FN20 | Meshy Browning guns (lost in dark), crude ice cut-out |
 | Ground / sky / flak | town Rudd + factory, fires, searchlights, flak, bombers, markers | none for S2 |
@@ -26,7 +26,7 @@ Frame budget: steady 30 fps, every view <= 26 ms warm (cockpit measured 19.6 ms 
 | Crew | Whiskey 7 paratroopers (wrong kit) | S3: Meshy RAF aircrew, Claude rigs (needs Blender) |
 
 Not every station needs a full redo: there are only 4 camera spots (cockpit, nose, aft cabin, turret), and 3 are now built.
-**S2 done when:** NEON-010 merged, Browning guns in, owner's phone look pass on all 4 views, warm quick bench <= 26 ms.
+**S2 done when:** Browning guns in, owner's phone look pass on all 4 views, warm quick bench <= 26 ms.
 **Then:** S3 crew (7 men in RAF flying kit) -> S4 cuts + script beats + AI voices -> ship.
 
 ## The key lesson from Whiskey 7
@@ -106,6 +106,7 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-010 fill the fuselage | Neon | 2 | wired main.js; spar step stand-in removed | merged 13 Dec; +2 draws, +15k tris |
 | NEON-009 nose + Mk XIV | Neon | 2 | wired main.js; nose stand-ins removed; bomb aimer figure hidden in nose view (camera is his eyes) | merged 13 Dec |
 | NEON-008 burning ground | Neon | 2 | none | merged 13 Dec; mock-up, then factory + old town + build |
 | NEON-005 cockpit look | Neon | 2 | 1 line: glass colour map off | merged 13 Dec; mock-up then build, honest ? on phone ms |

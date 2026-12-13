@@ -113,7 +113,7 @@ function buildForwardSection(mats) {
 
   // 3. Aft floor (z = -1.25 to +2.45), nose step-down floor, main spar step, nav/radio desks, cushion.
   addBox(floorGeos, 1.72, 0.08, 3.70, 0, -0.04, 0.60, 0, 0, 0, 14, 2, 24);
-  addBox(floorGeos, 1.66, 0.42, 0.28, 0, 0.18, 1.28, 0, 0, 0, 12, 5, 4);   // iconic Lancaster main spar step
+  // Main spar step: now in aft-fuselage.glb (lanc-aft.js, NEON-010).
   addBox(floorGeos, 0.56, 0.06, 0.95, -0.64, 0.72, 0.65, 0, 0, 0, 6, 2, 10);  // wireless desk
 
   // 5. (radio dial now on the Meshy radio stack)
