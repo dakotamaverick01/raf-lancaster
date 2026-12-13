@@ -41,7 +41,9 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   the cut-out panel with four .303s (TR187); forward cockpit and nose painted **matt black** (dark interior);
   UV-lit green instrument glow; BBC 'F for Freddy' Berlin recording, 4 Sep 1943. Inside sizes not found: scale from
   the CC-BY 3-view drawing.
-- **Next:** owner's warm benches: nose live, then nose video; then the owner's warm-phone
+- **13 Dec 01:20: S1 numbers in.** Whole bomb run at full density: **13.5 ms** warm (budget 26; 60-fps line is 12).
+  Video ground saves nothing (13.8). Proposed budgets in the table; owner to agree; ground choice asked.
+- **Next (old):** owner's warm benches: nose live, then nose video; then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
 ## The key lesson from Whiskey 7
@@ -68,18 +70,20 @@ camera cut so nobody sees it. Measured as drawing time per frame on a phone that
 minutes: **ride ≤ 12 ms; bomb run ≤ 26 ms** (33 ms is the 30 fps limit; the gap is heat margin). Never a
 40-ish judder. The table below is the bomb run's 26 ms.
 
-| System | Budget ms | Measured ms (S1) |
+| System | Budget ms (proposed) | Measured ms, nose view, warm (S1) |
 | --- | --- | --- |
-| Inside (cockpit, nose, lights, shadow) | – | lights 1.8 · shadow 0.7 · textures 0.3 (rear view) |
-| Crew (7 men) | – | 0.7 (+0.7 CPU) |
-| Ground fires + smoke | – | – |
-| Searchlights | – | – |
-| Flak | – | – |
-| Target markers + incendiaries | – | – |
-| Other bombers | – | – |
-| Film look | – | 2.5 |
-| Spare (heat + future ideas) | ≥ 4.0 | – |
-| **Total** | **26.0** | 9 so far (rear view, inside + crew only, warm) |
+| Inside (cockpit, nose, lights, shadow, textures) | 3.0 | 1.2–1.5 (lights 0.5–1.6, shadow ~0, textures ~0.8) |
+| Crew (7 men) | 4.0 | 2.3–3.9 (+0.6 CPU). Lever: don't animate/draw men out of view |
+| Ground: city, fires, smoke | 2.5 | 0.1–1.3 live · video 1.4 CPU (its brightness sampling) |
+| Searchlights + half-res glow layer | 2.0 | 0.2–0.9 (half-res saves 3.3 ms vs full) |
+| Flak | 1.5 | 0–0.6 |
+| Target markers + incendiaries | 1.0 | 0.3 |
+| Other bombers | 1.5 | 0.2–0.8 |
+| Film look | 6.0 | 4.2–5.5 (the biggest single cost) |
+| Spare (heat, real models, sound, ideas) | 4.5 | – |
+| **Total** | **26.0** | **13.5 live · 13.8 video** (all on, load 1, pr 1.5) |
+
+Noise between runs is about ±2 ms. The cockpit view is re-measured after NEON-004 (real glass).
 
 Hard rules that apply from day one: **≤ 3 live lights, 1 shadow map** (flashes from fires, flak and
 searchlights are a cheap shader value, `ctx.flash`, not lights); pixel ratio 1.5; **big soft see-through
