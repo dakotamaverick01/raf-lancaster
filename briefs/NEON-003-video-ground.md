@@ -38,6 +38,7 @@ Blender can render fire and smoke at film quality that the phone could never dra
 - `review/NEON-003/*`
 
 ## Read first (don't change)
+- `reference/target-frames/` (the pictures and `NOTES.md`): the mood to aim for, and what in them is wrong
 - `AGENTS.md` (Blender route), `PLAN.md` (budgets), NEON-002's brief for where the ground sits
 - Whiskey 7's `tools/blender/` scripts for how a headless Blender script is laid out
 

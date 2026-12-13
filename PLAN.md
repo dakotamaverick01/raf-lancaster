@@ -12,8 +12,9 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 23:15:** briefs tightened (3 lights, `ctx.flash`, half-res glow). Ideas below sent to the owner;
   frame rate decided (60 ride / locked 30 bomb run). GitHub Pages still to switch on (owner: Settings → Pages → main).
 - **13 Dec 23:25:** Owner chose short/dense, crew-position cuts, video-ground A/B. NEON-003 written.
-- **13 Dec 23:25:** target frames + early sound decided. Owner can make the Gemini stills
-  (`reference/target-frames/PROMPTS.md`) any time.
+- **13 Dec 23:25:** target frames + early sound decided. 
+- **13 Dec 23:40:** target frames in `reference/target-frames/` (cockpit, nose, rear, coned) with accuracy
+  and cost notes in `NOTES.md`.
 - **13 Dec 06:00:** shot list + intercom script draft 1 in `reference/script/SHOT-LIST.md` (11 beats, 3:45; locks to 30 at 1:05). Owner reviewing.
 - **Next:** Owner starts **NEON-001** (stress test part 1). Then NEON-002 (part 2), then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
