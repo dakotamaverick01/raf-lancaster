@@ -1,20 +1,24 @@
 """
 Headless Blender 4.0 script to build a blacked-out WWII German industrial town
-("Swordfish") in 3D and bake two top-down 2048x2048 textures for bomb-ground.js:
+(target code name "Rudd") in 3D and bake two top-down 2048x2048 textures for
+src/scene/bomb-ground.js:
 
   1. assets/textures/ground/ground-color.jpg
-     Night base map: dark roofs, terraced streets, saw-tooth factory sheds,
-     rail yard with tracks, winding moonlit river with one bridge, gasometer,
-     chimneys, and scorched black burned-out areas. Strict blackout: zero
-     street lights or lit windows.
+     Night base map: dark roofs, twisty old-town core (curving streets, market
+     square, Gothic church with spire), dense terraces around it, newer
+     straighter streets only at the edges, winding moonlit river with one
+     bridge, rail yard with sidings into the 600x400 m Target Works (long
+     saw-tooth factory sheds, power house with 4 tall chimneys, gasometers),
+     and scorched black burned-out areas. Strict blackout: zero street lights
+     or lit windows.
 
   2. assets/textures/ground/ground-glow.jpg
      Greyscale fire-light & emissive map: tight 3D-lit fire spill with crisp
      building shadows, dark blacked-out districts between bright burning
-     patches, two major blazes at BLAZE_A / BLAZE_B, and speckled incendiary
-     carpets.
+     patches, two major blazes (BLAZE_A / BLAZE_B) and the densest incendiary
+     carpet on and just past the Target Works (creep-back along approach).
 
-Also renders two review stills for NEON-008 Push 1:
+Also renders two review stills:
   - review/NEON-008/mock-ground.jpg  (nose camera: height 950.36, pitch -0.34,
     yaw 0.12, 50 deg vertical FOV, 2.16:1 aspect, baked ground plane, no smoke)
   - review/NEON-008/mock-maps.jpg    (ground-color.jpg and ground-glow.jpg side by side)
@@ -23,6 +27,7 @@ Coordinate mapping (Blender top-down -> Three.js bomb-ground.js):
   GROUND_SIZE = 3800.0 (X in [-1900, 1900], Y in [-1900, 1900])
   Blender +X  <->  Three.js +X  (u = 1)
   Blender +Y  <->  Three.js -Z  (v = 1, ahead of the Lancaster)
+  Target Works center: (20, 920) in Blender <-> (20, -920) in Three.js
   BLAZE_A = (-160,  760) in Blender  <->  [-160,  -760] in Three.js
   BLAZE_B = ( 210, 1040) in Blender  <->  [ 210, -1040] in Three.js
 
@@ -59,20 +64,29 @@ SAMPLES_MOCK = int(os.environ.get("TG_SAMPLES_MOCK", "16"))
 
 GROUND_SIZE = 3800.0
 HALF = GROUND_SIZE * 0.5
-SEED = 19440319
+SEED = 19440324
+
+# Target Works (aiming point): ~600 x 400 m industrial plant on the south river bank
+# Centered right under the bomb-markers.js cascade cluster (Three.js x=20, z=-920).
+WORKS_CX, WORKS_CY = 20.0, 920.0
+WORKS_HW, WORKS_HH = 300.0, 200.0  # 600 x 400 m footprint
 
 # World-aligned major blazes (Blender XY <-> Three.js X, -Z)
+# BLAZE_A sits on the SW/approach edge of the works (creep-back); BLAZE_B on the NE/far edge.
 BLAZE_A = (-160.0, 760.0)
 BLAZE_B = (210.0, 1040.0)
 
-# Rail yard center & angle (runs across BLAZE_B toward ENE)
-RAIL_CX, RAIL_CY = 310.0, 1060.0
-RAIL_ANG = math.radians(16.0)
+# Rail yard east of the Target Works with sidings branching directly into the plant
+RAIL_CX, RAIL_CY = 620.0, 955.0
+RAIL_ANG = math.radians(10.0)
 RAIL_CA, RAIL_SA = math.cos(RAIL_ANG), math.sin(RAIL_ANG)
 
-# Gasometer & single bridge coordinates
-BRIDGE_X = -65.0
-GASOMETER_XY = (-340.0, 1005.0)
+# Single river bridge connecting the Target Works / south bank to the Altstadt (north bank)
+BRIDGE_X = -155.0
+
+# Twisty Old-Town core (Altstadt) across the river on the north bank
+OLDTOWN_CX, OLDTOWN_CY = -135.0, 1465.0
+OLDTOWN_R = 295.0
 
 # Nose seat camera (src/scene/lanc-inside.js: x=0.34, y=0.36, z=-4.82, yaw=0.12, pitch=-0.34)
 NOSE_POS = (0.34, 4.82, 950.36)
@@ -82,28 +96,29 @@ NOSE_VFOV_DEG = 50.0
 MOCK_W = 1296
 MOCK_H = 600  # 2.16 : 1
 
-# Well-spaced burning sites leaving dark blacked-out districts in between:
-# (x, y, radius, intensity, is_major)
+# Burning sites: BLAZE_A / BLAZE_B on and just past the Target Works, creep-back along approach (-Y),
+# plus scattered fires in the old town and southern quarters with dark blackout gaps between them.
 BURNING_SITES = [
-    # Two major blazes required by bomb-ground.js
-    (BLAZE_A[0], BLAZE_A[1], 145.0, 1.00, True),
-    (BLAZE_B[0], BLAZE_B[1], 140.0, 0.96, True),
-    # Distinct burning factory & terrace blocks in nose view (y = 950..1600)
-    (-520.0, 1290.0, 92.0, 0.82, False),
-    (-130.0, 1460.0, 86.0, 0.78, False),
-    (560.0, 1340.0, 96.0, 0.84, False),
-    (-760.0, 1060.0, 82.0, 0.72, False),
-    (810.0, 1180.0, 80.0, 0.68, False),
-    (220.0, 1580.0, 76.0, 0.65, False),
-    (-380.0, 1010.0, 72.0, 0.62, False),
-    # Mid-town & southern/aft districts (visible from cockpit, nose-wide, and rear turret)
-    (-460.0, 460.0, 88.0, 0.74, False),
-    (260.0, 520.0, 82.0, 0.70, False),
-    (-80.0, 180.0, 86.0, 0.72, False),
-    (-520.0, -140.0, 82.0, 0.66, False),
-    (320.0, -240.0, 86.0, 0.70, False),
-    (-180.0, -540.0, 80.0, 0.64, False),
-    (160.0, -760.0, 76.0, 0.60, False),
+    # Major blazes on the Target Works
+    (BLAZE_A[0], BLAZE_A[1], 148.0, 1.00, True),
+    (BLAZE_B[0], BLAZE_B[1], 144.0, 0.98, True),
+    # Secondary fires on the works, rail yard, and north-bank Altstadt
+    (40.0, 945.0, 105.0, 0.88, False),       # Center of Target Works
+    (-260.0, 1020.0, 86.0, 0.76, False),     # West gasometer / wharf edge
+    (520.0, 1010.0, 92.0, 0.78, False),      # Rail yard sidings
+    (-240.0, 1410.0, 92.0, 0.80, False),     # Altstadt near market square & church
+    (95.0, 1495.0, 84.0, 0.74, False),       # East Altstadt
+    (-560.0, 1340.0, 82.0, 0.70, False),     # NW industrial terraces
+    (590.0, 1390.0, 84.0, 0.72, False),      # NE rail district
+    # Creep-back fires along the approach (south of the Target Works, visible in nose-wide & rear)
+    (-90.0, 520.0, 96.0, 0.78, False),
+    (165.0, 565.0, 88.0, 0.74, False),
+    (-380.0, 440.0, 82.0, 0.68, False),
+    (-40.0, 210.0, 90.0, 0.72, False),
+    (260.0, 160.0, 80.0, 0.64, False),
+    (-420.0, -140.0, 82.0, 0.64, False),
+    (190.0, -280.0, 84.0, 0.66, False),
+    (-160.0, -560.0, 78.0, 0.60, False),
 ]
 
 
@@ -111,19 +126,19 @@ BURNING_SITES = [
 # River & district spatial helpers
 # ---------------------------------------------------------------------------
 def river_center_y(x):
-    """Winding river running W-E across the industrial town (clearly visible in nose view)."""
+    """Winding river flowing W-E right along the northern edge of the Target Works."""
     t = x / HALF
     return (
-        1180.0
-        + 155.0 * math.sin(t * 2.5 + 0.45)
-        - 70.0 * math.sin(t * 5.0 - 0.6)
-        + 80.0 * t
+        1185.0
+        + 120.0 * math.sin(t * 2.4 + 0.35)
+        - 55.0 * math.sin(t * 5.2 - 0.5)
+        + 70.0 * t
     )
 
 
 def river_half_width(x):
     t = x / HALF
-    return 54.0 + 13.0 * math.sin(t * 3.3 + 0.7)
+    return 54.0 + 12.0 * math.sin(t * 3.1 + 0.6)
 
 
 def dist_to_river(x, y):
@@ -133,16 +148,29 @@ def dist_to_river(x, y):
     return abs(y - ry) / math.sqrt(1.0 + slope * slope)
 
 
+def in_target_works(x, y, pad=0.0):
+    return (
+        abs(x - WORKS_CX) < (WORKS_HW + pad)
+        and abs(y - WORKS_CY) < (WORKS_HH + pad)
+    )
+
+
 def in_rail_yard(x, y, pad=0.0):
     dx = x - RAIL_CX
     dy = y - RAIL_CY
     lx = dx * RAIL_CA + dy * RAIL_SA
     ly = -dx * RAIL_SA + dy * RAIL_CA
-    return abs(lx) < (560.0 + pad) and abs(ly) < (108.0 + pad)
+    return abs(lx) < (460.0 + pad) and abs(ly) < (110.0 + pad)
 
 
-def near_gasometer(x, y, r=74.0):
-    return math.hypot(x - GASOMETER_XY[0], y - GASOMETER_XY[1]) < r
+def in_old_town(x, y, pad=0.0):
+    return math.hypot(x - OLDTOWN_CX, y - OLDTOWN_CY) < (OLDTOWN_R + pad)
+
+
+def in_market_square(x, y, pad=0.0):
+    dx = x - (OLDTOWN_CX + 10.0)
+    dy = y - (OLDTOWN_CY - 8.0)
+    return abs(dx) < (46.0 + pad) and abs(dy) < (38.0 + pad)
 
 
 def fire_proximity(x, y):
@@ -158,11 +186,11 @@ def fire_proximity(x, y):
 
 def town_density(x, y):
     dx = x * 0.90
-    dy = (y - 460.0) * 0.74
+    dy = (y - 480.0) * 0.74
     r = math.hypot(dx, dy)
-    if r > 1560.0:
+    if r > 1580.0:
         return 0.0
-    return max(0.0, min(1.0, (1560.0 - r) / 540.0))
+    return max(0.0, min(1.0, (1580.0 - r) / 540.0))
 
 
 # ---------------------------------------------------------------------------
@@ -260,7 +288,7 @@ def add_cylinder(bm, cx, cy, z0, r_bot, r_top, h, segs=18, cap_top=True):
         bm.faces.new([bot[i], bot[ni], top[ni], top[i]])
 
 
-def add_gasometer(bm, cx, cy, z0, radius=44.0, height=34.0):
+def add_gasometer(bm, cx, cy, z0, radius=42.0, height=34.0):
     """Industrial cylindrical gas holder with outer guide frame standards & crown."""
     add_cylinder(bm, cx, cy, z0, radius, radius, height, segs=28, cap_top=True)
     add_cylinder(bm, cx, cy, z0 + height, radius * 0.90, radius * 0.84, 5.0, segs=28, cap_top=True)
@@ -269,6 +297,30 @@ def add_gasometer(bm, cx, cy, z0, radius=44.0, height=34.0):
         px = cx + math.cos(a) * (radius + 3.0)
         py = cy + math.sin(a) * (radius + 3.0)
         add_box(bm, px, py, z0, 3.0, 3.0, height + 10.0, a)
+
+
+def add_church(bm, cx, cy, z0, angle=0.0):
+    """Gothic German town church: pitched nave, transept, and tall pointed spire."""
+    ca, sa = math.cos(angle), math.sin(angle)
+    # Nave & transept
+    add_pitched_block(bm, cx, cy, z0, 54.0, 22.0, 16.0, 10.0, angle)
+    tx, ty = _rot(6.0, 0.0, cx, cy, ca, sa)
+    add_pitched_block(bm, tx, ty, z0, 36.0, 16.0, 15.0, 9.0, angle + math.pi * 0.5)
+    # West tower + octagonal pointed spire
+    wx, wy = _rot(-24.0, 0.0, cx, cy, ca, sa)
+    add_box(bm, wx, wy, z0, 16.0, 16.0, 42.0, angle)
+    add_cylinder(bm, wx, wy, z0 + 42.0, 7.2, 0.6, 36.0, segs=8, cap_top=True)
+
+
+def add_polyline_road(bm, pts, width, z0=0.14, h=0.15):
+    """Build a continuous curved street ribbon along a list of (x, y) points."""
+    for i in range(len(pts) - 1):
+        x0, y0 = pts[i]
+        x1, y1 = pts[i + 1]
+        xm, ym = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
+        seg_len = math.hypot(x1 - x0, y1 - y0) + width * 0.32
+        ang = math.atan2(y1 - y0, x1 - x0)
+        add_box(bm, xm, ym, z0, seg_len, width, h, ang)
 
 
 def bm_to_object(bm, name, mat, collection):
@@ -339,12 +391,10 @@ def make_water_mat(for_glow=False):
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
     if for_glow:
-        # Keep river dark; only subtle reflection right beside fires
         bsdf.inputs["Base Color"].default_value = (0.045, 0.045, 0.045, 1.0)
         bsdf.inputs["Roughness"].default_value = 0.26
         spec = 0.35
     else:
-        # Faint cool moonlit river sheen
         bsdf.inputs["Base Color"].default_value = (0.036, 0.062, 0.115, 1.0)
         bsdf.inputs["Roughness"].default_value = 0.24
         spec = 0.65
@@ -379,36 +429,34 @@ def make_emission_mat(name, rgb=(1.0, 1.0, 1.0), strength=4.0):
 
 
 # ---------------------------------------------------------------------------
-# Build the 3D industrial town
+# Build the 3D German industrial town ("Rudd")
 # ---------------------------------------------------------------------------
 def build_town(col, glow_pass=False):
     rng = random.Random(SEED)
 
     if not glow_pass:
-        # Dark blackout night palette with readable tonal separation under moonlight
         m_ground = make_bsdf_mat("Ground", (0.016, 0.019, 0.025), roughness=0.94, spec=0.10, noise_scale=0.008, noise_var=0.45)
         m_scorch = make_bsdf_mat("Scorched", (0.002, 0.002, 0.003), roughness=0.98, spec=0.04)
-        m_street = make_bsdf_mat("Streets", (0.026, 0.030, 0.038), roughness=0.72, spec=0.28)
+        m_street = make_bsdf_mat("Streets", (0.028, 0.032, 0.040), roughness=0.72, spec=0.28)
         m_ballast = make_bsdf_mat("Ballast", (0.018, 0.017, 0.018), roughness=0.94, spec=0.12)
         m_rail = make_bsdf_mat("SteelRail", (0.125, 0.140, 0.165), roughness=0.30, spec=0.75)
         m_concrete = make_bsdf_mat("Concrete", (0.056, 0.062, 0.074), roughness=0.68, spec=0.36)
-        m_factory = make_bsdf_mat("FactoryRoof", (0.048, 0.054, 0.068), roughness=0.64, spec=0.40)
+        m_factory = make_bsdf_mat("FactoryRoof", (0.050, 0.056, 0.070), roughness=0.62, spec=0.42)
         m_terrace = make_bsdf_mat("TerraceRoof", (0.040, 0.042, 0.052), roughness=0.76, spec=0.28)
-        m_metal = make_bsdf_mat("IndustrialMetal", (0.072, 0.080, 0.096), roughness=0.44, spec=0.60)
+        m_metal = make_bsdf_mat("IndustrialMetal", (0.074, 0.082, 0.098), roughness=0.44, spec=0.60)
         m_ruin = make_bsdf_mat("BurnedRuin", (0.005, 0.005, 0.006), roughness=0.96, spec=0.06)
         m_core = make_bsdf_mat("ScorchCore", (0.003, 0.002, 0.002), roughness=0.98, spec=0.04)
         m_water = make_water_mat(for_glow=False)
     else:
-        # Neutral albedo for crisp 3D fire-light spill & shadows in greyscale
         m_ground = make_bsdf_mat("G_Ground", (0.18, 0.18, 0.18), roughness=0.92, spec=0.08)
         m_scorch = make_bsdf_mat("G_Scorch", (0.14, 0.14, 0.14), roughness=0.95, spec=0.06)
         m_street = make_bsdf_mat("G_Street", (0.28, 0.28, 0.28), roughness=0.72, spec=0.20)
         m_ballast = make_bsdf_mat("G_Ballast", (0.18, 0.18, 0.18), roughness=0.92, spec=0.08)
-        m_rail = make_bsdf_mat("G_Rail", (0.62, 0.62, 0.62), roughness=0.32, spec=0.65)
+        m_rail = make_bsdf_mat("G_Rail", (0.64, 0.64, 0.64), roughness=0.32, spec=0.65)
         m_concrete = make_bsdf_mat("G_Concrete", (0.38, 0.38, 0.38), roughness=0.70, spec=0.28)
-        m_factory = make_bsdf_mat("G_Factory", (0.40, 0.40, 0.40), roughness=0.64, spec=0.35)
+        m_factory = make_bsdf_mat("G_Factory", (0.42, 0.42, 0.42), roughness=0.62, spec=0.38)
         m_terrace = make_bsdf_mat("G_Terrace", (0.34, 0.34, 0.34), roughness=0.76, spec=0.22)
-        m_metal = make_bsdf_mat("G_Metal", (0.52, 0.52, 0.52), roughness=0.42, spec=0.55)
+        m_metal = make_bsdf_mat("G_Metal", (0.54, 0.54, 0.54), roughness=0.42, spec=0.55)
         m_ruin = make_bsdf_mat("G_Ruin", (0.26, 0.26, 0.26), roughness=0.88, spec=0.12)
         m_core = make_emission_mat("G_FireCore", (1.0, 1.0, 1.0), strength=2.6)
         m_water = make_water_mat(for_glow=True)
@@ -416,60 +464,16 @@ def build_town(col, glow_pass=False):
     # 1. Ground plane
     make_plane("Ground", GROUND_SIZE, 0.0, m_ground, col)
 
-    # 2. Scorched black burned patches around active & earlier bomb hits
+    # 2. Scorched black burned patches around active blazes & earlier hits
     bm_scorch = bmesh.new()
     for fx, fy, rad, inten, is_major in BURNING_SITES:
         if dist_to_river(fx, fy) < river_half_width(fx) + 18.0:
             continue
-        sr = rad * (1.35 if is_major else 1.05)
+        sr = rad * (1.35 if is_major else 1.02)
         add_cylinder(bm_scorch, fx, fy, 0.03, sr, sr, 0.08, segs=22, cap_top=True)
-    # Extra burned-out craters/soot scars (dark in color, unlit in glow)
-    for sx, sy, sr in [(-310.0, 1340.0, 88.0), (140.0, 1360.0, 76.0), (-640.0, 860.0, 82.0), (490.0, 760.0, 86.0)]:
-        if dist_to_river(sx, sy) > river_half_width(sx) + 22.0:
-            add_cylinder(bm_scorch, sx, sy, 0.03, sr, sr, 0.08, segs=18, cap_top=True)
     bm_to_object(bm_scorch, "ScorchedAreas", m_scorch, col)
 
-    # 3. Organic European street network (arterials + varied district streets, zero lights)
-    bm_st = bmesh.new()
-    # Bridge north-south arterial road
-    add_box(bm_st, BRIDGE_X, 460.0, 0.14, 24.0, 2900.0, 0.15, 0.0)
-    # Diagonal industrial & ring avenues
-    add_box(bm_st, -260.0, 840.0, 0.14, 2900.0, 20.0, 0.15, math.radians(-22.0))
-    add_box(bm_st, 220.0, 620.0, 0.14, 2800.0, 20.0, 0.15, math.radians(24.0))
-    add_box(bm_st, 0.0, 1480.0, 0.14, 2700.0, 18.0, 0.15, math.radians(-5.0))
-    add_box(bm_st, 0.0, 640.0, 0.14, 2800.0, 18.0, 0.15, math.radians(4.0))
-    # Secondary neighborhood streets (irregular spacing so it never looks like a uniform waffle)
-    x_streets = [-1380, -1180, -960, -780, -590, -420, -250, 95, 275, 470, 660, 870, 1080, 1290]
-    y_streets = [-940, -750, -570, -390, -210, -30, 155, 345, 515, 700, 875, 1340, 1520, 1690]
-    for gx in x_streets:
-        add_box(bm_st, gx, 380.0, 0.13, 12.0, 2850.0, 0.14, math.radians(rng.uniform(-1.5, 1.5)))
-    for gy in y_streets:
-        add_box(bm_st, 0.0, gy, 0.13, 3000.0, 12.0, 0.14, math.radians(rng.uniform(-1.5, 1.5)))
-    bm_to_object(bm_st, "Streets", m_street, col)
-
-    # 4. Rail yard with fan of parallel tracks
-    bm_yard = bmesh.new()
-    add_box(bm_yard, RAIL_CX, RAIL_CY, 0.22, 1140.0, 215.0, 0.30, RAIL_ANG)
-    for dist_m, ln in [(-960.0, 860.0), (960.0, 860.0)]:
-        wx = RAIL_CX + dist_m * RAIL_CA
-        wy = RAIL_CY + dist_m * RAIL_SA
-        add_box(bm_yard, wx, wy, 0.22, ln, 46.0, 0.30, RAIL_ANG)
-    bm_to_object(bm_yard, "RailBallast", m_ballast, col)
-
-    bm_rails = bmesh.new()
-    for i in range(-6, 7):
-        ly = i * 15.5
-        wx = RAIL_CX - ly * RAIL_SA
-        wy = RAIL_CY + ly * RAIL_CA
-        track_len = 1080.0 - abs(i) * 44.0
-        add_box(bm_rails, wx, wy, 0.55, track_len, 2.4, 0.65, RAIL_ANG)
-    for ly in (-10.0, 10.0):
-        wx = RAIL_CX - ly * RAIL_SA
-        wy = RAIL_CY + ly * RAIL_CA
-        add_box(bm_rails, wx, wy, 0.55, 2900.0, 2.4, 0.65, RAIL_ANG)
-    bm_to_object(bm_rails, "RailTracks", m_rail, col)
-
-    # 5. Winding river + embankments + ONE bridge
+    # 3. Winding river + embankments + ONE bridge
     bm_riv = bmesh.new()
     bm_emb = bmesh.new()
     segs = 96
@@ -497,10 +501,13 @@ def build_town(col, glow_pass=False):
         for s in (-1.0, 1.0):
             add_box(bm_emb, xm + nx * (hw + 6.0) * s, ym + ny * (hw + 6.0) * s, 0.0, seg_len, 11.0, 4.2, ang)
 
-    # ONE prominent bridge across the river at BRIDGE_X
+    # Concrete wharf/quay along the Target Works river frontage
+    add_box(bm_emb, WORKS_CX + 10.0, WORKS_CY + WORKS_HH + 18.0, 0.0, 560.0, 32.0, 3.4, math.radians(4.0))
+
+    # ONE prominent bridge across the river at BRIDGE_X leading straight into the Altstadt
     by = river_center_y(BRIDGE_X)
     bhw = river_half_width(BRIDGE_X)
-    span = bhw * 2.0 + 46.0
+    span = bhw * 2.0 + 48.0
     add_box(bm_emb, BRIDGE_X, by, 5.0, 26.0, span, 3.2, 0.0)
     add_box(bm_emb, BRIDGE_X - 11.5, by, 8.2, 2.5, span, 3.8, 0.0)
     add_box(bm_emb, BRIDGE_X + 11.5, by, 8.2, 2.5, span, 3.8, 0.0)
@@ -508,229 +515,412 @@ def build_town(col, glow_pass=False):
         add_box(bm_emb, BRIDGE_X, by + py_off, 0.0, 32.0, 10.0, 6.0, 0.0)
     bm_to_object(bm_emb, "RiverBanksAndBridge", m_concrete, col)
 
-    # 6. Factory sheds with saw-tooth roofs, varied terraced streets, burned ruins, gasometer, chimneys
+    # 4. Rail yard + parallel tracks + sidings branching directly into the Target Works
+    bm_yard = bmesh.new()
+    # Target Works concrete/gravel industrial apron (600 x 400 m)
+    add_box(bm_yard, WORKS_CX, WORKS_CY, 0.16, WORKS_HW * 2.0, WORKS_HH * 2.0, 0.20, 0.0)
+    # Main rail yard ballast east of the works
+    add_box(bm_yard, RAIL_CX, RAIL_CY, 0.22, 960.0, 210.0, 0.30, RAIL_ANG)
+    for dist_m, ln in [(-820.0, 740.0), (840.0, 820.0)]:
+        wx = RAIL_CX + dist_m * RAIL_CA
+        wy = RAIL_CY + dist_m * RAIL_SA
+        if wx > WORKS_CX + WORKS_HW - 40.0 or wy < WORKS_CY - WORKS_HH:
+            add_box(bm_yard, wx, wy, 0.22, ln, 46.0, 0.30, RAIL_ANG)
+    bm_to_object(bm_yard, "RailBallastAndWorksApron", m_ballast, col)
+
+    bm_rails = bmesh.new()
+    for i in range(-6, 7):
+        ly = i * 15.0
+        wx = RAIL_CX - ly * RAIL_SA
+        wy = RAIL_CY + ly * RAIL_CA
+        track_len = 920.0 - abs(i) * 38.0
+        add_box(bm_rails, wx, wy, 0.55, track_len, 2.4, 0.65, RAIL_ANG)
+    # Mainline double tracks running away to ENE & WSW south of the works
+    for ly in (-10.0, 10.0):
+        wx = RAIL_CX + 580.0 * RAIL_CA - ly * RAIL_SA
+        wy = RAIL_CY + 580.0 * RAIL_SA + ly * RAIL_CA
+        add_box(bm_rails, wx, wy, 0.55, 1650.0, 2.4, 0.65, RAIL_ANG)
+    # 4 industrial sidings branching off the rail yard directly into the Target Works between sheds
+    for s_idx, sy_target in enumerate([1055.0, 965.0, 875.0, 785.0]):
+        pts = [
+            (RAIL_CX - 260.0, RAIL_CY - 45.0 + (s_idx - 1.5) * 26.0),
+            (WORKS_CX + WORKS_HW + 20.0, sy_target + (s_idx - 1.5) * 8.0),
+            (WORKS_CX + 80.0, sy_target),
+            (WORKS_CX - 180.0, sy_target),
+        ]
+        add_polyline_road(bm_rails, pts, 3.0, z0=0.52, h=0.60)
+    bm_to_object(bm_rails, "RailTracksAndSidings", m_rail, col)
+
+    # 5. Organic German street network (twisty Altstadt + radial/ring terraces + straighter outer edges)
+    bm_st = bmesh.new()
+
+    # Altstadt Market Square (Marktplatz)
+    add_box(bm_st, OLDTOWN_CX + 10.0, OLDTOWN_CY - 8.0, 0.16, 86.0, 70.0, 0.16, math.radians(-8.0))
+
+    # Medieval Wallring (curving ring boulevard around the Old Town)
+    ring_pts = []
+    for k in range(37):
+        a = (math.tau * k) / 36.0
+        r = OLDTOWN_R + 28.0 * math.sin(a * 2.0 + 0.5) + 16.0 * math.cos(a * 3.0 - 0.4)
+        px = OLDTOWN_CX + math.cos(a) * r * 1.12
+        py = OLDTOWN_CY + math.sin(a) * r * 0.88
+        if dist_to_river(px, py) > river_half_width(px) + 12.0:
+            ring_pts.append((px, py))
+    if len(ring_pts) > 2:
+        add_polyline_road(bm_st, ring_pts, 18.0)
+
+    # Curving medieval streets radiating from the Market Square (Altstadt)
+    old_streets = []
+    for k in range(7):
+        base_a = (math.tau * k) / 7.0 + 0.22
+        pts = []
+        for s_i in range(9):
+            dist_s = 32.0 + s_i * 42.0
+            wiggle = 0.24 * math.sin(s_i * 0.72 + k * 1.7)
+            px = OLDTOWN_CX + 10.0 + math.cos(base_a + wiggle) * dist_s * 1.10
+            py = OLDTOWN_CY - 8.0 + math.sin(base_a + wiggle) * dist_s * 0.90
+            if dist_to_river(px, py) < river_half_width(px) + 10.0:
+                break
+            pts.append((px, py))
+        if len(pts) >= 2:
+            old_streets.append(pts)
+            add_polyline_road(bm_st, pts, 11.5)
+
+    # Bridge approach curving from Altstadt Market Square down across the single bridge and south
+    bridge_road_n = [
+        (OLDTOWN_CX + 10.0, OLDTOWN_CY - 12.0),
+        (OLDTOWN_CX - 10.0, OLDTOWN_CY - 115.0),
+        (BRIDGE_X + 6.0, river_center_y(BRIDGE_X) + river_half_width(BRIDGE_X) + 20.0),
+    ]
+    add_polyline_road(bm_st, bridge_road_n, 20.0)
+    bridge_road_s = [
+        (BRIDGE_X, river_center_y(BRIDGE_X) - river_half_width(BRIDGE_X) - 18.0),
+        (BRIDGE_X - 18.0, 960.0),
+        (-285.0, 740.0),
+        (-240.0, 480.0),
+        (-160.0, 180.0),
+        (-210.0, -180.0),
+        (-180.0, -640.0),
+        (-140.0, -1100.0),
+    ]
+    add_polyline_road(bm_st, bridge_road_s, 20.0)
+
+    # Curving radial & ring avenues across the mid-ring south and north of the river
+    radial_roads = []
+    # South-bank organic hub around (-90, 320)
+    scx, scy = -90.0, 320.0
+    for r_rad in (240.0, 460.0, 710.0):
+        c_pts = []
+        for k in range(33):
+            a = math.radians(-170.0 + k * (340.0 / 32.0))
+            rr = r_rad + 32.0 * math.sin(a * 2.0 + r_rad * 0.01)
+            px = scx + math.cos(a) * rr * 1.18
+            py = scy + math.sin(a) * rr * 0.92
+            if py > river_center_y(px) - river_half_width(px) - 24.0:
+                if len(c_pts) >= 2:
+                    radial_roads.append(c_pts)
+                    add_polyline_road(bm_st, c_pts, 14.5)
+                c_pts = []
+                continue
+            if in_target_works(px, py, 14.0) or in_rail_yard(px, py, 14.0):
+                if len(c_pts) >= 2:
+                    radial_roads.append(c_pts)
+                    add_polyline_road(bm_st, c_pts, 14.5)
+                c_pts = []
+                continue
+            c_pts.append((px, py))
+        if len(c_pts) >= 2:
+            radial_roads.append(c_pts)
+            add_polyline_road(bm_st, c_pts, 14.5)
+
+    for k in range(8):
+        ang = math.radians(-165.0 + k * 44.0)
+        pts = []
+        for s_i in range(13):
+            d = 40.0 + s_i * 95.0
+            curve = 0.14 * math.sin(s_i * 0.45 + k)
+            px = scx + math.cos(ang + curve) * d * 1.15
+            py = scy + math.sin(ang + curve) * d * 0.95
+            if abs(px) > 1550.0 or py < -1120.0 or py > river_center_y(px) - river_half_width(px) - 22.0:
+                break
+            if in_target_works(px, py, 12.0) or in_rail_yard(px, py, 12.0):
+                break
+            pts.append((px, py))
+        if len(pts) >= 2:
+            radial_roads.append(pts)
+            add_polyline_road(bm_st, pts, 14.0)
+
+    # Outer newer straighter streets ONLY at the outer edges (west, east, far north, far south)
+    outer_segments = [
+        # West outer suburb
+        [(-1450, 960), (-920, 960)], [(-1450, 780), (-900, 780)], [(-1450, 600), (-880, 600)],
+        [(-1320, 420), (-1320, 1080)], [(-1120, 420), (-1120, 1080)], [(-940, 460), (-940, 1080)],
+        # East outer suburb
+        [(940, 1340), (1460, 1340)], [(940, 1520), (1460, 1520)],
+        [(1060, 1240), (1060, 1680)], [(1260, 1240), (1260, 1680)],
+        [(920, 420), (1420, 420)], [(920, 240), (1420, 240)], [(1080, 80), (1080, 640)], [(1280, 80), (1280, 640)],
+        # Far north outer suburb
+        [(-920, 1640), (-560, 1640)], [(360, 1660), (920, 1660)],
+    ]
+    for seg in outer_segments:
+        add_polyline_road(bm_st, seg, 12.0)
+
+    bm_to_object(bm_st, "Streets", m_street, col)
+
+    # 6. Architecture meshes
     bm_factory = bmesh.new()
     bm_terrace = bmesh.new()
     bm_ruin = bmesh.new()
     bm_core = bmesh.new()
     bm_metal = bmesh.new()
 
-    # Large industrial factory complexes with prominent saw-tooth roofs
-    hero_factories = [
-        # BLAZE_A heavy works
-        (-190.0, 750.0, 185.0, 88.0, 14.0, 7.0, 6, math.radians(-4.0)),
-        (-55.0, 855.0, 150.0, 72.0, 13.0, 6.5, 5, 0.0),
-        (-335.0, 810.0, 160.0, 74.0, 13.0, 6.5, 5, math.radians(6.0)),
-        # North-bank industrial works (clearly visible in nose view!)
-        (-520.0, 1310.0, 200.0, 92.0, 15.0, 7.5, 7, math.radians(-8.0)),
-        (-280.0, 1380.0, 175.0, 78.0, 14.0, 7.0, 6, math.radians(-4.0)),
-        (-125.0, 1475.0, 165.0, 74.0, 14.0, 6.8, 5, 0.0),
-        (560.0, 1350.0, 205.0, 88.0, 15.0, 7.2, 7, RAIL_ANG),
-        (320.0, 1420.0, 165.0, 76.0, 14.0, 6.5, 5, RAIL_ANG),
-        (110.0, 1400.0, 150.0, 70.0, 13.0, 6.2, 5, math.radians(5.0)),
-        (-760.0, 1070.0, 175.0, 80.0, 14.0, 6.8, 6, math.radians(10.0)),
-        (800.0, 1200.0, 170.0, 78.0, 14.0, 6.5, 5, RAIL_ANG),
-        # Mid & south industrial works
-        (-450.0, 480.0, 180.0, 82.0, 14.0, 6.8, 6, math.radians(-6.0)),
-        (250.0, 530.0, 170.0, 76.0, 13.0, 6.5, 5, RAIL_ANG),
-        (-95.0, 190.0, 165.0, 74.0, 13.0, 6.5, 5, 0.0),
-        (330.0, -230.0, 175.0, 78.0, 14.0, 6.8, 6, math.radians(-12.0)),
+    # -----------------------------------------------------------------------
+    # 6A. THE TARGET WORKS (600 x 400 m industrial plant on the river bank)
+    #     Long saw-tooth-roofed sheds, power house with 4 tall chimneys,
+    #     two gasometers, storage tanks, and sidings off the rail yard.
+    # -----------------------------------------------------------------------
+    works_sheds = [
+        # Long parallel saw-tooth factory halls (between the rail sidings!)
+        (WORKS_CX + 55.0,  WORKS_CY + 145.0, 250.0, 56.0, 15.0, 7.5, 8, 0.0),  # North riverfront assembly hall
+        (WORKS_CX - 155.0, WORKS_CY + 142.0, 150.0, 52.0, 14.0, 7.0, 5, 0.0),  # NW turbine shop
+        (WORKS_CX + 60.0,  WORKS_CY + 55.0,  265.0, 58.0, 15.0, 7.5, 9, 0.0),  # Main central saw-tooth hall
+        (WORKS_CX + 55.0,  WORKS_CY - 35.0,  255.0, 54.0, 15.0, 7.2, 8, 0.0),  # South machining hall
+        (WORKS_CX + 45.0,  WORKS_CY - 125.0, 235.0, 52.0, 14.0, 6.8, 7, 0.0),  # Foundry & forge hall
+        (WORKS_CX - 165.0, WORKS_CY - 115.0, 160.0, 56.0, 14.0, 7.0, 5, 0.0),  # SW warehouse (near BLAZE_A)
+        (WORKS_CX + 235.0, WORKS_CY + 115.0, 115.0, 48.0, 14.0, 6.5, 4, 0.0),  # NE despatch shed (near BLAZE_B)
     ]
-    for fx, fy, sx, sy, wh, th, bays, ang in hero_factories:
-        if dist_to_river(fx, fy) < river_half_width(fx) + 34.0 or in_rail_yard(fx, fy) or near_gasometer(fx, fy):
-            continue
+    for fx, fy, sx, sy, wh, th, bays, ang in works_sheds:
         fp = fire_proximity(fx, fy)
-        if fp > 0.65 and rng.random() < 0.50:
-            add_hollow_ruin(bm_ruin, bm_core, fx, fy, 0.0, sx * 0.90, sy * 0.90, wh * 0.80, ang)
+        # Keep most saw-tooth roofs intact so the plant's industrial silhouette is unmistakable;
+        # burn out the roof on 1-2 hit bays near BLAZE_A / BLAZE_B.
+        if fp > 0.78 and rng.random() < 0.45:
+            add_hollow_ruin(bm_ruin, bm_core, fx, fy, 0.0, sx * 0.94, sy * 0.94, wh * 0.85, ang)
         else:
             add_sawtooth_shed(bm_factory, fx, fy, 0.0, sx, sy, wh, th, bays, ang)
 
-    # Freight & engine sheds flanking the rail yard
-    for lx in (-390.0, -140.0, 135.0, 390.0):
-        for ly in (-128.0, 128.0):
+    # Power house (tall pitched turbine/boiler hall + 4 tall tapered chimneys in a row)
+    ph_x, ph_y = WORKS_CX - 145.0, WORKS_CY + 30.0
+    add_pitched_block(bm_factory, ph_x, ph_y, 0.0, 125.0, 52.0, 22.0, 9.0, 0.0)
+    add_box(bm_factory, ph_x, ph_y - 36.0, 0.0, 108.0, 22.0, 16.0, 0.0)  # Boiler house annex
+    for ci in range(4):
+        chx = ph_x - 42.0 + ci * 28.0
+        chy = ph_y - 52.0
+        add_cylinder(bm_metal, chx, chy, 0.0, 7.5, 3.8, 74.0 + (ci % 2) * 5.0, segs=16, cap_top=True)
+
+    # Two prominent gasometers + companion tanks at the west end of the Target Works
+    add_gasometer(bm_metal, WORKS_CX - 255.0, WORKS_CY + 60.0, 0.0, radius=44.0, height=34.0)
+    add_gasometer(bm_metal, WORKS_CX - 258.0, WORKS_CY - 32.0, 0.0, radius=31.0, height=28.0)
+    for ox, oy, tr in [(-210.0, 120.0, 16.0), (-268.0, 132.0, 14.0), (-195.0, -45.0, 15.0)]:
+        add_cylinder(bm_metal, WORKS_CX + ox, WORKS_CY + oy, 0.0, tr, tr, 18.0, segs=18, cap_top=True)
+
+    # Freight & locomotive sheds flanking the rail yard
+    for lx in (-280.0, -40.0, 210.0):
+        for ly in (-124.0, 124.0):
             wx = RAIL_CX + lx * RAIL_CA - ly * RAIL_SA
             wy = RAIL_CY + lx * RAIL_SA + ly * RAIL_CA
-            if dist_to_river(wx, wy) < river_half_width(wx) + 30.0:
+            if dist_to_river(wx, wy) < river_half_width(wx) + 28.0 or in_target_works(wx, wy, 10.0):
                 continue
-            fp = fire_proximity(wx, wy)
-            if fp > 0.58:
-                add_hollow_ruin(bm_ruin, bm_core, wx, wy, 0.0, 152.0, 32.0, 11.0, RAIL_ANG)
+            if fire_proximity(wx, wy) > 0.62:
+                add_hollow_ruin(bm_ruin, bm_core, wx, wy, 0.0, 145.0, 30.0, 11.0, RAIL_ANG)
             else:
-                add_sawtooth_shed(bm_factory, wx, wy, 0.0, 158.0, 34.0, 11.0, 4.8, 5, RAIL_ANG)
+                add_sawtooth_shed(bm_factory, wx, wy, 0.0, 152.0, 32.0, 11.0, 4.8, 5, RAIL_ANG)
 
-    # Secondary industrial sheds in yards
-    for _ in range(90):
-        cx = rng.uniform(-1450.0, 1450.0)
-        cy = rng.uniform(-780.0, 1650.0)
-        if town_density(cx, cy) < 0.22:
-            continue
-        if dist_to_river(cx, cy) < river_half_width(cx) + 42.0 or in_rail_yard(cx, cy, 35.0) or near_gasometer(cx, cy, 88.0):
-            continue
-        if abs(cx - BRIDGE_X) < 42.0:
-            continue
-        sx = rng.uniform(68.0, 136.0)
-        sy = rng.uniform(32.0, 58.0)
-        wh = rng.uniform(10.0, 15.0)
-        bays = rng.randint(3, 6)
-        ang = rng.choice([0.0, math.pi * 0.5, RAIL_ANG, math.radians(-18.0)])
-        fp = fire_proximity(cx, cy)
-        if fp > 0.62 and rng.random() < 0.55:
-            add_hollow_ruin(bm_ruin, bm_core, cx, cy, 0.0, sx * 0.88, sy * 0.88, wh * 0.78, ang)
+    # -----------------------------------------------------------------------
+    # 6B. TWISTY OLD-TOWN CORE (Altstadt): Market Square, Gothic Church with
+    #     spire, and dense narrow pitched houses lining every curving street
+    # -----------------------------------------------------------------------
+    # Gothic church facing the Market Square
+    add_church(bm_terrace, OLDTOWN_CX - 48.0, OLDTOWN_CY + 28.0, 0.0, angle=math.radians(12.0))
+    # Town hall (Rathaus) on the opposite side of the Market Square
+    add_pitched_block(bm_terrace, OLDTOWN_CX + 62.0, OLDTOWN_CY - 22.0, 0.0, 46.0, 24.0, 15.0, 8.0, math.radians(-8.0))
+
+    def place_house(px, py, length, depth, ang, is_oldtown=False):
+        if abs(px) > HALF - 160.0 or abs(py) > HALF - 160.0:
+            return
+        if dist_to_river(px, py) < river_half_width(px) + 24.0:
+            return
+        if in_target_works(px, py, 16.0) or in_rail_yard(px, py, 20.0):
+            return
+        if in_market_square(px, py, 10.0):
+            return
+        # Keep clear of the church footprint
+        if math.hypot(px - (OLDTOWN_CX - 48.0), py - (OLDTOWN_CY + 28.0)) < 40.0:
+            return
+        wh = rng.uniform(10.0, 15.0) if is_oldtown else rng.uniform(9.0, 14.5)
+        rh = rng.uniform(5.0, 7.8) if is_oldtown else rng.uniform(3.8, 5.8)
+        fp = fire_proximity(px, py)
+        if fp > 0.56 and rng.random() < (0.45 + 0.45 * fp):
+            add_hollow_ruin(bm_ruin, bm_core, px, py, 0.0, length * 0.92, depth, wh * 0.80, ang)
         else:
-            add_sawtooth_shed(bm_factory, cx, cy, 0.0, sx, sy, wh, rng.uniform(4.2, 6.8), bays, ang)
+            add_pitched_block(bm_terrace, px, py, 0.0, length, depth, wh, rh, ang)
 
-    # Varied terraced street quarters (irregular parcels, varied angles, row-houses & inner sheds)
-    for ix in range(len(x_streets) - 1):
-        for iy in range(len(y_streets) - 1):
-            x0, x1 = x_streets[ix], x_streets[ix + 1]
-            y0, y1 = y_streets[iy], y_streets[iy + 1]
-            cx, cy = 0.5 * (x0 + x1), 0.5 * (y0 + y1)
-            bw, bh = (x1 - x0) - 24.0, (y1 - y0) - 24.0
-            if bw < 60.0 or bh < 60.0:
-                continue
-            dens = town_density(cx, cy)
-            if dens < 0.14 or rng.random() > (0.25 + 0.75 * dens):
-                continue
-            if dist_to_river(cx, cy) < river_half_width(cx) + 62.0 or in_rail_yard(cx, cy, 50.0) or near_gasometer(cx, cy, 92.0):
-                continue
-            if abs(cx - BRIDGE_X) < 52.0:
-                continue
+    # Line both sides of every curving Altstadt street with tight narrow gable houses
+    for pts in old_streets:
+        for i in range(len(pts) - 1):
+            x0, y0 = pts[i]
+            x1, y1 = pts[i + 1]
+            seg_len = math.hypot(x1 - x0, y1 - y0)
+            ang = math.atan2(y1 - y0, x1 - x0)
+            nx, ny = -math.sin(ang), math.cos(ang)
+            n_houses = max(1, int(seg_len / 24.0))
+            for h_i in range(n_houses):
+                t = (h_i + 0.5) / n_houses
+                bx = x0 + (x1 - x0) * t
+                by = y0 + (y1 - y0) * t
+                for side in (-1.0, 1.0):
+                    dep = rng.uniform(14.0, 19.0)
+                    off = 12.5 + dep * 0.5
+                    place_house(
+                        bx + nx * off * side,
+                        by + ny * off * side,
+                        rng.uniform(17.0, 26.0),
+                        dep,
+                        ang + rng.uniform(-0.10, 0.10),
+                        is_oldtown=True,
+                    )
 
-            # Mix block archetypes: 0 = row-house terraces, 1 = L/U courtyard block, 2 = dense parallel rows
-            archetype = rng.choices([0, 1, 2], weights=[0.42, 0.36, 0.22])[0]
-            block_ang = math.radians(rng.uniform(-4.5, 4.5))
-            if cy > river_center_y(cx):
-                block_ang += math.radians(-6.0 if cx < 0 else 8.0)
+    # Fill interior wedges of the Altstadt with clustered medieval roofs (organic, no grid)
+    for _ in range(210):
+        a = rng.uniform(0.0, math.tau)
+        r = (rng.random() ** 0.62) * (OLDTOWN_R - 18.0)
+        px = OLDTOWN_CX + math.cos(a) * r * 1.10
+        py = OLDTOWN_CY + math.sin(a) * r * 0.88
+        ang = a + math.pi * 0.5 + rng.uniform(-0.35, 0.35)
+        place_house(px, py, rng.uniform(18.0, 34.0), rng.uniform(13.0, 19.0), ang, is_oldtown=True)
 
-            parts = []
-            if archetype == 0:
-                # 2 or 3 parallel terraced rows with varied lengths
-                n_rows = 3 if bh > 130.0 else 2
-                for r_i in range(n_rows):
-                    ry_off = -bh * 0.36 + (bh * 0.72) * (r_i / max(1, n_rows - 1))
-                    # Split row into 2 terraced segments with varied heights
-                    split = rng.uniform(-0.15, 0.15) * bw
-                    l1 = bw * 0.5 + split - 4.0
-                    l2 = bw * 0.5 - split - 4.0
-                    parts.append((-bw * 0.5 + l1 * 0.5, ry_off, l1, rng.uniform(16.0, 22.0), 0.0))
-                    parts.append((bw * 0.5 - l2 * 0.5, ry_off, l2, rng.uniform(16.0, 22.0), 0.0))
-            elif archetype == 1:
-                # Partial perimeter block (2 or 3 wings + an inner workshop shed)
-                dep = rng.uniform(18.0, 23.0)
-                wings = [
-                    (0.0, -bh * 0.5 + dep * 0.5, bw * rng.uniform(0.82, 0.98), dep, 0.0),
-                    (0.0, bh * 0.5 - dep * 0.5, bw * rng.uniform(0.82, 0.98), dep, 0.0),
-                    (-bw * 0.5 + dep * 0.5, 0.0, bh - 2 * dep, dep, math.pi * 0.5),
-                    (bw * 0.5 - dep * 0.5, 0.0, bh - 2 * dep, dep, math.pi * 0.5),
-                ]
-                for w_spec in wings:
-                    if rng.random() > 0.24:
-                        parts.append(w_spec)
-                # Inner courtyard shed
-                if rng.random() < 0.65:
-                    parts.append((rng.uniform(-16, 16), rng.uniform(-14, 14), bw * 0.36, bh * 0.24, 0.0))
-            else:
-                # Vertical terraced rows along N-S street
-                n_cols = 3 if bw > 135.0 else 2
-                for c_i in range(n_cols):
-                    rx_off = -bw * 0.36 + (bw * 0.72) * (c_i / max(1, n_cols - 1))
-                    parts.append((rx_off, 0.0, bh * rng.uniform(0.76, 0.94), rng.uniform(17.0, 22.0), math.pi * 0.5))
-
-            ca_b, sa_b = math.cos(block_ang), math.sin(block_ang)
-            for ox, oy, slen, sdep, sang in parts:
-                wx, wy = _rot(ox, oy, cx, cy, ca_b, sa_b)
-                if dist_to_river(wx, wy) < river_half_width(wx) + 26.0:
+    # -----------------------------------------------------------------------
+    # 6C. DENSE TERRACES AROUND THE OLD TOWN & SOUTH BANK (following curves)
+    # -----------------------------------------------------------------------
+    for pts in radial_roads:
+        for i in range(len(pts) - 1):
+            x0, y0 = pts[i]
+            x1, y1 = pts[i + 1]
+            seg_len = math.hypot(x1 - x0, y1 - y0)
+            if seg_len < 18.0:
+                continue
+            ang = math.atan2(y1 - y0, x1 - x0)
+            nx, ny = -math.sin(ang), math.cos(ang)
+            n_t = max(1, int(seg_len / 44.0))
+            for t_i in range(n_t):
+                t = (t_i + 0.5) / n_t
+                bx = x0 + (x1 - x0) * t
+                by = y0 + (y1 - y0) * t
+                if town_density(bx, by) < 0.15:
                     continue
-                wh = rng.uniform(9.0, 15.5)
-                rh = rng.uniform(3.8, 6.2)
-                fp = fire_proximity(wx, wy)
-                if fp > 0.54 and rng.random() < (0.45 + 0.45 * fp):
-                    add_hollow_ruin(bm_ruin, bm_core, wx, wy, 0.0, slen * 0.94, sdep, wh * 0.80, block_ang + sang)
-                else:
-                    add_pitched_block(bm_terrace, wx, wy, 0.0, slen * 0.96, sdep, wh, rh, block_ang + sang)
+                for side in (-1.0, 1.0):
+                    if rng.random() < 0.15:
+                        continue
+                    dep = rng.uniform(16.0, 22.0)
+                    off = 15.0 + dep * 0.5
+                    place_house(
+                        bx + nx * off * side,
+                        by + ny * off * side,
+                        rng.uniform(34.0, 56.0),
+                        dep,
+                        ang + rng.uniform(-0.04, 0.04),
+                        is_oldtown=False,
+                    )
 
-    # Prominent gasometer + companion storage tanks
-    add_gasometer(bm_metal, GASOMETER_XY[0], GASOMETER_XY[1], 0.0, radius=44.0, height=34.0)
-    for ox, oy, tr in [(-70.0, -48.0, 18.0), (-22.0, -68.0, 16.0), (58.0, -46.0, 20.0)]:
-        tx, ty = GASOMETER_XY[0] + ox, GASOMETER_XY[1] + oy
-        if dist_to_river(tx, ty) > river_half_width(tx) + 22.0:
-            add_cylinder(bm_metal, tx, ty, 0.0, tr, tr, 18.0, segs=20, cap_top=True)
+    # Dense mid-ring terraced clusters north of the river (outside Altstadt) & south bank
+    for _ in range(340):
+        a = rng.uniform(0.0, math.tau)
+        r = rng.uniform(220.0, 1180.0)
+        # Center cluster around the town's organic core
+        if rng.random() < 0.42:
+            px = OLDTOWN_CX + math.cos(a) * (OLDTOWN_R + rng.uniform(35.0, 620.0)) * 1.15
+            py = OLDTOWN_CY + math.sin(a) * (OLDTOWN_R + rng.uniform(35.0, 380.0)) * 0.72
+            ang = a + math.pi * 0.5 + rng.uniform(-0.18, 0.18)
+        else:
+            px = scx + math.cos(a) * r * 1.12
+            py = scy + math.sin(a) * r * 0.90
+            ang = a + math.pi * 0.5 + rng.uniform(-0.16, 0.16)
+        if town_density(px, py) < 0.18 or in_old_town(px, py, 16.0):
+            continue
+        # Occasional industrial workshop shed mixed into the working-class terrace belt
+        if rng.random() < 0.14 and dist_to_river(px, py) > river_half_width(px) + 42.0 and not in_target_works(px, py, 30.0) and not in_rail_yard(px, py, 30.0):
+            add_sawtooth_shed(bm_factory, px, py, 0.0, rng.uniform(68.0, 115.0), rng.uniform(30.0, 48.0), 11.0, 4.8, rng.randint(3, 5), ang)
+        else:
+            place_house(px, py, rng.uniform(36.0, 74.0), rng.uniform(16.0, 22.0), ang, is_oldtown=False)
 
-    # Tall tapered industrial chimneys
-    chimneys = [
-        (-255.0, 775.0, 68.0),
-        (-95.0, 820.0, 62.0),
-        (-470.0, 1270.0, 74.0),
-        (-310.0, 1340.0, 64.0),
-        (135.0, 1355.0, 66.0),
-        (520.0, 1300.0, 72.0),
-        (640.0, 1210.0, 60.0),
-        (-710.0, 1060.0, 66.0),
-        (360.0, 910.0, 58.0),
-        (-420.0, 510.0, 64.0),
-        (210.0, 505.0, 60.0),
-        (-135.0, 175.0, 58.0),
-    ]
-    for chx, chy, chh in chimneys:
+    # -----------------------------------------------------------------------
+    # 6D. NEWER STRAIGHTER STREETS ONLY AT THE OUTER EDGES
+    # -----------------------------------------------------------------------
+    for seg in outer_segments:
+        (x0, y0), (x1, y1) = seg
+        seg_len = math.hypot(x1 - x0, y1 - y0)
+        ang = math.atan2(y1 - y0, x1 - x0)
+        nx, ny = -math.sin(ang), math.cos(ang)
+        n_b = max(2, int(seg_len / 68.0))
+        for i in range(n_b):
+            t = (i + 0.5) / n_b
+            bx = x0 + (x1 - x0) * t
+            by = y0 + (y1 - y0) * t
+            for side in (-1.0, 1.0):
+                if rng.random() < 0.25:
+                    continue
+                dep = rng.uniform(16.0, 20.0)
+                place_house(bx + nx * (14.0 + dep * 0.5) * side, by + ny * (14.0 + dep * 0.5) * side, rng.uniform(42.0, 62.0), dep, ang)
+
+    # Extra industrial chimneys outside the main power house
+    for chx, chy, chh in [(-530.0, 1320.0, 62.0), (580.0, 1360.0, 64.0), (-390.0, 460.0, 58.0), (240.0, 520.0, 56.0)]:
         if dist_to_river(chx, chy) > river_half_width(chx) + 18.0:
-            add_cylinder(bm_metal, chx, chy, 0.0, 7.2, 3.8, chh, segs=14, cap_top=True)
+            add_cylinder(bm_metal, chx, chy, 0.0, 6.8, 3.5, chh, segs=14, cap_top=True)
 
     bm_to_object(bm_factory, "FactorySheds", m_factory, col)
-    bm_to_object(bm_terrace, "TerracedStreets", m_terrace, col)
+    bm_to_object(bm_terrace, "TerracedTownAndAltstadt", m_terrace, col)
     bm_to_object(bm_ruin, "BurnedRuins", m_ruin, col)
     bm_to_object(bm_core, "FireCores", m_core, col)
-    bm_to_object(bm_metal, "GasometerAndChimneys", m_metal, col)
+    bm_to_object(bm_metal, "GasometersAndChimneys", m_metal, col)
 
-    # 7. Glow-pass-only lights, blaze cores, and incendiary carpets
+    # 7. Glow-pass-only fire lights, blaze pockets, and incendiary carpets
     if glow_pass:
         bm_blazes = bmesh.new()
         for idx, (fx, fy, rad, inten, is_major) in enumerate(BURNING_SITES):
-            # Tight, low fire point light: lights immediate blocks & casts long dark shadows
-            # while leaving unburned districts dark.
             ld = bpy.data.lights.new(f"FireLight_{idx}", type="POINT")
             ld.color = (1.0, 1.0, 1.0)
-            ld.energy = (1.9e6 if is_major else 4.8e5) * inten
+            ld.energy = (2.0e6 if is_major else 4.8e5) * inten
             ld.shadow_soft_size = rad * 0.24
             lo = bpy.data.objects.new(f"FireLight_{idx}", ld)
-            lo.location = (fx, fy, 24.0 if is_major else 17.0)
+            lo.location = (fx, fy, 25.0 if is_major else 17.0)
             col.objects.link(lo)
 
-            # Irregular burning building pockets inside the blaze
-            n_pockets = 10 if is_major else 4
+            n_pockets = 11 if is_major else 4
             for _ in range(n_pockets):
                 ang = rng.uniform(0.0, math.tau)
-                d = (rng.random() ** 0.78) * rad * (0.55 if is_major else 0.42)
+                d = (rng.random() ** 0.78) * rad * (0.56 if is_major else 0.42)
                 px = fx + math.cos(ang) * d
                 py = fy + math.sin(ang) * d
                 if dist_to_river(px, py) < river_half_width(px) + 6.0:
                     continue
-                psx = rng.uniform(14.0, 36.0) if is_major else rng.uniform(10.0, 24.0)
+                psx = rng.uniform(14.0, 38.0) if is_major else rng.uniform(10.0, 24.0)
                 psy = rng.uniform(12.0, 30.0) if is_major else rng.uniform(9.0, 20.0)
                 add_box(bm_blazes, px, py, 2.5, psx, psy, 2.0, rng.uniform(0.0, math.pi))
-        bm_to_object(bm_blazes, "BlazeCores", make_emission_mat("BlazeCoreEmis", (1.0, 1.0, 1.0), strength=4.0), col)
+        bm_to_object(bm_blazes, "BlazeCores", make_emission_mat("BlazeCoreEmis", (1.0, 1.0, 1.0), strength=4.2), col)
 
-        # Incendiary carpet: dense speckled sheets of crisp white-orange dots in stick-drop swaths
+        # Incendiary carpets: densest on & just past the Target Works, with creep-back along approach (-Y)
         bm_inc = bmesh.new()
         swaths = [
-            # Prominent carpets in the nose view (like reference/target-frames/nose.jpg)
-            (-260.0, 1080.0, 220.0, 95.0, math.radians(-14.0), 420),
-            (360.0, 1260.0, 240.0, 105.0, math.radians(16.0), 440),
-            (-150.0, 770.0, 200.0, 95.0, math.radians(-10.0), 310),
-            (220.0, 1040.0, 200.0, 95.0, math.radians(18.0), 300),
-            (-580.0, 1290.0, 180.0, 85.0, math.radians(-18.0), 210),
-            (620.0, 1340.0, 180.0, 85.0, math.radians(14.0), 210),
-            (-100.0, 1470.0, 190.0, 85.0, math.radians(-8.0), 190),
-            # Mid & aft town carpets (for rear turret & wide views)
-            (-360.0, 480.0, 210.0, 95.0, math.radians(-15.0), 200),
-            (240.0, 460.0, 190.0, 90.0, math.radians(12.0), 170),
-            (-180.0, -240.0, 210.0, 95.0, math.radians(-20.0), 160),
-            (220.0, -320.0, 190.0, 90.0, math.radians(15.0), 150),
+            # Densest carpet directly across the Target Works (BLAZE_A -> center -> BLAZE_B)
+            (WORKS_CX, WORKS_CY + 20.0, 300.0, 150.0, math.radians(12.0), 620),
+            (BLAZE_B[0] + 40.0, BLAZE_B[1] + 55.0, 240.0, 115.0, math.radians(14.0), 420),
+            (BLAZE_A[0] - 20.0, BLAZE_A[1] - 40.0, 230.0, 120.0, math.radians(-10.0), 380),
+            # Creep-back stick-drop swaths trailing back along the approach (-Y)
+            (-60.0, 560.0, 240.0, 130.0, math.radians(-8.0), 320),
+            (130.0, 490.0, 210.0, 115.0, math.radians(10.0), 240),
+            (-110.0, 210.0, 220.0, 110.0, math.radians(-14.0), 200),
+            # Overshoot / Altstadt edge across the river (clearly visible in nose view)
+            (-210.0, 1390.0, 220.0, 100.0, math.radians(-12.0), 260),
+            (140.0, 1450.0, 210.0, 95.0, math.radians(15.0), 220),
+            (540.0, 1050.0, 190.0, 95.0, math.radians(10.0), 190),
+            # Aft/southern tail of creep-back (visible from rear turret)
+            (-140.0, -240.0, 210.0, 100.0, math.radians(-16.0), 160),
+            (180.0, -340.0, 190.0, 90.0, math.radians(12.0), 140),
         ]
         for sx, sy, spread_u, spread_v, ang, count in swaths:
             ca, sa = math.cos(ang), math.sin(ang)
             for _ in range(count):
-                u = rng.gauss(0.0, spread_u * 0.42)
-                v = rng.gauss(0.0, spread_v * 0.42)
+                u = rng.gauss(0.0, spread_u * 0.44)
+                v = rng.gauss(0.0, spread_v * 0.44)
                 px = sx + u * ca - v * sa
                 py = sy + u * sa + v * ca
                 if abs(px) > HALF - 120.0 or abs(py) > HALF - 120.0:
@@ -738,7 +928,7 @@ def build_town(col, glow_pass=False):
                 if dist_to_river(px, py) < river_half_width(px) + 5.0:
                     continue
                 sz = rng.uniform(3.4, 7.2)
-                add_box(bm_inc, px, py, 24.0, sz, sz, 0.8, rng.uniform(0.0, math.pi))
+                add_box(bm_inc, px, py, 26.0, sz, sz, 0.8, rng.uniform(0.0, math.pi))
         bm_to_object(bm_inc, "IncendiaryCarpet", make_emission_mat("IncEmis", (1.0, 1.0, 1.0), strength=5.0), col)
 
 
@@ -802,8 +992,6 @@ def render_color_pass(out_png):
     setup_ortho_camera(col)
     build_town(col, glow_pass=False)
 
-    # Cool directional moonlight so dark roofs, saw-tooth ridges, rail tracks,
-    # gasometer, bridge, scorched black scars, and the faint moonlit river read clearly.
     sun_data = bpy.data.lights.new("MoonLight", type="SUN")
     sun_data.color = (0.60, 0.75, 1.0)
     sun_data.energy = 1.25
@@ -873,7 +1061,6 @@ def render_mock_ground(color_jpg, glow_jpg, out_png):
     bg.inputs["Color"].default_value = (0.006, 0.009, 0.015, 1.0)
     bg.inputs["Strength"].default_value = 1.0
 
-    # Shader matching bomb-ground.js Push 2: dark blackout base + rich fire glow + horizon fade
     mat = bpy.data.materials.new("BakedGroundPreview")
     mat.use_nodes = True
     nt = mat.node_tree
@@ -892,12 +1079,10 @@ def render_mock_ground(color_jpg, glow_jpg, out_png):
     tex_glow = nt.nodes.new("ShaderNodeTexImage")
     tex_glow.image = img_glow
 
-    # Keep base night color dark so unlit districts stay blacked-out
     base_dim = nt.nodes.new("ShaderNodeVectorMath")
     base_dim.operation = "SCALE"
     base_dim.inputs["Scale"].default_value = 0.55
 
-    # Map greyscale glow [0..1] to deep crimson -> fire orange -> hot gold-white
     ramp = nt.nodes.new("ShaderNodeValToRGB")
     cr = ramp.color_ramp
     cr.elements[0].position = 0.03
@@ -911,7 +1096,6 @@ def render_mock_ground(color_jpg, glow_jpg, out_png):
     cr.elements[-1].position = 0.97
     cr.elements[-1].color = (1.0, 0.92, 0.72, 1.0)
 
-    # Intensity scale so bright cores and incendiary dots pop sharply against dark blocks
     mul_glow = nt.nodes.new("ShaderNodeVectorMath")
     mul_glow.operation = "SCALE"
     mul_glow.inputs["Scale"].default_value = 2.0
@@ -919,7 +1103,6 @@ def render_mock_ground(color_jpg, glow_jpg, out_png):
     add_col = nt.nodes.new("ShaderNodeVectorMath")
     add_col.operation = "ADD"
 
-    # Radial horizon fade near plane edge
     tc = nt.nodes.new("ShaderNodeTexCoord")
     vec_len = nt.nodes.new("ShaderNodeVectorMath")
     vec_len.operation = "LENGTH"
@@ -963,15 +1146,12 @@ def postprocess_images(color_png, glow_png, mock_png):
 import os
 from PIL import Image, ImageDraw
 
-# 1. ground-color.jpg (RGB, <= 2 MB)
 col = Image.open({color_png!r}).convert("RGB")
 col.save({OUT_COLOR_JPG!r}, "JPEG", quality=88, optimize=True)
 
-# 2. ground-glow.jpg (Greyscale L, <= 2 MB)
 glow = Image.open({glow_png!r}).convert("L")
 glow.save({OUT_GLOW_JPG!r}, "JPEG", quality=88, optimize=True)
 
-# 3. mock-maps.jpg (side-by-side 1608x800, <= 300 KB)
 s = 800
 c_sm = col.resize((s, s), Image.Resampling.LANCZOS)
 g_sm = glow.convert("RGB").resize((s, s), Image.Resampling.LANCZOS)
@@ -988,7 +1168,6 @@ for q in (84, 76, 68):
     if os.path.getsize({OUT_MOCK_MAPS!r}) <= 290 * 1024:
         break
 
-# 4. mock-ground.jpg (<= 300 KB)
 if {mock_png!r}:
     mg = Image.open({mock_png!r}).convert("RGB")
     for q in (88, 80, 72):
