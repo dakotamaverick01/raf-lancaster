@@ -10,12 +10,13 @@ const TESTS = [
   ['textures',      'Surface textures off'],
   ['crew',          'Crew hidden'],
   ['post',          'Film look off'],
-  ['fires',         'Ground fires off (part 2)'],
-  ['smoke',         'Smoke off (part 2)'],
-  ['searchlights',  'Searchlights off (part 2)'],
-  ['flak',          'Flak off (part 2)'],
-  ['markers',       'Markers off (part 2)'],
-  ['bombers',       'Other bombers off (part 2)'],
+  ['fires',         'Ground fires off'],
+  ['smoke',         'Smoke off'],
+  ['searchlights',  'Searchlights off'],
+  ['flak',          'Flak off'],
+  ['markers',       'Markers off'],
+  ['bombers',       'Other bombers off'],
+  ['glowfull',      'Full-res glow (vs half-res)'],
 ];
 const PART2_KEYS = new Set(['fires', 'smoke', 'searchlights', 'flak', 'markers', 'bombers']);
 const PHASES = [['all', 'Everything on']];
@@ -82,12 +83,14 @@ export function createBench(ctx, post) {
     if (key === 'inside-lights') { for (const l of lights) l.visible = false; recompile(); }
     if (key === 'shadow') { renderer.shadowMap.enabled = false; recompile(); }
     if (key === 'textures') setTextures(true);
+    if (key === 'glowfull' && ctx.glow) ctx.glow.setFull(true);
   }
   function undo(key) {
     if (key === 'inside-lights') { for (const l of lights) l.visible = true; recompile(); }
     if (key === 'shadow') { renderer.shadowMap.enabled = true; renderer.shadowMap.needsUpdate = true; recompile(); }
     if (key === 'textures') setTextures(false);
     if (key === 'crew' && ctx.crew?.group) ctx.crew.group.visible = true;
+    if (key === 'glowfull' && ctx.glow) ctx.glow.setFull(false);
     if (PART2_KEYS.has(key) && ctx.benchTargets?.[key]) ctx.benchTargets[key].visible = true;
   }
   function hide(key) {

@@ -6,6 +6,33 @@ import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
 import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
+import { createGlow } from './glow.js';
+
+const GLOW_COMPOSITE_SHADER = {
+  name: 'glowComposite',
+  uniforms: {
+    tDiffuse: { value: null },
+    tGlow: { value: null },
+  },
+  vertexShader: /* glsl */ `
+    varying vec2 vUv;
+    void main() {
+      vUv = uv;
+      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    }
+  `,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform sampler2D tGlow;
+    varying vec2 vUv;
+    void main() {
+      vec4 sharp = texture2D(tDiffuse, vUv);
+      vec4 glow = texture2D(tGlow, vUv);
+      // Normal-blended smoke darkens sharp background via glow.a; additive beams/fires add RGB with a=0.
+      gl_FragColor = vec4(sharp.rgb * (1.0 - clamp(glow.a, 0.0, 1.0)) + glow.rgb, sharp.a);
+    }
+  `,
+};
 
 const GRADES = {
   // 1, "War film": desaturated (~55%), hard contrast, crushed but not clipped blacks,
@@ -184,7 +211,13 @@ export function createPost(ctx) {
     composer.setPixelRatio(pr);
     composer.setSize(w, h);
 
+    const glow = createGlow(ctx);
     composer.addPass(new RenderPass(scene, camera));
+
+    const glowPass = new ShaderPass(GLOW_COMPOSITE_SHADER);
+    glowPass.name = 'glowComposite';
+    glowPass.uniforms.tGlow.value = glow.texture;
+    composer.addPass(glowPass);
 
     // UnrealBloomPass allocates its bright pass and mip 0 at half of the pass resolution.
     const bloom = new UnrealBloomPass(
@@ -219,13 +252,17 @@ export function createPost(ctx) {
 
     return {
       render() {
+        const useHalf = glow.render();
+        glowPass.enabled = useHalf;
         u.uTime.value = performance.now() * 0.001;
         composer.render();
       },
       setSamples(n) { if (rt.samples !== n) { rt.samples = n; rt.dispose(); } },   // ?bench msaa phase
       setSize(width, height) {
-        composer.setPixelRatio(renderer.getPixelRatio());
+        const r = renderer.getPixelRatio();
+        composer.setPixelRatio(r);
         composer.setSize(width, height);
+        glow.setSize(width, height);
       },
     };
   } catch (err) {
