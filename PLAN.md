@@ -23,6 +23,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 08:10: NEON-007 merged** (1 round): four code-made Merlins (≈265 Hz firing, beating), seat mixes, flak sounds,
   `&nosound`; 30–38 audio nodes, 0 MB. Not judged yet: the sound itself on the phone (hub LISTEN buttons).
 - **13 Dec 16:45: film look + radio voice merged** (Claude, owner OK'd stills): `src/core/film.js` = whole post chain in one full-screen pass + tiny bloom chain, "Night raid" grade, 2x MSAA (`?film=classic` old chain, `?ab` split, `?msaa=4`). `src/scene/sound-radio.js` = intercom / R/T voice filter (`?radio=mic` hold-to-talk). Owner to run hub: LOOK split, LISTEN radio, QUICK old vs new.
+- **13 Dec 16:50: NEON-005 merged** (2 rounds: mock-up + build): Blender cockpit, baked matt black, green UV dials,
+  frosted canopy; 51 draws, 353k tris. Claude repair: glass colour map removed (sooty frost halo). Phone test pending.
 - **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 
 ## The key lesson from Whiskey 7
@@ -100,6 +102,7 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-005 cockpit look | Neon | 2 | 1 line: glass colour map off | merged 13 Dec; mock-up then build, honest ? on phone ms |
 | NEON-007 engine sound | Neon | 1 | none | merged 13 Dec; clean, measured levels/nodes, honest ? on the sound itself |
 | NEON-004 cockpit glazing | Neon | 1 | none | merged 13 Dec; in budget, honest; glass too milky (look fixed in S2) |
 | SCOUT-001/002 | Gemini app | 1 | none | 13 Dec; thin (links only, no inside sizes) but enough; no rerun |
