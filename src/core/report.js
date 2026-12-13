@@ -39,9 +39,13 @@ export function createReport(ctx) {
   }
 
   const t0 = performance.now();
-  const hist = [];
+  const hist = [];   // per window: avg fps / slowest frame's fps / draw ms
   const events = [];
   let frames = 0, time = 0, worst = 0, lastLock = false, lastPr = 0;
+  // Draw-time meter (guided tests only, 13 Dec): every 30th frame wait for the graphics chip to finish (like the
+  // bench) and note the whole frame's ms. Per 10-s window it shows whether the chip slows as the phone warms up.
+  const gl = mode ? ctx.renderer.getContext() : null, px = new Uint8Array(4);
+  let drawN = 0, drawSum = 0, drawCnt = 0;
   const slow = [];   // times of single slow frames (> 25 ms), to spot a regular hitch
   // Slow-patch detective (13 Dec, owner's cockpit test: ~8 s of a missed frame every 0.2 s at 88 s, at 39 s the
   // run before). A patch = slow frames less than 1.5 s apart. For each patch: when, how long, how many slow frames,
@@ -65,7 +69,7 @@ export function createReport(ctx) {
     return `RAF Lancaster test · ${location.search || '(no options)'} · view ${ctx.view ?? '?'} · load ${ctx.load ?? 1}` +
       ` · ${secs}s · pr ${ctx.renderer.getPixelRatio().toFixed(2)}${ctx.frameCap === 30 ? ' · LOCKED 30' : ''}` +
       ` · draws ${info.calls} tris ${(info.triangles / 1000).toFixed(0)}k · ${ua.replace(/_/g, '.')}` +
-      `\nfps per ${STEP}s (avg/slowest): ${hist.join(' ') || 'none yet'}` +
+      `\nfps per ${STEP}s (avg/slowest${gl ? '/draw ms' : ''}): ${hist.join(' ') || 'none yet'}` +
       (events.length ? `\nchanges: ${events.join(' · ')}` : '') +
       (slow.length ? `\nslow frames at (s): ${slow.slice(-20).join(' ')}` : '') +
       `\nslow patches (${patches.length + (patch ? 1 : 0)}): ${[...patches, ...(patch ? [patch] : [])].slice(-8).map(fmtPatch).join(' · ') || 'none'}` +
@@ -85,6 +89,11 @@ export function createReport(ctx) {
     // jsMs: script time of this frame (main.js measures it), to tell our code apart from the graphics chip.
     update(dt, jsMs = 0) {
       if (!ctx.started) return;
+      if (gl && ++drawN % 30 === 0) {
+        const w0 = performance.now();
+        gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+        drawSum += jsMs + performance.now() - w0; drawCnt++;
+      }
       if (panel && !finished) {
         testT += dt;
         panel.textContent = `${todo}\n${mmss(secsTotal - testT)} left`;
@@ -116,7 +125,8 @@ export function createReport(ctx) {
       if (lastPr && pr !== lastPr) events.push(`${secs}s pr ${pr.toFixed(2)}`);
       lastPr = pr;
       if (time >= STEP) {
-        hist.push(`${Math.round(frames / time)}/${Math.round(1 / worst)}`);
+        hist.push(`${Math.round(frames / time)}/${Math.round(1 / worst)}${drawCnt ? '/' + (drawSum / drawCnt).toFixed(1) : ''}`);
+        drawSum = 0; drawCnt = 0;
         frames = 0; time = 0; worst = 0;
       }
     },
