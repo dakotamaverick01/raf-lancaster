@@ -139,8 +139,7 @@ function build() {
   box(0.30, 0.22, 0.38, 0.62, 0.11, -0.45, COL.canvas, 0.1);            // parachute pack stowage
   box(0.30, 0.22, 0.38, 0.62, 0.11, 0.05, COL.canvas, -0.06);
 
-  // Aft: navigator's lamp, nav table edge lip, radio cabling, oxygen bottles low on the floor.
-  for (const z of [0.9, 1.15]) cyl(0.07, 0.55, 0.70, 0.12, z, COL.black, Math.PI / 2, 0, 12);
+  // Aft: navigator's lamp, nav table edge lip, radio cabling (oxygen bottles + Gee are Meshy props now).
 
   const merged = mergeGeometries(parts, false);
   parts.forEach((g) => g.dispose());
