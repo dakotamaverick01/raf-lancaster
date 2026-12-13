@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>RAF Lancaster</title>
+<link rel="stylesheet" href="src/style.css">
+<script type="importmap">
+{
+ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"
+ }
+}
+</script>
+</head>
+<body>
+<div id="app"></div>
+<div id="perf" aria-hidden="true"></div>
+<div id="start">
+  <div class="start-inner">
+    <h1>RAF LANCASTER</h1>
+    <p class="subtitle">Night bomb run · Stress test (stand-ins at final cost)</p>
+    <hr class="rule">
+    <p class="blurb">Forward cabin, nose blister, rear turret and seven animated crewmen at night.</p>
+    <button id="go" type="button">Tap to board</button>
+    <p class="hint">Drag to look · ?view=cockpit|nose|aft|rear · ?load=0.5|1|1.5|2</p>
+  </div>
+</div>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

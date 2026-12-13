@@ -1,0 +1,380 @@
+[
+  {
+    "name": "idle_nervous",
+    "file": "pack1.glb",
+    "loop": true,
+    "seconds": 9.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Seated nervous idle: broken-rhythm knee bounces, glances to door and aisle, hand to reserve strap, breathing."
+  },
+  {
+    "name": "move_stand_up",
+    "file": "pack1.glb",
+    "loop": false,
+    "seconds": 2.5,
+    "from": "idle_nervous",
+    "endOffset": [
+      0.45,
+      0.0
+    ],
+    "endYaw": 1.5708,
+    "source": "UAL1:Sitting_Exit",
+    "notes": "Anticipation lean, slow heavy stand-up with reduced forward lean for reserve clearance, balance stagger, step 0.45 m into aisle and turn aft."
+  },
+  {
+    "name": "move_hook_up",
+    "file": "pack1.glb",
+    "loop": false,
+    "seconds": 1.8,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL2:Yes",
+    "notes": "Right arm reaches up to 1.74 m overhead anchor cable, short clip-on motion, returns to shoulder height holding static line."
+  },
+  {
+    "name": "idle_hooked",
+    "file": "pack1.glb",
+    "loop": true,
+    "seconds": 5.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Idle_Loop",
+    "notes": "Standing hooked up: gentle turbulence sway, weight shifts, free left hand touches chest reserve."
+  },
+  {
+    "name": "idle_sleep",
+    "file": "pack3_sleep_pray.glb",
+    "loop": true,
+    "seconds": 13.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Port 5 asleep slumped forward on reserve: head ~40 deg down, 6.5 s heavy breathing, one micro-nod slip and half-catch."
+  },
+  {
+    "name": "idle_sleep_back",
+    "file": "pack3_sleep_pray.glb",
+    "loop": true,
+    "seconds": 14.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Starboard 5 asleep head back against wall: chin up, head rolled ~13 deg sideways, 7 s breathing, one vibration slide."
+  },
+  {
+    "name": "idle_pray_rosary",
+    "file": "pack3_sleep_pray.glb",
+    "loop": true,
+    "seconds": 10.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Port 2 praying with rosary: head bowed ~32 deg, hands at chest holding rosary, 3 bead advances and one lift toward chin."
+  },
+  {
+    "name": "idle_pray",
+    "file": "pack3_sleep_pray.glb",
+    "loop": true,
+    "seconds": 12.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Starboard 4 praying hands clasped on reserve: head bowed ~28 deg, long still holds, one slow squeeze to 32 deg."
+  },
+  {
+    "name": "once_wake_jolt",
+    "file": "pack3_sleep_pray.glb",
+    "loop": false,
+    "seconds": 2.0,
+    "from": "idle_sleep",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Sleepers jolt awake at first big flak burst: 0.15 s freeze, 0.3 s sharp snap upright, look 25 deg L then 30 deg R, settle to seated neutral."
+  },
+  {
+    "name": "idle_awake_after",
+    "file": "pack3_sleep_pray.glb",
+    "loop": true,
+    "seconds": 9.0,
+    "from": null,
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Awake and rattled after jolt: seated neutral at frame 0, fast breathing, hands gripping reserve sides, two quick window looks."
+  },
+  {
+    "name": "once_cross_self",
+    "file": "pack3_sleep_pray.glb",
+    "loop": false,
+    "seconds": 3.0,
+    "from": "idle_pray_rosary",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "UAL1:Sitting_Idle_Loop",
+    "notes": "Port 2 crosses himself at red light: right hand (rosary) touches forehead, chest, left shoulder, right shoulder, returns to chest."
+  },
+  {
+    "name": "once_glance_door",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 2.4,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Port 1: glance right ~65 deg aft toward jump door, slight downward pitch, 1.0 s hold."
+  },
+  {
+    "name": "once_glance_you",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 2.2,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Starboard 1: glance right ~50 deg toward front (you), 0.8 s hold, quick look away."
+  },
+  {
+    "name": "once_look_boots",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 3.5,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Port 7: drop-away head pitch +24 deg down to boots, 2.0 s hold, slow lift back."
+  },
+  {
+    "name": "once_look_lights_r",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 2.8,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Port 9: look right ~45 deg and 15 deg up toward aft jump lights, 1.2 s hold."
+  },
+  {
+    "name": "once_look_lights_l",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 2.8,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Starboard 9: mirrored twin \u2014 look left ~45 deg and 15 deg up toward aft jump lights, 1.2 s hold."
+  },
+  {
+    "name": "once_check_buckle",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 3.0,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Port 1/9: right hand to chest D-ring clear of reserve, two 0.4 s tugs, pat flat, return."
+  },
+  {
+    "name": "once_tug_strap",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 2.6,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Port 6: right fingers under chin cup for 0.8 s, snug downward tug, return."
+  },
+  {
+    "name": "once_helmet_adjust",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 2.8,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Port 4/Starboard 7: right hand rises to helmet rim, rocks helmet +6 deg fwd / -4 deg back, returns."
+  },
+  {
+    "name": "once_wipe_face",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 2.8,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Port 6/Starboard 7: right hand to brow, 0.9 s drag across face, flick/wipe on thigh, return."
+  },
+  {
+    "name": "once_wipe_mouth",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 2.4,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Port 8: queasy mouth wipe with back of right wrist (1.0 s), straight back to gripping reserve."
+  },
+  {
+    "name": "once_pat_pockets",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 3.2,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Starboard 1: two quick pats on chest pocket then two on thigh pocket, return."
+  },
+  {
+    "name": "once_check_watch",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 2.6,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Jumpmaster: left wrist lifted and turned clear of reserve, head dips to read watch for 0.8 s."
+  },
+  {
+    "name": "once_lean_word_r",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 3.6,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Port 3: lean 18 deg right toward Port 4's ear, 1.4 s hold with 3 head/hand beats, lean back."
+  },
+  {
+    "name": "once_lean_word_l",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 3.6,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Starboard 2: mirrored twin \u2014 lean 18 deg left toward Starboard 3's ear, 1.4 s hold with beats, lean back."
+  },
+  {
+    "name": "once_nod_reply_l",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 3.2,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Port 4: turn 28 deg left to listen to Port 3, hold, two firm +15 deg nods (0.35 s each), turn back."
+  },
+  {
+    "name": "once_nod_reply_r",
+    "file": "pack4_oneoffs.glb",
+    "loop": false,
+    "seconds": 3.2,
+    "from": "idle_nervous",
+    "endOffset": [
+      0,
+      0
+    ],
+    "endYaw": 0,
+    "source": "scripted",
+    "notes": "Starboard 3: mirrored twin \u2014 turn 28 deg right to listen to Starboard 2, hold, two firm nods, turn back."
+  }
+]

@@ -5,3 +5,8 @@ Files carried over from Whiskey 7 keep their Whiskey 7 credit line, copied here.
 
 | File | Source | Author | Licence |
 | --- | --- | --- | --- |
+| `assets/textures/PaintedMetal014/{Color,NormalGL,Roughness}.jpg` | https://ambientcg.com/view?id=PaintedMetal014 | Lennart Demes (ambientCG) | CC0 1.0 Universal (upscaled to 2K for stress-test cost) |
+| `assets/textures/Metal016/{Color,NormalGL,Roughness}.jpg` | https://ambientcg.com/view?id=Metal016 | Lennart Demes (ambientCG) | CC0 1.0 Universal (upscaled to 2K for stress-test cost) |
+| `assets/textures/DiamondPlate003/{Color,NormalGL,Roughness}.jpg` | https://ambientcg.com/view?id=DiamondPlate003 | Lennart Demes (ambientCG) | CC0 1.0 Universal (upscaled to 2K for stress-test cost) |
+| `assets/men/anims/pack1.glb`, `pack3_sleep_pray.glb`, `pack4_oneoffs.glb`, `clips.json` | https://quaternius.itch.io/universal-animation-library & https://quaternius.itch.io/universal-animation-library-2 | Quaternius (retargeted for Whiskey 7) | CC0 1.0 Universal |
+| `assets/men/meshy/man1.*`, `man2.*`, `man3.*` | Carried over from Whiskey 7 (owner's Meshy AI generations, re-rigged to `w7_rig`) | The owner (generated with Meshy AI, paid plan) | Owned by the owner (private ownership, no attribution required); all rights reserved |
