@@ -8,8 +8,9 @@ const POSTER_SRC = 'assets/video/city-poster.jpg';
 
 // Matches NEON-002 target footprint: ~4 x 4 km burning town, 5.5 km below the bomber.
 // Placed at y = -5500; outer pixels of the video fade to night black so ClampToEdge is seamless.
-const GROUND_SIZE = 4800;
-const GROUND_Y = -5500;
+// Claude (merge): same place and size as NEON-002's live ground, so the A/B is fair and markers line up.
+import { GROUND_Y } from './bomb-ground.js';
+const GROUND_SIZE = 3800;
 const SAMPLE_SIZE = 16;
 const SAMPLE_INTERVAL = 0.25; // seconds between brightness samples (4 Hz)
 const BASE_WARM_STRENGTH = 0.42;

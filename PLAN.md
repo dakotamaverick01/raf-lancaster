@@ -27,7 +27,10 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 00:50: NEON-002 merged** (1 round; 53 draws, 412k tris, 3 lights). Nose view is the worst case for the
   outside: the cockpit stand-in is an opaque tube with a small window, so it under-shows the sky (real canopy later).
   Half-res glow adds a depth pre-pass (+12 draws, +110k tris): the bench's `glowfull` phase says if it pays.
-- **Next:** owner's warm bench on the nose view; NEON-003 (video ground); then the owner's warm-phone
+- **13 Dec 00:55: NEON-003 merged** (1 round; 2.4 MB, 20 s loop, 6 min render). Claude moved the video plane to the
+  live ground's height/size (fair A/B) and wired `?ground=video`. First video is weak (small glowing blob, low detail):
+  this round answers cost; the look needs a second pass if video wins.
+- **Next:** owner's warm benches: nose live, then nose video; then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
 ## The key lesson from Whiskey 7
@@ -93,5 +96,6 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-003 video ground | Neon | 1 | small: plane moved to live ground's y/size, wired in main.js | merged 13 Dec; plays, loops; looks weak |
 | NEON-002 stress outside | Neon | 1 | none | merged 13 Dec; all 12 bench phases, nose seat fixed; honest ? on glow cost |
 | NEON-001 stress inside | Neon | 1 | none | merged 13 Dec; in budget, honest self-check; nose camera sits behind the bomb aimer (fixed in 002) |

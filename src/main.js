@@ -11,6 +11,7 @@ import * as lancCrew from './scene/lanc-crew.js';
 import * as motion from './scene/motion.js';
 import * as shake from './scene/shake.js';
 import * as bombGround from './scene/bomb-ground.js';
+import * as bombGroundVideo from './scene/bomb-ground-video.js';
 import * as bombMarkers from './scene/bomb-markers.js';
 import * as bombBombers from './scene/bomb-bombers.js';
 import * as bombSky from './scene/bomb-sky.js';
@@ -58,7 +59,7 @@ const SCENE_MODULES = [
   ['lanc-crew', lancCrew],
   ['motion', motion],
   ['shake', shake],
-  ['bomb-ground', bombGround],
+  q.get('ground') === 'video' ? ['bomb-ground-video', bombGroundVideo] : ['bomb-ground', bombGround],   // NEON-003 A/B
   ['bomb-markers', bombMarkers],
   ['bomb-bombers', bombBombers],
   ['bomb-sky', bombSky],

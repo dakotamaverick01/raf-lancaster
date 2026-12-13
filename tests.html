@@ -17,6 +17,8 @@
   .still { color: #9fc4ff; } .look { color: #9f9; }
   .now { border-color: #c9a24a; }
   .now .name::before { content: 'TEST THIS NOW · '; color: #c9a24a; font-size: 13px; letter-spacing: .08em; }
+  .next { border-color: #8a7440; }
+  .next .name::before { content: 'THEN THIS · '; color: #b8a060; font-size: 13px; letter-spacing: .08em; }
 </style>
 </head>
 <body>
@@ -27,6 +29,14 @@
 <a class="test now" href="./?bench&amp;view=nose">
   <div class="name">Speed test: bomb aimer's nose (the heaviest view)</div>
   <div class="meta"><span class="still">Put it down, don't touch</span> · about 6½ minutes</div>
+</a>
+<a class="test next" href="./?bench&amp;view=nose&amp;ground=video">
+  <div class="name">Speed test: nose with the VIDEO city</div>
+  <div class="meta"><span class="still">Put it down, don't touch</span> · about 6½ minutes</div>
+</a>
+<a class="test" href="./?view=nose&amp;ground=video&amp;test=look&amp;secs=60">
+  <div class="name">Look: nose with the VIDEO city (does it look right?)</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 1 minute</div>
 </a>
 <a class="test" href="./?bench&amp;view=rear">
   <div class="name">Speed test: rear turret</div>
