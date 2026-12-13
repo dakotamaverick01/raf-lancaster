@@ -18,6 +18,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 06:00:** shot list + intercom script draft 1 in `reference/script/SHOT-LIST.md` (11 beats, 3:45; locks to 30 at 1:05). Owner reviewing.
 - **13 Dec 00:15: NEON-001 merged** (3 lights, 1 shadow, 166k tris, 28 draws in cockpit view; crew = W7 men as
   stand-ins). Owner checks it on the phone once GitHub Pages is on.
+- **13 Dec 00:25:** owner's first phone look: rear turret 60 → ~30 within a minute (lightest view!). The 30 may be
+  the auto 30-lock, which hides the real cost. Added "Copy results" button; asked for `?bench&view=rear`.
 - **Next:** NEON-002 and NEON-003 (can run side by side), then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
@@ -62,7 +64,8 @@ Hard rules that apply from day one: **≤ 3 live lights, 1 shadow map** (flashes
 searchlights are a cheap shader value, `ctx.flash`, not lights); pixel ratio 1.5; **big soft see-through
 effects drawn at half resolution** (searchlights, smoke, haze); no more than 3 see-through layers overlapping; draw calls ≤ 150; triangles ≤ 600k;
 download ≤ 40 MB; each JS file ≤ 15 KB; each asset ≤ 2 MB (videos in `assets/video/` ≤ 8 MB). Every brief states its ms cost; over budget
-means a fix brief, not a merge.
+means a fix brief, not a merge. **Every phone test ends with a one-tap Copy** ("Copy results" button on every
+page, `src/core/report.js`; the bench has its own Copy): the owner pastes that, never types numbers.
 
 ## Decisions
 | Date | Decision |

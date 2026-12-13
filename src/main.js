@@ -4,6 +4,7 @@ import { createPerf } from './core/perf.js';
 import { createPost } from './core/post.js';
 import { createBench } from './core/bench.js';
 import { createAutoRes } from './core/autores.js';
+import { createReport } from './core/report.js';
 import * as flash from './scene/flash.js';
 import * as lancInside from './scene/lanc-inside.js';
 import * as lancCrew from './scene/lanc-crew.js';
@@ -63,6 +64,7 @@ const perf = createPerf(ctx);
 const perfEl = document.getElementById('perf');
 const bench = createBench(ctx, post);
 const autoRes = createAutoRes(ctx, post);
+const report = createReport(ctx);   // ?: one-tap "Copy results" for phone tests
 if (q.has('debug')) window.__lanc = ctx;
 
 document.getElementById('go').addEventListener('click', () => {
@@ -108,5 +110,6 @@ function frame(now) {
     perfEl.textContent += ` · load ${ctx.load} · ${viewName}`;
   }
   autoRes.update();
+  report.update(dt);
 }
 requestAnimationFrame(frame);
