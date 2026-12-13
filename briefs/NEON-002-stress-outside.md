@@ -51,6 +51,7 @@ soft shapes (smoke, searchlight haze) cover ≤ 25% of the screen at once. Fixed
 - `review/NEON-002/*`
 
 ## Read first (don't change)
+- `reference/target-frames/` (the pictures and `NOTES.md`): the mood to aim for, and what in them is wrong
 - `AGENTS.md`, `PLAN.md`, NEON-001's files in `src/scene/`
 - Whiskey 7: `src/scene/flak*.js`, `outside-land-shader.js`, `outside-formation*.js`, `src/core/post.js`
 
