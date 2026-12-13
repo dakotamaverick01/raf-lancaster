@@ -172,3 +172,7 @@ the position ("Rear gunner, OK").
 4. **Open wind in the rear turret.** The cut-out panel means the rear turret is the loudest, coldest place on board. Sound only, but it makes the ending feel different from the cockpit.
 5. **An end card with one true number.** For example: 'Bomber Command lost 55,573 aircrew. Average age: 22.' Respectful and real; I'd check the figures before using them. Or leave the card wordless. Your call.
 6. **A fish code name for the target.** Bomber Command gave German cities fish names in briefings. An invented one ('Tonight's target: Stickleback') would sit on the title card. Scout would check it wasn't a real one.
+
+## Owner's verdict on draft 1 (13 Dec)
+"All very very strong." Ideas 1, 2, 4 and 5 agreed. Idea 3 (cookie lift) only if it looks smooth: a nice-to-have.
+Idea 6 agreed, with a better name than Stickleback (owner choosing). The end-card figures still need a fact check before use.
