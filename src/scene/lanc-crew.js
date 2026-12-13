@@ -58,6 +58,10 @@ function pickIdle(entries, name, rand) {
   return (idles[Math.floor(rand() * idles.length)] || entries[0]).clip;
 }
 
+const _frustum = new THREE.Frustum();
+const _pv = new THREE.Matrix4();
+const _sphere = new THREE.Sphere(new THREE.Vector3(), 1.2);
+
 export function create(ctx) {
   const group = new THREE.Group();
   group.name = 'crewGroup';
@@ -168,10 +172,21 @@ export function create(ctx) {
         }
       }
       layer.stepTimers(men, dt);
-      // Update ALL 7 crewmen every frame, including the two out-of-sight gunners.
+      // Only draw and animate men the camera can see (we only ever see one crew position at a time).
+      // A hidden man banks his time and catches up in one step when he comes back into view.
+      ctx.camera.updateMatrixWorld();
+      _pv.multiplyMatrices(ctx.camera.projectionMatrix, ctx.camera.matrixWorldInverse);
+      _frustum.setFromProjectionMatrix(_pv);
       for (let i = 0; i < men.length; i++) {
         const m = men[i];
-        m.mixer.update(dt);
+        m.holder.getWorldPosition(_sphere.center);
+        _sphere.center.y += 0.6;
+        const seen = _frustum.intersectsSphere(_sphere);
+        m.holder.visible = seen;
+        m.banked = (m.banked || 0) + dt;
+        if (!seen) continue;
+        m.mixer.update(m.banked);
+        m.banked = 0;
         layer.applyMan(m);
         m.root.updateMatrixWorld(true);
       }
