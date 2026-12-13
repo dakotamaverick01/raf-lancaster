@@ -175,4 +175,4 @@ the position ("Rear gunner, OK").
 
 ## Owner's verdict on draft 1 (13 Dec)
 "All very very strong." Ideas 1, 2, 4 and 5 agreed. Idea 3 (cookie lift) only if it looks smooth: a nice-to-have.
-Idea 6 agreed, target code name **Swordfish** (echoes the sight's sword-shaped aiming line; GUESS that it was never a real one, Scout to check). The end-card figures still need a fact check before use.
+Idea 6 agreed, target code name **Rudd** (13 Dec: was Swordfish, renamed after SCOUT-003 found Swordfish was a USAAF call sign and a famous aircraft; Rudd not found in wartime use, `reference/voices-and-names.md`). The end-card figures still need a fact check before use.

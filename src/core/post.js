@@ -1,5 +1,7 @@
-// Post-processing pipeline: 4x MSAA HalfFloat target -> half-res bloom -> tone mapping -> film grade.
-// Controlled by ?grade=1|2|3 (default 1: "War film", picked 5 Dec) and ?post=0 (plain render fallback).
+// Post-processing. Default (13 Dec): the final "Night raid" film look in film.js (one full-screen pass).
+// ?film=classic: Whiskey 7's chain below (4x MSAA HalfFloat -> half-res bloom -> tone mapping -> grade),
+//   with ?grade=1|2|3 (1 "War film", picked 5 Dec). ?ab: classic on the left, film look on the right.
+// ?post=0: plain render fallback.
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
@@ -7,6 +9,7 @@ import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
 import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { createGlow } from './glow.js';
+import { createFilm } from './film.js';
 
 const GLOW_COMPOSITE_SHADER = {
   name: 'glowComposite',
@@ -179,6 +182,30 @@ function parseGrade(params) {
 }
 
 export function createPost(ctx) {
+  const params = new URLSearchParams(location.search);
+  const film = params.get('film');
+  if (params.get('post') === '0' || film === 'classic') return createClassic(ctx);
+  try {
+    if (!params.has('ab')) return createFilm(ctx);
+    const classic = createClassic(ctx);
+    const next = createFilm(ctx, { glow: ctx.glow });
+    const line = document.createElement('div');
+    line.style.cssText = 'position:fixed;top:0;bottom:0;left:50%;width:2px;background:#c9a24a;z-index:5;pointer-events:none;';
+    line.innerHTML = '<span style="position:absolute;top:6px;right:8px;color:#c9a24a;font:12px system-ui">BEFORE</span>' +
+      '<span style="position:absolute;top:6px;left:8px;color:#c9a24a;font:12px system-ui">AFTER</span>';
+    document.body.append(line);
+    return {
+      render() { classic.render(); next.render(Math.floor(window.innerWidth / 2)); },
+      setSamples(n) { classic.setSamples?.(n); next.setSamples(n); },
+      setSize(w, h) { classic.setSize(w, h); next.setSize(w, h); },
+    };
+  } catch (err) {
+    console.warn('Film look unavailable, using the classic chain:', err);
+    return createClassic(ctx);
+  }
+}
+
+function createClassic(ctx) {
   const { renderer, scene, camera } = ctx;
   const params = new URLSearchParams(location.search);
   const grade = parseGrade(params);

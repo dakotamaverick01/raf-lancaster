@@ -15,6 +15,9 @@ import * as bombGroundVideo from './scene/bomb-ground-video.js';
 import * as bombMarkers from './scene/bomb-markers.js';
 import * as bombBombers from './scene/bomb-bombers.js';
 import * as bombSky from './scene/bomb-sky.js';
+import * as soundBed from './scene/sound-bed.js';
+import * as soundFlak from './scene/sound-flak.js';
+import * as soundRadio from './scene/sound-radio.js';
 
 const VALID_LOADS = new Set([0.5, 1, 1.5, 2]);
 const LOOK_SPEED = 0.005;
@@ -48,7 +51,7 @@ const releaseLook = (e) => { if (e.pointerId === lookId) lookId = null; };
 dom.addEventListener('pointerup', releaseLook);
 dom.addEventListener('pointercancel', releaseLook);
 
-ctx.camera.fov = 74;
+ctx.camera.fov = 50; // vertical; ~90° across on a phone held sideways, like the target frames (owner, 13 Dec)
 ctx.camera.position.set(seat.x, seat.y, seat.z);
 ctx.camera.rotation.set(pitch, yaw, 0);
 ctx.camera.updateProjectionMatrix();
@@ -64,6 +67,9 @@ const SCENE_MODULES = [
   ['bomb-bombers', bombBombers],
   ['bomb-sky', bombSky],
 ];
+if (!q.has('nosound')) {
+  SCENE_MODULES.push(['sound-bed', soundBed], ['sound-flak', soundFlak], ['sound-radio', soundRadio]);
+}
 const modules = SCENE_MODULES.map(([, m]) => m.create(ctx));
 const names = SCENE_MODULES.map(([n]) => n);
 
