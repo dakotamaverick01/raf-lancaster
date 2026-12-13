@@ -11,44 +11,14 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 (AAA-trailer look). Smooth on a **warm** iPhone is non-negotiable.
 
 ## Status (overwrite every session; a new chat resumes from here)
-- **13 Dec:** repo seeded: plan, helper rules, Whiskey 7's engine core (`src/core/`) and tools
-  (`tools/`). Not runnable yet: NEON-001 builds the first page.
-- **13 Dec 23:15:** briefs tightened (3 lights, `ctx.flash`, half-res glow). Ideas below sent to the owner;
-  frame rate decided (60 ride / locked 30 bomb run). GitHub Pages still to switch on (owner: Settings → Pages → main).
-- **13 Dec 23:25:** Owner chose short/dense, crew-position cuts, video-ground A/B. NEON-003 written.
-- **13 Dec 23:25:** target frames + early sound decided. 
-- **13 Dec 23:40:** target frames in `reference/target-frames/` (cockpit, nose, rear, coned) with accuracy
-  and cost notes in `NOTES.md`.
-- **13 Dec 06:00:** shot list + intercom script draft 1 in `reference/script/SHOT-LIST.md` (11 beats, 3:45; locks to 30 at 1:05). Owner reviewing.
-- **13 Dec 00:15: NEON-001 merged** (3 lights, 1 shadow, 166k tris, 28 draws in cockpit view; crew = W7 men as
-  stand-ins). Owner checks it on the phone once GitHub Pages is on.
-- **13 Dec 00:25:** owner's first phone look: rear turret 60 → ~30 within a minute (lightest view!). The 30 may be
-  the auto 30-lock, which hides the real cost. Test hub `tests.html` built; asked for the rear speed test.
-- **13 Dec 00:35:** warm bench, rear view: **9 ms** total (room for 60). The free-roam 30 was the auto 30-lock
-  tripping on one-off hitches; now it needs 6 s of slowness and skips the first 10 s. Shaders compile on boarding.
-- **13 Dec 00:40:** look-around rear: steady 60 average (fix works); one ~33 ms frame most 10 s. Report now lists
-  slow-frame times (to see if it's regular) and the draws/tris bug (showed 0) is fixed. Check on the next test.
-- **13 Dec 00:50: NEON-002 merged** (1 round; 53 draws, 412k tris, 3 lights). Nose view is the worst case for the
-  outside: the cockpit stand-in is an opaque tube with a small window, so it under-shows the sky (real canopy later).
-  Half-res glow adds a depth pre-pass (+12 draws, +110k tris): the bench's `glowfull` phase says if it pays.
-- **13 Dec 00:55: NEON-003 merged** (1 round; 2.4 MB, 20 s loop, 6 min render). Claude moved the video plane to the
-  live ground's height/size (fair A/B) and wired `?ground=video`. First video is weak (small glowing blob, low detail):
-  this round answers cost; the look needs a second pass if video wins.
-- **13 Dec 01:00:** parallel jobs written: SCOUT-001 (Lancaster reference pack), SCOUT-002 (bomb-run facts + intercom),
-  NEON-004 (honest cockpit glazing). No shared files; safe to run at once.
-- **13 Dec 01:00:** SCOUT-001/002 done in the Gemini app (thin but useful): `reference/lancaster-dossier.md`,
-  `reference/bomb-run-facts.md`. Key finds: wartime photos of the Mk XIV sight (IWM CH12283) and a rear gunner in
-  the cut-out panel with four .303s (TR187); forward cockpit and nose painted **matt black** (dark interior);
-  UV-lit green instrument glow; BBC 'F for Freddy' Berlin recording, 4 Sep 1943. Inside sizes not found: scale from
-  the CC-BY 3-view drawing.
-- **13 Dec 01:20: S1 numbers in.** Whole bomb run at full density: **13.5 ms** warm (budget 26; 60-fps line is 12).
-  Video ground saves nothing (13.8). Budgets agreed. **S1 DONE.** Ground decided: live 3D on a Blender-painted ground.
+- **S1 done 13 Dec** (history in git): NEON-001/002/003 merged; whole bomb run **13.5 ms** warm (budget 26);
+  video ground dropped; budgets agreed (table below). Reference: `reference/` (target frames, dossier, bomb-run facts,
+  shot list + script, 3:45, 11 beats).
 - **13 Dec 07:45: NEON-004 merged** (1 round; +1.6k tris, +0 draws, 3 lights). Cockpit now has a big framed
   glass canopy, so the cockpit speed reading is honest. Look notes for S2: glass far too milky (frost covers whole
   panes, not just edges), roof flat and boxy, side blisters read as big bubbles, dials amber not green UV.
-  Hub: QUICK cockpit test marked TEST THIS NOW. **S2 started:** plan proposed to the owner as decision cards.
-- **Next (old):** owner's warm benches: nose live, then nose video; then the owner's warm-phone
-  `?bench`, then Claude writes the budget table below from the result.
+  Hub: QUICK cockpit test marked TEST THIS NOW. **S2 started:** owner chose 3 lanes, Blender + baked shading, code-made engines.
+- **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 
 ## The key lesson from Whiskey 7
 We built something basic, kept adding looks, and then had to claw back speed (the bomb-run equivalent,
