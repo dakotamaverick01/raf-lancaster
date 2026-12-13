@@ -30,6 +30,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 00:55: NEON-003 merged** (1 round; 2.4 MB, 20 s loop, 6 min render). Claude moved the video plane to the
   live ground's height/size (fair A/B) and wired `?ground=video`. First video is weak (small glowing blob, low detail):
   this round answers cost; the look needs a second pass if video wins.
+- **13 Dec 01:00:** parallel jobs written: SCOUT-001 (Lancaster reference pack), SCOUT-002 (bomb-run facts + intercom),
+  NEON-004 (honest cockpit glazing). No shared files; safe to run at once.
 - **Next:** owner's warm benches: nose live, then nose video; then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
