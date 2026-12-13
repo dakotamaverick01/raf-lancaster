@@ -22,6 +22,23 @@ function hookFlash(mat, mats, ctx, tag) {
   return mat;
 }
 
+// Claude: the saw-tooth ice strip round the clear-vision cut-out read as crude. Drop its triangles at load
+// (they are the only perspex faces mapped to the frost border v 0.934..0.9985 inside the cut-out box).
+function dropIceRim(geo) {
+  const idx = geo.index, uv = geo.attributes.uv, pos = geo.attributes.position;
+  if (!idx || !uv) return;
+  const keep = [];
+  for (let t = 0; t < idx.count; t += 3) {
+    let rim = true;
+    for (let k = 0; k < 3; k++) {
+      const i = idx.getX(t + k), v = uv.getY(i), x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
+      if (!(v > 0.934 && v < 0.9985 && Math.abs(x) < 0.16 && y > 0.93 && y < 1.37 && z > 11.0 && z < 11.2)) { rim = false; break; }
+    }
+    if (!rim) keep.push(idx.getX(t), idx.getX(t + 1), idx.getX(t + 2));
+  }
+  geo.setIndex(keep);
+}
+
 function createRearPerspexMaterial(mats, ctx) {
   const texLoader = new THREE.TextureLoader();
   const frostTex = texLoader.load(FROST_TEX);
@@ -66,6 +83,7 @@ export function buildRearSection(mats, ctx = null) {
         const srcMat = obj.material;
 
         if (name.includes('Perspex')) {
+          dropIceRim(obj.geometry);
           obj.material = perspexMat;
           obj.castShadow = false;
           obj.receiveShadow = false;
