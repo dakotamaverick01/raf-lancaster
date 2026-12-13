@@ -9,6 +9,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 ## Status (overwrite every session; a new chat resumes from here)
 - **13 Dec:** repo seeded: plan, helper rules, Whiskey 7's engine core (`src/core/`) and tools
   (`tools/`). Not runnable yet: NEON-001 builds the first page.
+- **13 Dec 23:15:** briefs tightened (3 lights, `ctx.flash`, half-res glow). Ideas below sent to John;
+  frame-rate target question open. GitHub Pages still to switch on (John: Settings → Pages → main).
 - **Next:** John starts **NEON-001** (stress test part 1). Then NEON-002 (part 2), then John's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
@@ -46,8 +48,9 @@ clean locked 30, never a 40-ish judder.
 | Spare (heat + future ideas) | ≥ 2.0 | – |
 | **Total** | **12.0** | – |
 
-Hard rules from Whiskey 7 that apply from day one: **≤ 5 live lights, 1 shadow map**; pixel ratio 1.5;
-no more than 3 see-through layers overlapping anywhere; draw calls ≤ 150; triangles ≤ 600k;
+Hard rules that apply from day one: **≤ 3 live lights, 1 shadow map** (flashes from fires, flak and
+searchlights are a cheap shader value, `ctx.flash`, not lights); pixel ratio 1.5; **big soft see-through
+effects drawn at half resolution** (searchlights, smoke, haze); no more than 3 see-through layers overlapping; draw calls ≤ 150; triangles ≤ 600k;
 download ≤ 40 MB; each JS file ≤ 15 KB; each asset ≤ 2 MB. Every brief states its ms cost; over budget
 means a fix brief, not a merge.
 
@@ -58,8 +61,19 @@ means a fix brief, not a merge.
 | 13 Dec | Stress test first (project instructions). Stand-ins are ugly on purpose: they carry the final cost, not the final look. |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
 
+## Ideas on the table (13 Dec, waiting for John's call)
+- **Frame-rate target:** 60 for the ride, a deliberate locked 30 for the bomb run (decision card).
+- **Ground as video:** from ~6 km up the ground barely shifts, so a Blender-rendered looping video of the
+  burning city could replace live fires at near-zero cost. Test it as a stress-test A/B (NEON-003).
+- **Cuts between crew positions** (cockpit → bomb aimer → rear gunner watching the city recede) instead of
+  one seat: cinematic, only one view's worth of detail at a time, and a cut hides a 60→30 switch.
+- **Shorter and denser:** just the run-in and bomb run, 3–4 minutes; no take-off or cruise.
+- **Sound early, not last:** the bomb aimer's "left, left… steady… bombs gone" on the intercom.
+- **Target frames:** 2–3 concept stills (Gemini image generation) of each money shot before each visual
+  stage; every brief is judged against them.
+
 ## Parked (decided the next day, never mid-stage)
-- (empty)
+- A low-detail tier for older phones (anyone John shares with).
 
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |

@@ -15,7 +15,7 @@ See NEON-001 and `PLAN.md`. This is the part that broke Whiskey 7's budget (flak
 ## Your task
 Every system is its own file in `src/scene/`, registered in `src/main.js`, can be switched off by the bench
 (`fires`, `smoke`, `searchlights`, `flak`, `markers`, `bombers`), and multiplies its counts by `ctx.load`.
-No new live lights: drive NEON-001's two "event" lights (warm, cold) from what's happening outside.
+No new live lights: drive NEON-001's `ctx.flash` (warm, cold, direction) from what's happening outside.
 1. **Ground target** (`bomb-ground.js`): a dark town and factory area about 4 × 4 km, 5–6 km below.
    One ground shader (port the approach of Whiskey 7's `outside-land-shader.js`) with glowing burning blocks.
    **Fires:** ~400 flickering fire sprites, instanced (1–2 draw calls). **Smoke:** ~40 tall smoke columns lit
@@ -25,10 +25,17 @@ No new live lights: drive NEON-001's two "event" lights (warm, cold) from what's
 3. **Searchlights and flak** (`bomb-sky.js`, plus a second file if needed): port Whiskey 7's `flak.js`,
    `flak-bursts.js`, `flak-beams.js`, `flak-tracers.js`. **24 searchlight cones** (Whiskey 7 had 6), one
    blue-white master beam with a cone of 4 holding a bomber ahead. Heavy flak at **3× Whiskey 7's peak
-   burst rate**, some within ~150 m (the plane jolts, the warm event light flashes), plus light-flak streams.
+   burst rate**, some within ~150 m (the plane jolts, `ctx.flash` warm flashes), plus light-flak streams.
 4. **Other bombers** (`bomb-bombers.js`): ~30 Lancaster-shaped stand-ins (~3k triangles each, instanced),
    faint exhaust glow; one is hit and goes down burning. Plus a photoflash burst under us every ~20 s.
-5. **Bench:** fill in the six placeholder phases from NEON-001 so each really switches its system off.
+5. **Low-resolution glow layer** (`src/core/post.js`, plus `src/core/glow.js` if needed): every big soft
+   see-through effect (searchlight cones and haze, smoke, fire glow sprites) goes on one layer that is drawn
+   into a **half-resolution** buffer and blended over the sharp scene in `post.js` (the standard game trick:
+   soft things don't need full sharpness, and they're what fills the screen many times over). `?glow=full`
+   draws them at full resolution instead, so the bench can compare. Small sharp things (tracer cores, sparks,
+   bomber exhausts) stay full resolution.
+6. **Bench:** fill in the six placeholder phases from NEON-001 so each really switches its system off, and add
+   `glowfull` (the same scene with `?glow=full`).
 
 **Pile-up rule (from Whiskey 7):** at any point on screen no more than 3 see-through layers overlap; big
 soft shapes (smoke, searchlight haze) cover ≤ 25% of the screen at once. Fixed maximum counts for everything.
@@ -36,6 +43,8 @@ soft shapes (smoke, searchlight haze) cover ≤ 25% of the screen at once. Fixed
 ## Allowed files
 - `src/main.js`
 - `src/core/bench.js`
+- `src/core/post.js`
+- `src/core/glow.js`
 - `src/scene/*`
 - `assets/*`
 - `review/NEON-002/*`
@@ -46,7 +55,7 @@ soft shapes (smoke, searchlight haze) cover ≤ 25% of the screen at once. Fixed
 
 ## Budget (phone)
 Set on purpose, at final cost. Whole scene after this job at `?load=1`: ≤ 150 draw calls, ≤ 600k
-triangles, still **5 live lights and 1 shadow map**, each `.js` under 15 KB. Per-frame JavaScript light:
+triangles, still **3 live lights and 1 shadow map**, each `.js` under 15 KB. Per-frame JavaScript light:
 no new objects or arrays created every frame.
 
 ## Look at it
@@ -58,8 +67,9 @@ Run `node tools/serve.mjs`, browser at 844×390. Save to `review/NEON-002/`:
 5. `bench.jpg`: `http://localhost:8000/?bench=short` after it finishes
 
 ## Done when
+- `?glow=full` looks almost the same as the default but the readout or bench shows it costs more.
 - The cockpit view reads as "a bomb run at night" even with stand-ins: cones, bursts, fires, markers, bombers.
 - Readout at `?load=1` within the budget above; `?load=2` clearly heavier, `?load=0.5` clearly lighter.
-- `?bench=short` lists all 11 phases, each with a number.
+- `?bench=short` lists all 12 phases, each with a number.
 - `node tools/check.mjs NEON-002` prints PASS, `review/NEON-002/SELF-CHECK.md` saved, branch pushed,
   ≤ 5 lines of notes.

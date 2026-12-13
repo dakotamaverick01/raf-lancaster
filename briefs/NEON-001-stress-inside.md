@@ -28,14 +28,18 @@ moment first, at full cost, and let the measurement set the budgets (`PLAN.md`, 
 2. **Inside stand-in** (`src/scene/lanc-inside.js`, split into a second file if it passes 15 KB):
    - Rough Lancaster forward fuselage, real-ish size (fuselage about 1.9 m wide inside, nose blister,
      cockpit canopy glass, main spar step, seats, instrument panel, nav table, curtains). Built from simple
-     shapes, **but sized to final cost: about 120k triangles in the inside**, add subdivisions where needed.
+     shapes, **but sized to final cost: about 80k triangles in the inside**, add subdivisions where needed.
+     (At night the inside is mostly dark silhouettes; the outside is the star, so it gets the bigger share.)
    - **Materials at final cost:** 3 physical materials with colour, normal and roughness maps at 2K
      (copy Whiskey 7's CC0 textures from its `assets/textures/` with their credit lines), plus one
      see-through canopy/blister material.
-   - **Lights, the hard limit for the whole scene: 5 live lights, 1 shadow map (1024²)**:
-     moonlight (casts the shadow), instrument glow, one dim red/amber cockpit lamp, and two "event" lights
-     that part 2 will drive (a warm one for fires/flak below, a cold one for searchlights). Give them
-     placeholder positions and a slow test flicker now. Shadow redraws every 2nd frame, as in Whiskey 7.
+   - **Lights, the hard limit for the whole scene: 3 live lights, 1 shadow map (1024²)**:
+     moonlight (casts the shadow), instrument glow, one dim red/amber cockpit lamp. Shadow redraws every
+     2nd frame, as in Whiskey 7. (Whiskey 7's biggest cost was 11 live lights on every pixel.)
+   - **Flashes are not lights.** Fires, flak and searchlights light the inside through one shared value,
+     `ctx.flash` = `{ warm: Color, warmStrength, cold: Color, coldStrength, dir: Vector3 }`, that every
+     inside and crew material adds in its shader (`onBeforeCompile`, a simple facing-the-direction term).
+     Part 2 drives it; for now give it a slow test flicker so we can see it works.
    - The plane gently rolls and shakes (port Whiskey 7's `motion.js`/`shake.js` behaviour, simplified).
 3. **Crew stand-ins** (`src/scene/lanc-crew.js`, plus a second file if needed):
    - Seven men in their places: pilot, flight engineer, bomb aimer (lying prone in the nose), navigator,
@@ -69,8 +73,8 @@ moment first, at full cost, and let the measurement set the budgets (`PLAN.md`, 
   `shake.js`, `lighting.js`, `assets/CREDITS.md`
 
 ## Budget (phone)
-This job **sets** cost on purpose, it doesn't save it. Inside + crew together: about 160–220k triangles,
-≤ 60 draw calls, **≤ 5 live lights in the whole scene, 1 shadow map**, each `.js` under 15 KB, each asset ≤ 2 MB.
+This job **sets** cost on purpose, it doesn't save it. Inside + crew together: about 120–180k triangles,
+≤ 60 draw calls, **≤ 3 live lights in the whole scene, 1 shadow map**, each `.js` under 15 KB, each asset ≤ 2 MB.
 
 ## Look at it
 Run `node tools/serve.mjs`, browser at 844×390. Save to `review/NEON-001/`:
@@ -82,7 +86,7 @@ Run `node tools/serve.mjs`, browser at 844×390. Save to `review/NEON-001/`:
 
 ## Done when
 - All three views open with no errors in the console, and show the inside and crew stand-ins moving.
-- Readout: triangles and draw calls in the budget above; you count exactly ≤ 5 live lights (say how).
+- Readout: triangles and draw calls in the budget above; you count exactly ≤ 3 live lights (say how); `ctx.flash` visibly lights the crew and panel.
 - `?bench=short` finishes and shows the result line with Copy.
 - `node tools/check.mjs NEON-001` prints PASS, `review/NEON-001/SELF-CHECK.md` saved, branch pushed,
   ≤ 5 lines of notes (see AGENTS.md).
