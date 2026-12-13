@@ -1,5 +1,5 @@
 // Post-processing pipeline: 4x MSAA HalfFloat target -> half-res bloom -> tone mapping -> film grade.
-// Controlled by ?grade=1|2|3 (default 1: "War film", picked by John 5 Dec) and ?post=0 (plain render fallback).
+// Controlled by ?grade=1|2|3 (default 1: "War film", picked 5 Dec) and ?post=0 (plain render fallback).
 import * as THREE from 'three';
 import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
 import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';

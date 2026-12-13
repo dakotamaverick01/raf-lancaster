@@ -1,5 +1,5 @@
 // src/core/sldebug.js — ?sldebug: on-screen switches for every searchlight candidate (Claude, 5 Dec, r29).
-// Goal: John switches each light off/on live while passes run and points at the "alien scan" himself.
+// Goal: the owner switches each light off/on live while passes run and points at the "alien scan" himself.
 // Each owner module reads SL every frame (cheap boolean checks, no cost when ?sldebug is absent):
 //   spot   lighting.js   borrowed jump spot that slides along the cabin during a cabin sweep
 //   shafts beams.js      searchlight shafts in the window haze during a cabin sweep
@@ -12,7 +12,7 @@
 export const SL_DEBUG = /[?&]sldebug/.test(location.search);
 export const SL = {
   spot: true, shafts: true, glass: true, cones: true,
-  wash: /[?&]slwash=1/.test(location.search),   // r29: John found the wash IS the alien scan → off (?slwash=1 = old)
+  wash: /[?&]slwash=1/.test(location.search),   // r29: the owner found the wash IS the alien scan → off (?slwash=1 = old)
   fireCabin: false, fireOutside: false,   // set by the panel, cleared by the owner module
   cabinNow: 0, outsideNow: 0,             // written by the owner modules, read by the panel
 };

@@ -6,7 +6,7 @@ comments. Keep it under ~120 lines: Neon can read the repo, so point at files, d
 **Branch:** `neon/NNN-<short-name>` · Follow `AGENTS.md` (how a job runs, never-list, hard rules).
 
 ## Goal
-<What John should see when it's done, in plain words. One short paragraph.>
+<What the owner should see when it's done, in plain words. One short paragraph.>
 
 ## Why
 <What's wrong now and, if known, what causes it. Name files and line areas.>

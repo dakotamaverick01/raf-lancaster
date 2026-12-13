@@ -1,4 +1,4 @@
-// Automatic ride test (?ridetest, Claude, 5 Dec, John r17 "can you automate this test?").
+// Automatic ride test (?ridetest, Claude, 5 Dec, owner r17 "can you automate this test?").
 // Rides the story as normal and quietly logs the real frame rate and sharpness (pixel ratio) for each part of the
 // night. When it's over it shows one line with a Copy button for the review page note box. Nothing to watch.
 // Use: ?story&t=130&ridetest  (flak → red → stand-up → green, about 2.7 minutes). Autores stays on, as in the ride.

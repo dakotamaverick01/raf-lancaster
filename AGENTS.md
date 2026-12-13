@@ -6,11 +6,11 @@ Antigravity loads this file automatically; read it fully before starting any bri
 Same route as Whiskey 7 (`github.com/dakotamaverick01/whiskey-7`), whose code we reuse.
 
 ## How a job runs (branch-and-push route)
-Neon (Gemini in Antigravity) runs **on John's computer, inside this repo**. It can read files, run
+Neon (Gemini in Antigravity) runs **on the owner's computer, inside this repo**. It can read files, run
 commands, open the scene in its browser and push branches.
 
 1. **Claude** writes the brief as `briefs/NEON-NNN-*.md` on `main` and pushes it.
-2. **John** tells Neon, in a new Antigravity conversation: *"Do brief NEON-NNN."*
+2. **The owner** tells Neon, in a new Antigravity conversation: *"Do brief NEON-NNN."*
 3. **Neon**:
    1. `git checkout main && git pull`, then `git checkout -b neon/NNN-short-name`.
    2. Reads the brief, then the files it lists. Changes only the allowed files.
@@ -24,10 +24,10 @@ commands, open the scene in its browser and push branches.
    6. Commits (message starts with `NEON-NNN:`) and runs `git push -u origin neon/NNN-short-name`.
    7. Ends with at most 5 lines: what changed, draw calls / triangles from the on-screen readout,
       anything it was unsure of, and "Pushed neon/NNN-short-name".
-4. **John** tells Claude: *"Neon pushed NEON-NNN."*
+4. **The owner** tells Claude: *"Neon pushed NEON-NNN."*
 5. **Claude** reviews the branch, then merges it into `main` (dropping `review/`), or writes a
    follow-up brief `NEON-NNNb` with a numbered fix list for Neon to do on the **same branch**.
-   John tests the live link on his iPhone.
+   The owner tests the live link on an iPhone.
 
 ## Scout (research and testing, no code)
 **Scout** is the lightest Gemini in Antigravity, used for research (`SCOUT-NNN`) and testing (`QA-NNN`).
@@ -35,11 +35,19 @@ Same route: branch `scout/NNN-short-name`, only the brief's allowed files (usual
 `review/`), `node tools/check.mjs <ID>` until PASS, push, ≤ 5 lines of notes. Scout never changes code,
 assets or anything under `src/` or `tools/`.
 
+## Privacy (the owner's standing rule, no exceptions)
+- **Every commit is anonymous.** Before your first commit in this repo, run:
+  `git config user.name "dakotamaverick01"` and
+  `git config user.email "331769427+dakotamaverick01@users.noreply.github.com"`.
+  Check with `git log -1 --format='%an <%ae>'` before pushing. Never commit under a real name or a real email.
+- **No personal information anywhere**: not in files, code comments, commit messages, branch names,
+  screenshots or notes. Refer to the person running this project as "the owner". No real names, places,
+  employers, devices' owner names or computer names (watch for paths like `/Users/<name>/` in logs and screenshots).
+
 ## Never
 - Push to `main`, merge, rebase or force-push, or touch any branch except your own.
 - Change files the brief doesn't list. If another file needs changing, say so in your final notes.
 - Start a second brief in the same conversation, or work on a brief that isn't on `main`.
-- Put real names of living people, employers or anything about John beyond his first name in any file.
 
 ## Hard rules (`tools/check.mjs` enforces most of these)
 1. **Allowed files only** (the brief's `## Allowed files` list; a trailing `*` means a folder).
@@ -57,7 +65,7 @@ assets or anything under `src/` or `tools/`.
 7. **Don't "improve" things outside the brief.** Small and finished beats big and half-done.
 
 ## Blender route (for real 3D models, later stages)
-Blender on John's computer is a **model-building tool**, never part of the website. Every model is built by
+Blender on the owner's computer is a **model-building tool**, never part of the website. Every model is built by
 a Python script in `tools/blender/`, run headless (`blender --background --python ...`), so it can be re-run
 and reviewed. Output: compressed `.glb` (Draco, ≤ 2 MB) in `assets/`. Same as Whiskey 7.
 

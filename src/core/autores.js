@@ -1,10 +1,10 @@
 // Automatic resolution + clean 30 (Claude, Performance plan P1-D, 5 Dec; first version 5 Dec from ?bench).
-// When the frame rate sags: step sharpness down 2 → 1.75 → 1.5 (never lower: John's r18 ride test showed 1.25 looks
+// When the frame rate sags: step sharpness down 2 → 1.75 → 1.5 (never lower: the r18 ride test showed 1.25 looks
 // soft and doesn't save flak). If 1.5 still can't hold 60, lock to a clean 30 (ctx.frameCap, main.js) instead of a
 // 40-ish judder. Fix from r18: a sharpness change rebuilds the film-look buffers (a hitch); the old version counted
 // that hitch as low fps and slid to the floor in 4 s. Now the first second after any change is ignored.
 // Once per RETRY seconds it tries one step back up and keeps it only if fps holds; each failed try doubles the wait.
-// Story ride (r24, John 5 Dec: clean 30 accepted from flak on): once the 30 lock engages it stays on to the end, no
+// Story ride (r24, 5 Dec: clean 30 accepted from flak on): once the 30 lock engages it stays on to the end, no
 // retries (each retry was a 3-s judder). Free roam keeps retrying.
 // Off with ?pr=… (fixed ratio), ?bench, or ?autores=0. ?cap=30 forces the 30 lock (testing).
 const ALL_STEPS = [2, 1.75, 1.5];   // with the 1.5 start (P1-A) only the 30 lock is left below it

@@ -2,19 +2,19 @@
 
 **Keep this file short** (under ~8 KB). Whiskey 7's plan grew past 100 KB; history goes in git, not here.
 
-**Finish line:** a public link that runs smoothly on John's iPhone: a few minutes aboard a Lancaster at
+**Finish line:** a public link that runs smoothly on the owner's iPhone: a few minutes aboard a Lancaster at
 night, ending with the bomb run on a fictional industrial target. Same visual bar as Whiskey 7
 (AAA-trailer look). Smooth on a **warm** iPhone is non-negotiable.
 
 ## Status (overwrite every session; a new chat resumes from here)
 - **13 Dec:** repo seeded: plan, helper rules, Whiskey 7's engine core (`src/core/`) and tools
   (`tools/`). Not runnable yet: NEON-001 builds the first page.
-- **13 Dec 23:15:** briefs tightened (3 lights, `ctx.flash`, half-res glow). Ideas below sent to John;
-  frame rate decided (60 ride / locked 30 bomb run). GitHub Pages still to switch on (John: Settings → Pages → main).
-- **13 Dec 23:25:** John chose short/dense, crew-position cuts, video-ground A/B. NEON-003 written.
-- **13 Dec 23:25:** target frames + early sound decided. John can make the Gemini stills
+- **13 Dec 23:15:** briefs tightened (3 lights, `ctx.flash`, half-res glow). Ideas below sent to the owner;
+  frame rate decided (60 ride / locked 30 bomb run). GitHub Pages still to switch on (owner: Settings → Pages → main).
+- **13 Dec 23:25:** Owner chose short/dense, crew-position cuts, video-ground A/B. NEON-003 written.
+- **13 Dec 23:25:** target frames + early sound decided. Owner can make the Gemini stills
   (`reference/target-frames/PROMPTS.md`) any time.
-- **Next:** John starts **NEON-001** (stress test part 1). Then NEON-002 (part 2), then John's warm-phone
+- **Next:** Owner starts **NEON-001** (stress test part 1). Then NEON-002 (part 2), then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
 ## The key lesson from Whiskey 7
@@ -24,11 +24,11 @@ final cost, measure it on a warm iPhone, set hard budgets, then build everything
 
 ## Stages
 Each stage ends with something on the phone. Don't start the next until the current one is done.
-The experience (John, 13 Dec): **3–4 minutes, run-in and bomb run only**, told in **cuts between crew
+The experience (13 Dec): **3–4 minutes, run-in and bomb run only**, told in **cuts between crew
 positions**: pilot's cockpit → bomb aimer in the nose → rear gunner watching the city burn behind us.
 1. **S1 Stress test** (now). The bomb run at full density, stand-ins at final cost: NEON-001 (inside, crew,
-   engine), NEON-002 (outside), NEON-003 (video ground A/B, can run alongside 002). Then John's warm
-   `?bench`. *Done when* the budget table has real numbers and John has agreed them, and video vs live
+   engine), NEON-002 (outside), NEON-003 (video ground A/B, can run alongside 002). Then the owner's warm
+   `?bench`. *Done when* the budget table has real numbers and the owner has agreed them, and video vs live
    ground is decided.
 2. **S2 The look and sound:** target frames first (concept stills), then the real Lancaster interior and grade,
    with engine drone and the intercom voices going in at the same time (invented AI voices, a line sheet from Claude).
@@ -36,7 +36,7 @@ positions**: pilot's cockpit → bomb aimer in the nose → rear gunner watching
 4. **S4 The run-in and bomb run** for real, inside the S1 budgets: cuts, story, intercom voices. Then ship.
 
 ## Budgets (warm iPhone; filled in after S1)
-Target (John, 13 Dec): **steady 60 for the ride, a deliberate locked 30 for the bomb run**, switched at a
+Target (13 Dec): **steady 60 for the ride, a deliberate locked 30 for the bomb run**, switched at a
 camera cut so nobody sees it. Measured as drawing time per frame on a phone that has run the scene for 3
 minutes: **ride ≤ 12 ms; bomb run ≤ 26 ms** (33 ms is the 30 fps limit; the gap is heat margin). Never a
 40-ish judder. The table below is the bomb run's 26 ms.
@@ -73,7 +73,7 @@ means a fix brief, not a merge.
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
 
 ## Parked (decided the next day, never mid-stage)
-- A low-detail tier for older phones (anyone John shares with).
+- A low-detail tier for older phones (anyone the owner shares with).
 
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
