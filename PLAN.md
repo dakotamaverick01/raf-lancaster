@@ -22,6 +22,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   crew drawn/animated only when in view (cockpit −8 draws, −63k tris). Retest: crew 2.9 (in budget), total 14.1 (full bomb-run load). Half load: **13.5** too, so the cockpit's cost is the inside + crew + film look, not the sky. NEON-005 must be cost-neutral (≤ 13.5).
 - **13 Dec 08:10: NEON-007 merged** (1 round): four code-made Merlins (≈265 Hz firing, beating), seat mixes, flak sounds,
   `&nosound`; 30–38 audio nodes, 0 MB. Not judged yet: the sound itself on the phone (hub LISTEN buttons).
+- **13 Dec 16:50: NEON-005 merged** (2 rounds: mock-up + build): Blender cockpit, baked matt black, green UV dials,
+  frosted canopy; 51 draws, 353k tris. Claude repair: glass colour map removed (sooty frost halo). Phone test pending.
 - **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 
 ## The key lesson from Whiskey 7
@@ -99,6 +101,7 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-005 cockpit look | Neon | 2 | 1 line: glass colour map off | merged 13 Dec; mock-up then build, honest ? on phone ms |
 | NEON-007 engine sound | Neon | 1 | none | merged 13 Dec; clean, measured levels/nodes, honest ? on the sound itself |
 | NEON-004 cockpit glazing | Neon | 1 | none | merged 13 Dec; in budget, honest; glass too milky (look fixed in S2) |
 | SCOUT-001/002 | Gemini app | 1 | none | 13 Dec; thin (links only, no inside sizes) but enough; no rerun |
