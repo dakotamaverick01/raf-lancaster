@@ -63,8 +63,13 @@ positions**: pilot's cockpit → bomb aimer in the nose → rear gunner watching
    engine), NEON-002 (outside), NEON-003 (video ground A/B, can run alongside 002). Then the owner's warm
    `?bench`. *Done when* the budget table has real numbers and the owner has agreed them, and video vs live
    ground is decided.
-2. **S2 The look and sound** (next): target frames first (concept stills), then the real Lancaster interior and grade,
-   with engine drone and the intercom voices going in at the same time (invented AI voices, a line sheet from Claude).
+2. **S2 The look and sound** (now): 3 Neon lanes at once, no shared files, two waves. Look lanes: Blender
+   script → **mock-up stills (push 1, owner OKs)** → in the scene (push 2). Each crew position may use the whole
+   3 ms inside line (cuts: one on screen at a time); the cockpit must also hold the 12 ms ride.
+   - **Wave A:** NEON-005 cockpit look · NEON-006 rear turret look · NEON-007 engine sound (four Merlins, ≤ 0.5 ms).
+   - **Wave B:** nose + Mk XIV sight · burning ground (Blender-painted map + fires) · film grade + intercom radio voice.
+   - Then: intercom voices (AI voices, line sheet + casting cards from Claude). *Done when* all three positions
+     and the sound are in, the warm full bench is ≤ 26 ms (bomb run) / ≤ 12 ms (cockpit ride), and the owner OKs the look.
 3. **S3 The crew:** seven men, animated, using Whiskey 7's crew system.
 4. **S4 The run-in and bomb run** for real, inside the S1 budgets: cuts, story, intercom voices. Then ship.
 
@@ -110,6 +115,7 @@ The owner pastes the Copy, never types numbers.
 | 13 Dec | Ground: **live 3D fires/smoke/markers on a Blender-painted ground picture** (rendered once). Video dropped: it saved nothing (13.8 vs 13.5 ms). `?ground=video` stays only as an old test. |
 | 13 Dec | **Budgets agreed** (table above). Every brief quotes its line; over budget = fix brief, not merge. Quick speed test (~2 min) for routine checks, full test at stage gates. |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
+| 13 Dec | S2: 3 Neon lanes at once in two waves; interiors as Blender scripts with **baked shading** (mock-up stills first); engines **code-made** from Whiskey 7's sound bed. |
 
 ## Parked (decided the next day, never mid-stage)
 - A low-detail tier for older phones (anyone the owner shares with).
