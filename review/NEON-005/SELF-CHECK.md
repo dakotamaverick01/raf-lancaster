@@ -1,16 +1,17 @@
-# NEON-005 — Self-Check (Push 1 = Mock-up)
+# NEON-005 / NEON-005b — Self-Check (Push 2 = In Scene)
 
 | Requirement | Status | Evidence / Notes |
 | --- | --- | --- |
-| `tools/blender/cockpit.py` runs headless, matches scene units/axes (`x ≈ -1..1`, `z ≈ -3.6..-1.25`, sill `1.04`, `VIEWS.cockpit`) | ✓ | Runs cleanly with `blender --background --python tools/blender/cockpit.py`; exported `export_yup=True` |
-| Curved canopy frame (flat windscreen, curved roof, shallow side blisters), walls/sill, panel (~32 dials), yoke, throttle quadrant, pilot seat + armour plate, engineer wall panel | ✓ | `review/NEON-005/mock-cockpit.jpg`, `review/NEON-005/mock-cockpit-up.jpg` |
-| Interior matt black, worn dark-grey metal edges, green UV dials, clear glass with edge-only frost | ✓ | `review/NEON-005/mock-cockpit.jpg`, `review/NEON-005/mock-cockpit-up.jpg` |
-| Baked AO + soft fill atlas (≤ 2048²) + emissive dial texture; `assets/models/cockpit.glb` ≤ 2 MB | ✓ | `cockpit-bake.jpg` (2048², 267 KB), `cockpit-dials.jpg` (1024², 107 KB), `cockpit.glb` (1.15 MB; 13,676 tris, 3 meshes). Note: Draco enabled in script, fell back to uncompressed on Linux Blender 4.0.2 without `libextern_draco.so` (still well under 2 MB). |
-| 2 Blender stills at `cockpit` seat (78° wide, 16:9), night sky + 1 searchlight beam | ✓ | `mock-cockpit.jpg` (80 KB), `mock-cockpit-up.jpg` (75 KB) |
-| Push 2 scene integration (`lanc-cockpit.js`, `lanc-inside.js`, `lanc-glass.js`, browser shots) | ? | Pending Push 1 approval (brief instructs to stop after Push 1) |
+| Push 1 mock-up approved, Push 2 scene matches it: curved canopy, clear glass with edge frost, matt black panel with green dials, soft baked depth, target-frame layout | ✓ | `review/NEON-005/cockpit-after.jpg`, `review/NEON-005/cockpit-up.jpg` |
+| 005b #1: Re-aim `VIEWS.cockpit` for 50° vertical lens (pilot lower-left, engineer right, panel lower-middle, canopy top half) | ✓ | `review/NEON-005/cockpit-after.jpg` (`x: 0.22, y: 1.36, z: -1.62, yaw: 0.14, pitch: 0.06`) |
+| 005b #2 & #3: Re-baked matt black near-black AO (~4–6% base, ~12% worn edges) + baked green UV dial spill on panel, yoke, throttle levers (no extra live light) | ✓ | `assets/models/cockpit-bake.jpg` (2048², 140 KB), `assets/models/cockpit.glb` (1.02 MB), `review/NEON-005/cockpit-after.jpg` |
+| 005b #4: Clear pane middles (~0.08 opacity) with visible crystalline frost crusting edges & corners of every pane (same one lightweight glass material, no refraction) | ✓ | `src/scene/lanc-glass.js`, `review/NEON-005/cockpit-after.jpg`, `review/NEON-005/cockpit-up.jpg` |
+| 005b #5: Side blisters as shallow perspex bulges with connecting frame bars & rim flange, same glass material | ✓ | `tools/blender/cockpit.py`, `review/NEON-005/cockpit-after.jpg`, `review/NEON-005/cockpit-up.jpg` |
+| 005b #6: Scene searchlights, flak (`ctx.flash`), bombers preserved; stand-in cockpit hull/canopy/panel/seats removed; nose & aft unchanged | ✓ | `review/NEON-005/cockpit-after.jpg`, `review/NEON-005/nose.jpg` |
+| Budget met (≤ 60 draws, ≤ 450k tris, 3 live lights, 1 shadow map, `.glb` ≤ 2 MB, `.js` < 15 KB); warm phone quick test ≤ 13.5 ms | ? | Readouts pass: cockpit `51 draws, 353.0k tris` (down from 53 / 415k), cockpit-up `49 draws, 327.5k tris`, nose `39 draws, 261.4k tris`; 3 lights / 1 shadow map; dropped stand-in 2K PBR in cockpit; `cockpit.glb` 1.02 MB. Warm iPhone ms marked `?` for owner's quick test. |
 | `node tools/check.mjs NEON-005` PASS | ✓ | Verified before push |
 
-## Model & Asset Budget
-- Triangles in `cockpit.glb`: **13,676** (`CockpitInterior`: 12,308, `CockpitDials`: 528, `CockpitGlass`: 840) — well inside the 450k total scene budget.
-- Meshes / materials: **3** (interior baked, emissive dials, edge-frosted glass) — fits easily inside the ≤ 60 total draw call budget.
-- File size: `assets/models/cockpit.glb` = **1.15 MB** (budget ≤ 2 MB); textures ≤ 2048².
+## On-Screen Readouts (844×390, load 1)
+- `cockpit-after.jpg`: `draws 51  tris 353.0k · pr 1 · g1 · sh · load 1 · cockpit`
+- `cockpit-up.jpg`: `draws 49  tris 327.5k · pr 1 · g1 · sh · load 1 · cockpit`
+- `nose.jpg`: `draws 39  tris 261.4k · pr 1 · g1 · sh · load 1 · nose`

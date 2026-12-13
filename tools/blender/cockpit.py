@@ -665,44 +665,66 @@ def build_cockpit():
                 grid.append(row)
             bm_add_glass_grid(bm_glass, glass_uv, grid)
 
-    # Side windows (port & starboard, 3 bays: forward with shallow blister, mid, aft)
+    # Side windows (port & starboard, 3 bays: forward with framed shallow perspex blister, mid, aft)
     side_z_bays = [(-3.26, -2.42), (-2.42, -1.84), (-1.84, -1.25)]
     for side in (-1.0, 1.0):
         for bay_idx, (z0, z1) in enumerate(side_z_bays):
-            grid = []
-            su, sv = (8, 6) if bay_idx == 0 else (4, 4)
-            for j in range(sv + 1):
-                fv = j / sv
-                u_val = side * (1.0 - 0.40 * fv)  # 1.0 (sill) -> 0.60 (cant rail)
-                row = []
-                for i in range(su + 1):
-                    fu = i / su
-                    z_front = z0 + (0.28 * fv if bay_idx == 0 else 0.0)
-                    zv = z_front + (z1 - z_front) * fu
-                    x, y, z = canopy_arch_point(u_val, zv)
-                    # Shallow oval observation blister on forward side bay (~0.065 m outward, never bubble-like)
-                    if bay_idx == 0:
-                        du = (fu - 0.50) / 0.36
-                        dv = (fv - 0.46) / 0.30
+            if bay_idx == 0:
+                # Forward side window: solid shallow oval perspex bulge framed with connecting mullions
+                # so the blister reads as an integral part of the side window, not a floating ring.
+                su, sv = 10, 8
+                grid = []
+                for j in range(sv + 1):
+                    fv = j / sv
+                    u_val = side * (1.0 - 0.40 * fv)
+                    row = []
+                    for i in range(su + 1):
+                        fu = i / su
+                        z_front = z0 + 0.28 * fv
+                        zv = z_front + (z1 - z_front) * fu
+                        x, y, z = canopy_arch_point(u_val, zv)
+                        # Smooth shallow perspex bulge across the forward side pane (~0.085 m max outward)
+                        du = (fu - 0.50) / 0.46
+                        dv = (fv - 0.48) / 0.44
                         d2 = du * du + dv * dv
                         if d2 < 1.0:
-                            bulge = 0.065 * math.cos(d2 * math.pi * 0.5) ** 1.25
+                            bulge = 0.085 * (math.cos(d2 * math.pi * 0.5) ** 1.15)
                             x += side * bulge
-                    row.append((x, y, z))
-                grid.append(row)
-            bm_add_glass_grid(bm_glass, glass_uv, grid)
+                        row.append((x, y, z))
+                    grid.append(row)
+                bm_add_glass_grid(bm_glass, glass_uv, grid)
 
-        # Ultra-slim smooth 32-seg oval blister flange flush with forward side window
-        blister_pts = []
-        for k in range(33):
-            a = 2.0 * math.pi * k / 32
-            fu = 0.50 + 0.35 * math.cos(a)
-            fv = 0.46 + 0.29 * math.sin(a)
-            u_val = side * (1.0 - 0.40 * fv)
-            z_front = -3.26 + 0.28 * fv
-            zv = z_front + (-2.42 - z_front) * fu
-            blister_pts.append(canopy_arch_point(u_val, zv))
-        bm_add_swept_arch(bm, blister_pts, w=0.010, d=0.011)
+                # Connecting vertical & horizontal blister mount bars tying the blister rim to the main frame
+                p_top = canopy_arch_point(side * 0.60, -2.72)
+                p_bot = canopy_arch_point(side * 1.00, -2.84)
+                p_rim_t = canopy_arch_point(side * 0.68, -2.74)
+                p_rim_b = canopy_arch_point(side * 0.92, -2.81)
+                bm_add_bar(bm, p_top, p_rim_t, 0.022, 0.024, bevel=0.003)
+                bm_add_bar(bm, p_bot, p_rim_b, 0.022, 0.024, bevel=0.003)
+
+                # Slim riveted oval blister frame flange seated flush on the outer side window
+                blister_pts = []
+                for k in range(33):
+                    a = 2.0 * math.pi * k / 32
+                    fu = 0.50 + 0.42 * math.cos(a)
+                    fv = 0.48 + 0.36 * math.sin(a)
+                    u_val = side * (1.0 - 0.40 * fv)
+                    z_front = -3.26 + 0.28 * fv
+                    zv = z_front + (-2.42 - z_front) * fu
+                    blister_pts.append(canopy_arch_point(u_val, zv))
+                bm_add_swept_arch(bm, blister_pts, w=0.016, d=0.018)
+            else:
+                grid = []
+                for j in range(5):
+                    fv = j / 4
+                    u_val = side * (1.0 - 0.40 * fv)
+                    row = []
+                    for i in range(5):
+                        fu = i / 4
+                        zv = z0 + (z1 - z0) * fu
+                        row.append(canopy_arch_point(u_val, zv))
+                    grid.append(row)
+                bm_add_glass_grid(bm_glass, glass_uv, grid)
 
     # 3. MAIN INSTRUMENT PANEL, GLARE SHIELD, COMPASS & ~32 DIALS
     # Curved arched glare shield coaming (high enough to clear all 32 dials cleanly)
@@ -907,32 +929,33 @@ def build_procedural_interior_material():
     # inputs[0]=Factor, inputs[6]=A (Color), inputs[7]=B (Color), outputs[2]=Result (Color)
     mix_grain = nt.nodes.new('ShaderNodeMix')
     mix_grain.data_type = 'RGBA'
-    mix_grain.inputs[6].default_value = (0.010, 0.011, 0.013, 1.0)   # true matt black
-    mix_grain.inputs[7].default_value = (0.019, 0.021, 0.025, 1.0)   # subtle painted metal variation
+    # Near-black matt paint (~4-6% sRGB grey in linear)
+    mix_grain.inputs[6].default_value = (0.0035, 0.0038, 0.0042, 1.0)
+    mix_grain.inputs[7].default_value = (0.0065, 0.0070, 0.0078, 1.0)
     nt.links.new(noise.outputs['Fac'], mix_grain.inputs[0])
 
-    # Blend worn dark-grey gunmetal onto bevelled edges
+    # Blend worn dark-grey gunmetal onto bevelled edges (~12-14% sRGB)
     mix_wear = nt.nodes.new('ShaderNodeMix')
     mix_wear.data_type = 'RGBA'
-    mix_wear.inputs[7].default_value = (0.072, 0.080, 0.090, 1.0)    # worn dark grey metal edges
+    mix_wear.inputs[7].default_value = (0.018, 0.020, 0.023, 1.0)
     nt.links.new(ramp_edge.outputs['Color'], mix_wear.inputs[0])
     nt.links.new(mix_grain.outputs[2], mix_wear.inputs[6])
 
-    # Ambient Occlusion node for deep panel seams, bezel crevices, rib pockets
+    # Strong Ambient Occlusion for deep panel seams, bezel crevices, rib pockets
     ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
     ao.samples = 16
-    ao.inputs['Distance'].default_value = 0.48
+    ao.inputs['Distance'].default_value = 0.52
     nt.links.new(mix_wear.outputs[2], ao.inputs['Color'])
 
     ao_pow = nt.nodes.new('ShaderNodeMath')
     ao_pow.operation = 'POWER'
-    ao_pow.inputs[1].default_value = 1.75
+    ao_pow.inputs[1].default_value = 2.0
     nt.links.new(ao.outputs['AO'], ao_pow.inputs[0])
 
     mix_ao = nt.nodes.new('ShaderNodeMix')
     mix_ao.data_type = 'RGBA'
     mix_ao.blend_type = 'MULTIPLY'
-    mix_ao.inputs[0].default_value = 0.94
+    mix_ao.inputs[0].default_value = 0.96
     nt.links.new(mix_wear.outputs[2], mix_ao.inputs[6])
     nt.links.new(ao_pow.outputs['Value'], mix_ao.inputs[7])
 
@@ -942,8 +965,8 @@ def build_procedural_interior_material():
     map_r = nt.nodes.new('ShaderNodeMapRange')
     map_r.inputs['From Min'].default_value = 0.0
     map_r.inputs['From Max'].default_value = 1.0
-    map_r.inputs['To Min'].default_value = 0.72
-    map_r.inputs['To Max'].default_value = 0.92
+    map_r.inputs['To Min'].default_value = 0.78
+    map_r.inputs['To Max'].default_value = 0.95
     nt.links.new(noise.outputs['Fac'], map_r.inputs['Value'])
     nt.links.new(map_r.outputs['Result'], bsdf.inputs['Roughness'])
 
@@ -993,7 +1016,6 @@ def build_glass_material(frost_img):
     tex.image = frost_img
     tex.extension = 'EXTEND'
 
-    # Map frost [0..1] -> opacity [0.03..0.82] (crystal-clear middle, icy rim)
     map_a = nt.nodes.new('ShaderNodeMapRange')
     map_a.inputs['From Min'].default_value = 0.0
     map_a.inputs['From Max'].default_value = 1.0
@@ -1009,15 +1031,16 @@ def build_glass_material(frost_img):
 
 
 def setup_bake_lights():
-    """Soft ambient + moonlit overhead + faint green panel fill for baking soft shadowed depth."""
+    """Faint neutral AO fill + soft green UV dial spill baked onto panel face, yoke, throttle levers, and engineer panel."""
     lights = []
 
+    # Faint neutral night-ambient fill (NOT dusk blue — scene lighting comes from dials, flak flash, searchlights)
     world = bpy.data.worlds.new('BakeWorld')
     bpy.context.scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get('Background')
-    bg.inputs['Color'].default_value = (0.38, 0.48, 0.64, 1.0)
-    bg.inputs['Strength'].default_value = 1.15
+    bg.inputs['Color'].default_value = (0.28, 0.30, 0.34, 1.0)
+    bg.inputs['Strength'].default_value = 0.72
 
     def add_area(name, pos_s, target_s, energy, size, color):
         ld = bpy.data.lights.new(name, type='AREA')
@@ -1031,9 +1054,24 @@ def setup_bake_lights():
         lo.rotation_euler = direction.to_track_quat('-Z', 'Y').to_euler()
         lights.append(lo)
 
-    add_area('BakeMoonTop', (1.1, 3.0, -3.1), (0.0, 0.9, -2.5), 36.0, 2.4, (0.76, 0.86, 1.0))
-    add_area('BakeUVBounce', (-0.15, 0.98, -3.12), (-0.15, 0.72, -2.55), 3.8, 0.9, (0.35, 1.0, 0.48))
-    add_area('BakeAftFill', (0.10, 1.48, -1.45), (0.0, 0.85, -2.90), 8.5, 1.3, (0.88, 0.78, 0.68))
+    def add_point(name, pos_s, energy, radius, color):
+        ld = bpy.data.lights.new(name, type='POINT')
+        ld.energy = energy
+        ld.shadow_soft_size = radius
+        ld.color = color
+        lo = bpy.data.objects.new(name, ld)
+        bpy.context.collection.objects.link(lo)
+        lo.location = S(*pos_s)
+        lights.append(lo)
+
+    # Very subtle neutral overhead & aft fill so crevices/edges have readable AO depth
+    add_area('BakeSoftTop', (0.4, 2.8, -2.8), (0.0, 0.9, -2.5), 11.0, 2.4, (0.78, 0.82, 0.88))
+    add_area('BakeSoftAft', (0.10, 1.48, -1.45), (0.0, 0.85, -2.90), 3.2, 1.3, (0.82, 0.80, 0.78))
+
+    # Soft green UV dial spill baked directly onto the panel face, glare shield underside, yoke & throttle levers
+    add_area('BakeUVPanel', (-0.12, 1.00, -3.14), (-0.12, 0.98, -3.45), 18.0, 0.85, (0.20, 1.0, 0.36))
+    add_area('BakeUVYokeThrottle', (-0.22, 0.98, -3.28), (-0.22, 0.72, -2.82), 14.0, 0.70, (0.22, 1.0, 0.38))
+    add_point('BakeUVEng', (0.62, 0.98, -2.58), 6.0, 0.25, (0.20, 1.0, 0.36))
 
     return lights
 
@@ -1295,6 +1333,7 @@ def render_mockup_stills():
 
 
 def main():
+    import sys
     clear_scene()
     dial_img = generate_dial_atlas(1024)
     frost_img = generate_edge_frost_texture(512)
@@ -1317,10 +1356,11 @@ def main():
     obj_interior.data.materials[0] = mat_baked
     export_glb([obj_interior, obj_dials, obj_glass])
 
-    # Render Push 1 mock-up stills
-    add_night_backdrop_and_searchlight(obj_interior, bake_img)
-    render_mockup_stills()
-    print('[cockpit] Done.')
+    # Optional mock-up stills (pass -- --render when regenerating Push 1 stills)
+    if '--render' in sys.argv:
+        add_night_backdrop_and_searchlight(obj_interior, bake_img)
+        render_mockup_stills()
+    print('[cockpit] Done.', flush=True)
 
 
 if __name__ == '__main__':
