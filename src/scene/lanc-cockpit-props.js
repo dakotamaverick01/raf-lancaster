@@ -1,0 +1,75 @@
+// Hero props for the pilot's cockpit: the owner's Meshy AI models (instrument panel, control column),
+// slimmed for the phone (Draco, 1024 textures, ~20k tris each). They replace the baked Blender panel
+// face and yoke: cutBoxes() deletes the old geometry they cover, once, when cockpit.glb loads.
+import * as THREE from 'three';
+import { attachFlashShader } from './flash.js';
+
+// Scene coords inside the plane (x starboard, y up, -z forward). Old panel face is z = -3.35.
+export const PROPS = [
+  // 1.90 x 0.78 model units -> 1.58 m wide; back sits on the old panel face, top tucks under the coaming.
+  { file: 'assets/models/meshy-panel.glb', name: 'meshyPanel', scale: 0.83, pos: [0, 0.915, -3.295], glow: 0.35 },
+  // 1.0 x 1.9 units -> ~0.48 m wheel, column stands on the floor where the old one did.
+  { file: 'assets/models/meshy-yoke.glb', name: 'meshyYoke', scale: 0.48, pos: [-0.44, 0.457, -2.99], glow: 0 },
+];
+
+// Old geometry the props cover (triangles wholly inside are dropped).
+export const CUTS = [
+  { min: [-0.66, -0.01, -3.12], max: [-0.22, 1.07, -2.86] },   // old spectacle yoke + column
+  { min: [-0.80, 0.58, -3.346], max: [0.80, 1.235, -3.27] },   // old dial bezels, dial faces, toggles
+];
+
+const _v = new THREE.Vector3();
+
+export function cutBoxes(root, cuts = CUTS) {
+  const boxes = cuts.map((c) => new THREE.Box3(new THREE.Vector3(...c.min), new THREE.Vector3(...c.max)));
+  root.updateMatrixWorld(true);
+  const rootInv = new THREE.Matrix4().copy(root.matrixWorld).invert();
+  root.traverse((obj) => {
+    if (!obj.isMesh || (obj.name || '').includes('Glass')) return;
+    const geo = obj.geometry;
+    const pos = geo.attributes.position;
+    const m = new THREE.Matrix4().multiplyMatrices(rootInv, obj.matrixWorld);
+    const inside = new Uint8Array(pos.count);
+    for (let i = 0; i < pos.count; i++) {
+      _v.fromBufferAttribute(pos, i).applyMatrix4(m);
+      inside[i] = boxes.some((b) => b.containsPoint(_v)) ? 1 : 0;
+    }
+    const src = geo.index ? geo.index.array : null;
+    const n = src ? src.length : pos.count;
+    const keep = [];
+    for (let t = 0; t < n; t += 3) {
+      const a = src ? src[t] : t, b = src ? src[t + 1] : t + 1, c = src ? src[t + 2] : t + 2;
+      if (!(inside[a] && inside[b] && inside[c])) keep.push(a, b, c);
+    }
+    if (keep.length === n) return;
+    geo.setIndex(keep);
+  });
+}
+
+export function loadProps(ctx, group, loader) {
+  return PROPS.map((p) =>
+    loader.loadAsync(p.file).then((gltf) => {
+      const root = gltf.scene;
+      root.name = p.name;
+      root.scale.setScalar(p.scale);
+      root.position.set(...p.pos);
+      root.traverse((obj) => {
+        if (!obj.isMesh) return;
+        const mat = obj.material;
+        // Night cockpit: worn black paint, sheen from the moon, cockpit lamp and flak (ctx.flash).
+        mat.roughness = Math.max(mat.roughness ?? 1, 0.45);
+        mat.metalness = Math.min(mat.metalness ?? 0, 0.6);
+        if (mat.map) mat.map.anisotropy = 4;
+        if (p.glow > 0 && mat.map) {
+          // Luminous dial paint under the UV lamps: white numerals and needles glow green, black stays black.
+          mat.emissive = new THREE.Color(0x98ffaa);
+          mat.emissiveMap = mat.map;
+          mat.emissiveIntensity = p.glow;
+        }
+        obj.material = attachFlashShader(mat, ctx, 'lanc_cockpit_prop');
+        obj.castShadow = false;
+        obj.receiveShadow = true;
+      });
+      group.add(root);
+    }).catch((err) => console.error(`[lanc-cockpit] Failed to load ${p.file}:`, err)));
+}

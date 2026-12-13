@@ -6,6 +6,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { attachFlashShader } from './flash.js';
 import { createCanopyMaterial } from './lanc-glass.js';
+import { cutBoxes, loadProps } from './lanc-cockpit-props.js';
 
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 const COCKPIT_GLB = 'assets/models/cockpit.glb';
@@ -23,7 +24,8 @@ export function create(ctx, sharedCanopyMat = null) {
   const loader = new GLTFLoader();
   loader.setDRACOLoader(draco);
 
-  loader.loadAsync(COCKPIT_GLB)
+  const props = loadProps(ctx, group, loader);
+  const main = loader.loadAsync(COCKPIT_GLB)
     .then((gltf) => {
       const root = gltf.scene;
       root.name = 'cockpitGlbRoot';
@@ -79,10 +81,11 @@ export function create(ctx, sharedCanopyMat = null) {
         if (srcMat && srcMat !== obj.material && srcMat.dispose) srcMat.dispose();
       });
 
+      cutBoxes(root); // Meshy panel + yoke replace the baked ones
       group.add(root);
     })
-    .catch((err) => console.error('[lanc-cockpit] Failed to load cockpit.glb:', err))
-    .finally(() => draco.dispose());
+    .catch((err) => console.error('[lanc-cockpit] Failed to load cockpit.glb:', err));
+  Promise.allSettled([main, ...props]).then(() => draco.dispose());
 
   ctx.cockpit = { group };
   return { update() {} };
