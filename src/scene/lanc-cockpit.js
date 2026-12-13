@@ -59,12 +59,17 @@ export function create(ctx, sharedCanopyMat = null) {
             bakedMap.colorSpace = THREE.SRGBColorSpace;
             bakedMap.anisotropy = 4;
           }
-          const mat = new THREE.MeshLambertMaterial({
+          // Lighting pass (Claude, 13 Dec; owner: "flight simulator 98"): the bake no longer lights itself
+          // (it was 0.72 self-glow = evenly lit green board). Mostly dark now, worn-metal sheen catches the
+          // moon, the cockpit lamp and flak (ctx.flash); each dial glows on its own.
+          const mat = new THREE.MeshStandardMaterial({
             color: 0xffffff,
             map: bakedMap,
             emissive: 0xffffff,
             emissiveMap: bakedMap,
-            emissiveIntensity: 0.72,
+            emissiveIntensity: 0.1,
+            roughness: 0.48,
+            metalness: 0.45,
             side: THREE.DoubleSide,
           });
           obj.material = attachFlashShader(mat, ctx, 'lanc_cockpit_baked');

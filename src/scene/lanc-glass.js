@@ -84,14 +84,16 @@ export function createCanopyMaterial(ctx) {
   const frostTex = createFrostTexture();
   // No colour map (Claude, 13 Dec): frostTex as map darkened the half-frosted rim into a sooty halo.
   // Lightweight Lambert glass: clear center (~0.09 * 0.92 = 0.08), icy crusted rim (~0.96 * 0.92 = 0.88).
-  const mat = new THREE.MeshLambertMaterial({
+  const mat = new THREE.MeshStandardMaterial({   // Standard: frost glints in flak and moonlight
+    roughness: 0.32,
+    metalness: 0.0,
     color: 0xd0e6ff,
     alphaMap: frostTex,
     emissive: 0x4a6b8c,
     emissiveMap: frostTex,
-    emissiveIntensity: 0.42,
+    emissiveIntensity: 0.14,
     transparent: true,
-    opacity: 0.88,
+    opacity: 0.55,
     depthWrite: false,
     side: THREE.DoubleSide,
   });

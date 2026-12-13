@@ -206,7 +206,7 @@ export function create(ctx) {
   }
 
   // 2. Instrument glow (PointLight, subtle green UV in cockpit, warm amber in rear, no shadow).
-  const instGlow = new THREE.PointLight(isRear ? 0xe8a038 : 0x38d860, isRear ? 0.9 : 0.75, 2.8, 2.0);
+  const instGlow = new THREE.PointLight(isRear ? 0xe8a038 : 0x38d860, isRear ? 0.9 : 0.4, 1.6, 2.0);   // cockpit: tighter, so dials pool light instead of flooding
   instGlow.name = 'instrumentGlow';
   instGlow.position.set(isRear ? 0.0 : -0.14, isRear ? 0.85 : 0.96, isRear ? 10.05 : -3.02);
 
