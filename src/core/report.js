@@ -49,10 +49,14 @@ export function createReport(ctx) {
   // frames against the normal JS ms. JS about normal = the graphics chip (or heat) is the bottleneck, not our code
   // or garbage collection. Big single hitches (> 45 ms) are listed apart with their own JS ms.
   const patches = [], big = [];
+  let touching = 0;   // fingers on the screen: a patch only while dragging points at touch handling, not drawing
+  addEventListener('pointerdown', () => { touching++; }, true);
+  const lift = () => { touching = Math.max(0, touching - 1); };
+  addEventListener('pointerup', lift, true); addEventListener('pointercancel', lift, true);
   let patch = null, jsSum = 0, jsN = 0, lastBump = ctx.motion?.bumpId ?? 0, bumpsAll = 0, runT = 0;
   const deg = (r) => Math.round((((r * 180) / Math.PI) % 360 + 540) % 360 - 180);
   const fmtPatch = (p) => `${p.at}s for ${p.len.toFixed(1)}s: ${p.n} slow, look ${p.yaw}/${p.pitch}, ` +
-    `flak ${(p.bumps / Math.max(p.len, 1)).toFixed(1)}/s, js ${(p.js / p.frames).toFixed(1)}ms`;
+    `flak ${(p.bumps / Math.max(p.len, 1)).toFixed(1)}/s, touch ${Math.round((100 * p.touch) / p.frames)}%, js ${(p.js / p.frames).toFixed(1)}ms`;
 
   function line() {
     const info = ctx.lastInfo || ctx.renderer.info.render;
@@ -97,13 +101,13 @@ export function createReport(ctx) {
       if (isSlow) {
         slow.push(nowS.toFixed(1));
         if (!patch) {
-          patch = { start: nowS, at: Math.round(nowS), last: nowS, len: 0, n: 0, js: 0, frames: 0, bumps: 0,
+          patch = { start: nowS, at: Math.round(nowS), last: nowS, len: 0, n: 0, js: 0, frames: 0, bumps: 0, touch: 0,
             yaw: deg(ctx.camera.rotation.y), pitch: deg(ctx.camera.rotation.x) };
         }
         patch.n++; patch.last = nowS;
       }
       if (patch) {
-        patch.len = Math.max(patch.len, nowS - patch.start); patch.js += jsMs; patch.frames++;
+        patch.len = Math.max(patch.len, nowS - patch.start); patch.js += jsMs; patch.frames++; if (touching) patch.touch++;
         if (bumped) patch.bumps++;
       } else if (dt < 0.02) { jsSum += jsMs; jsN++; }
       const secs = Math.round((performance.now() - t0) / 1000);
