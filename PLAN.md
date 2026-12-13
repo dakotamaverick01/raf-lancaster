@@ -29,7 +29,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   (SCOUT-004). Route: **Meshy hero props** (owner's credits, `reference/meshy-props.md`, Claude fits them) + Claude's
   cockpit lighting pass (merged: bake no longer self-glows, metal sheen, subtler frost). Real cockpit 11.3 ms warm.
 - **13 Dec 17:45: first Meshy props in** (Claude): owner's instrument panel + control column + pilot's seat + engineer's panel + throttles, slimmed 28 MB → 0.6 MB each
-  (~20k tris), old baked panel face, yoke, seat, engineer panel + levers cut at load (`lanc-cockpit-props.js`). +10 draws, 535k tris at the seat view (cap 600k), phone test pending.
+  (~20k tris), old baked panel face, yoke, seat, engineer panel + levers cut at load (`lanc-cockpit-props.js`). +10 draws, 535k tris at the seat view (cap 600k). Worn-metal detail on the baked
+  walls/frames (`lanc-wear.js`, triplanar PaintedMetal014, +0 draws, 6 texture reads/pixel). Phone test pending.
 - **13 Dec 17:15: NEON-008 merged** (2 rounds): Blender-painted town Rudd with factory target + old town, 3D fires on it.
 - **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 
