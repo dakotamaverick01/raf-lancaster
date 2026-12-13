@@ -1,15 +1,18 @@
-# NEON-006b Self-Check (Push 1b = mock-up, round 2)
+# NEON-006 / NEON-006c Self-Check (Push 2 — in the scene)
 
-## Fix list (NEON-006b)
-1. **Lens (50° vertical, 2.16:1, 1688×780):** ✓ — Both `review/NEON-006/mock-rear-2.jpg` (148 KB) and `review/NEON-006/mock-rear-side-2.jpg` (169 KB) rendered at 1688×780, 50° vertical FOV (~91° horizontal).
-2. **Night, not dusk:** ✓ — Near-black midnight navy sky with sparse stars, zero sunset horizon band, warm orange fire glow strictly from below/behind on undersides, far searchlight beams, and one distant flak flash (`mock-rear-2.jpg`). Matt black/dark charcoal turret interior picked out by underglow.
-3. **Nothing chunky near the eye:** ✓ — Slim 2 cm metal frame strips; cradles, hydraulic rams and feed chutes tucked low/outboard; four slim .303 Brownings positioned at lower-left and lower-right with receivers, cocking handles, brass ammo belts, perforated cooling jackets and slim barrels running away from the eye (`mock-rear-2.jpg`, `mock-rear-side-2.jpg`).
-4. **The open cut-out:** ✓ — Hero 30×40 cm clear-vision opening straight ahead of the face with no perspex and jagged frost/ice crusted around its inner rim (`mock-rear-2.jpg`).
-5. **Frost, not speckle:** ✓ — Pane centres strictly 0.0 in `rear-turret-frost.png` (pure transparent BSDF, zero centre speckle); crystalline dendritic frost builds from frame edges/corners; 48-sample adaptive Cycles render (`mock-rear-2.jpg`, `mock-rear-side-2.jpg`). Note: system Blender 4.0.2 has no OpenImageDenoise compiled in (`DENOISERS: []`), so clean output comes from adaptive 48 samples + clamped indirect + pure transparent pane centres.
-6. **Side view:** ✓ — Aft fuselage, horizontal tailplane and tall oval Lancaster vertical fin & rudder rendered in dark matt camouflage lit strictly by orange fire glow from below, never white (`mock-rear-side-2.jpg`).
+## Done when (`NEON-006` + `NEON-006c` fixes)
+- [✓] Mock-up approved (`NEON-006c`), then the scene matches it: cramped rounded FN20 cupola with slim ≤ 1.8 cm curved strips, four slim .303 Brownings at lower-left/lower-right (receivers, cocking handles, brass belts, barrels through slots), hero 30×40 cm open clear-vision cut-out with thin metal rim and jagged crystalline frost/ice crust, clear pane centres with edge-only frost (no refraction), dark matt-camo 16 cm thick oval Lancaster tail fin with separate hinged rudder & trim tab, burning city/searchlights/markers behind — `review/NEON-006/rear-after.jpg`, `review/NEON-006/rear-side.jpg` (vs `review/NEON-006/rear-before.jpg`).
+- [✓] `src/scene/lanc-rear.js` loads `assets/models/rear-turret.glb` (1,050 KB ≤ 2 MB), keeps `buildRearSection` export working with `lanc-inside.js`, uses one see-through edge-frosted perspex material (no refraction), and hooks both opaque and perspex materials into live `ctx.flash`.
+- [✓] Budget met; other seats unchanged (`cockpit`, `nose`, `aft` untouched).
+- [✓] `node tools/check.mjs NEON-006` PASS; no page/JS errors; Copy results button unobstructed.
 
-## Asset & Budget Check (Push 1b)
-- `assets/models/rear-turret.glb`: **903 KB** (≤ 2 MB), **2 meshes (2 draws)**, **9,258 triangles** (7,808 opaque + 1,450 perspex).
-- Textures: `rear-turret-atlas.jpg` 2048×2048 (≤ 2048²), `rear-turret-frost.png` 512×512.
-- `node tools/check.mjs NEON-006`: **PASS**.
-- Push 2 (scene integration in `src/scene/lanc-rear.js`, live readout) pending mock-up approval.
+## Readout & Budget (844×390, `?view=rear`, `load 1`)
+- **Before (`main` stand-in, `rear-before.jpg`):** `fps 10  worst 10 | draws 33  tris 180.5k · pr 1 · gnight · sh · load 1 · rear`
+- **After (`rear-after.jpg`):** `fps 13  worst 10 | draws 29  tris 185.3k · pr 1 · gnight · sh · load 1 · rear`
+- **Side look (`rear-side.jpg`):** `fps 10  worst 10 | draws 29  tris 185.3k · pr 1 · gnight · sh · load 1 · rear`
+- **Delta vs stand-in:** **-4 draws** (budget `≤ +4`), **+4.8k triangles** (budget `≤ +40k`), **3 live lights**, **1 shadow map**, **no new lights**.
+- **File sizes:** `src/scene/lanc-rear.js` = 3.0 KB (`< 15 KB`); `assets/models/rear-turret.glb` = 1,050 KB (`≤ 2 MB`, 2 meshes, 11,998 tris); `rear-turret-atlas.jpg` = 2048×2048 (`≤ 2048²`); `rear-turret-frost.png` = 512×512.
+
+## Notes for Claude
+- `lanc-inside.js` needs **no required change**: `buildRearSection(mats)` reuses `mats.fuselage.onBeforeCompile` so `ctx.flash` is already live. Optionally, line 179 can be updated to `buildRearSection(mats, ctx)` for explicitness.
+- `VIEWS.rear` (`{ x: 0.0, y: 1.14, z: 10.64, yaw: Math.PI, pitch: -0.14 }`) frames the 50° lens well as-is; optionally `{ x: 0.0, y: 1.17, z: 10.64, yaw: Math.PI, pitch: -0.16 }` reveals slightly more of the four Browning receivers and brass belts at the bottom of the frame.
