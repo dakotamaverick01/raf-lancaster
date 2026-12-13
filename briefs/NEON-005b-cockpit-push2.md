@@ -21,4 +21,4 @@ Do push 2 (parts 4–7 of `NEON-005`) with these fixes:
 6. Keep the stand-in's searchlights, flak and bombers from the scene (don't bake the white beam).
 
 Budget unchanged: the owner's quick cockpit test must read **≤ 13.5 ms** after this (drop the stand-in's live 2K
-materials in the cockpit). Screenshots, self-check and push as in `NEON-005` part "Look at it". ≤ 5 lines.
+materials in the cockpit). Screenshots, self-check and push as in `NEON-005` part "Look at it". One line "Pushed …".
