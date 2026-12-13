@@ -53,7 +53,9 @@ for it live every frame (Whiskey 7's lesson).
 - `src/scene/meshy-man.js` (how a Draco `.glb` is loaded here)
 
 ## Budget (phone)
-The cockpit is the **60 fps ride view: whole frame ≤ 12 ms warm.** Inside line: ≤ 3.0 ms (the cockpit gets
+The cockpit is the **60 fps ride view and must be cost-neutral**: the owner's quick cockpit test reads
+**13.5 ms** today, at full and at half load, so the sky isn't the cost. After push 2 it must read ≤ 13.5 ms. Make room
+by **dropping the stand-in's live 2K colour/normal/roughness materials in the cockpit** (the bake replaces them). Inside line: ≤ 3.0 ms (the cockpit gets
 the whole inside budget because we only ever see one crew position at a time). Cockpit seat after push 2:
 ≤ 60 draws total (now 53), ≤ 450k triangles total (now ~415k), still 3 live lights and 1 shadow map, no new
 lights. Textures ≤ 2048². Each `.js` < 15 KB. `cockpit.glb` ≤ 2 MB.

@@ -19,7 +19,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   panes, not just edges), roof flat and boxy, side blisters read as big bubbles, dials amber not green UV.
   Hub: QUICK cockpit test marked TEST THIS NOW. **S2 started:** owner chose 3 lanes, Blender + baked shading, code-made engines.
 - **13 Dec 07:40:** quick cockpit bench **14.4 ms** (crew 4.2 = over its 4.0; post 5). Ride needs ≤ 12. Claude fix merged:
-  crew drawn/animated only when in view (cockpit −8 draws, −63k tris). Retest: crew 2.9 (in budget), total 14.1 (full bomb-run load). Next: same at load 0.5 as a stand-in for the quieter ride.
+  crew drawn/animated only when in view (cockpit −8 draws, −63k tris). Retest: crew 2.9 (in budget), total 14.1 (full bomb-run load). Half load: **13.5** too, so the cockpit's cost is the inside + crew + film look, not the sky. NEON-005 must be cost-neutral (≤ 13.5).
 - **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 
 ## The key lesson from Whiskey 7
