@@ -1,4 +1,4 @@
-// Hero props for the pilot's cockpit: the owner's Meshy AI models (instrument panel, control column),
+// Hero props for the pilot's cockpit: the owner's Meshy AI models (instrument panel, control column, pilot's seat),
 // slimmed for the phone (Draco, 1024 textures, ~20k tris each). They replace the baked Blender panel
 // face and yoke: cutBoxes() deletes the old geometry they cover, once, when cockpit.glb loads.
 import * as THREE from 'three';
@@ -10,12 +10,15 @@ export const PROPS = [
   { file: 'assets/models/meshy-panel.glb', name: 'meshyPanel', scale: 0.83, pos: [0, 0.915, -3.295], glow: 0.35 },
   // 1.0 x 1.9 units -> ~0.48 m wheel, column stands on the floor where the old one did.
   { file: 'assets/models/meshy-yoke.glb', name: 'meshyYoke', scale: 0.48, pos: [-0.44, 0.457, -2.99], glow: 0 },
+  // 1.4 x 1.9 x 1.35 units -> 0.64 m wide, pan at ~0.3 m where the pilot sits; faces forward (turned 180°).
+  { file: 'assets/models/meshy-seat.glb', name: 'meshySeat', scale: 0.46, pos: [-0.44, 0.437, -2.53], rotY: Math.PI, glow: 0 },
 ];
 
 // Old geometry the props cover (triangles wholly inside are dropped).
 export const CUTS = [
   { min: [-0.66, -0.01, -3.12], max: [-0.22, 1.07, -2.86] },   // old spectacle yoke + column
   { min: [-0.80, 0.58, -3.346], max: [0.80, 1.235, -3.27] },   // old dial bezels, dial faces, toggles
+  { min: [-0.76, -0.01, -2.85], max: [-0.12, 1.34, -2.18] },   // old pilot's seat + armour plate
 ];
 
 const _v = new THREE.Vector3();
@@ -53,6 +56,7 @@ export function loadProps(ctx, group, loader) {
       root.name = p.name;
       root.scale.setScalar(p.scale);
       root.position.set(...p.pos);
+      root.rotation.y = p.rotY || 0;
       root.traverse((obj) => {
         if (!obj.isMesh) return;
         const mat = obj.material;
