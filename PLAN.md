@@ -42,7 +42,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   UV-lit green instrument glow; BBC 'F for Freddy' Berlin recording, 4 Sep 1943. Inside sizes not found: scale from
   the CC-BY 3-view drawing.
 - **13 Dec 01:20: S1 numbers in.** Whole bomb run at full density: **13.5 ms** warm (budget 26; 60-fps line is 12).
-  Video ground saves nothing (13.8). Proposed budgets in the table; owner to agree. Ground decided: live 3D on a Blender-painted ground.
+  Video ground saves nothing (13.8). Budgets agreed. **S1 DONE.** Ground decided: live 3D on a Blender-painted ground.
 - **Next (old):** owner's warm benches: nose live, then nose video; then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
@@ -55,11 +55,11 @@ final cost, measure it on a warm iPhone, set hard budgets, then build everything
 Each stage ends with something on the phone. Don't start the next until the current one is done.
 The experience (13 Dec): **3–4 minutes, run-in and bomb run only**, told in **cuts between crew
 positions**: pilot's cockpit → bomb aimer in the nose → rear gunner watching the city burn behind us.
-1. **S1 Stress test** (now). The bomb run at full density, stand-ins at final cost: NEON-001 (inside, crew,
+1. **S1 Stress test** (done 13 Dec: 13.5 ms of 26, budgets agreed). The bomb run at full density, stand-ins at final cost: NEON-001 (inside, crew,
    engine), NEON-002 (outside), NEON-003 (video ground A/B, can run alongside 002). Then the owner's warm
    `?bench`. *Done when* the budget table has real numbers and the owner has agreed them, and video vs live
    ground is decided.
-2. **S2 The look and sound:** target frames first (concept stills), then the real Lancaster interior and grade,
+2. **S2 The look and sound** (next): target frames first (concept stills), then the real Lancaster interior and grade,
    with engine drone and the intercom voices going in at the same time (invented AI voices, a line sheet from Claude).
 3. **S3 The crew:** seven men, animated, using Whiskey 7's crew system.
 4. **S4 The run-in and bomb run** for real, inside the S1 budgets: cuts, story, intercom voices. Then ship.
@@ -70,7 +70,7 @@ camera cut so nobody sees it. Measured as drawing time per frame on a phone that
 minutes: **ride ≤ 12 ms; bomb run ≤ 26 ms** (33 ms is the 30 fps limit; the gap is heat margin). Never a
 40-ish judder. The table below is the bomb run's 26 ms.
 
-| System | Budget ms (proposed) | Measured ms, nose view, warm (S1) |
+| System | Budget ms (agreed 13 Dec) | Measured ms, nose view, warm (S1) |
 | --- | --- | --- |
 | Inside (cockpit, nose, lights, shadow, textures) | 3.0 | 1.2–1.5 (lights 0.5–1.6, shadow ~0, textures ~0.8) |
 | Crew (7 men) | 4.0 | 2.3–3.9 (+0.6 CPU). Lever: don't animate/draw men out of view |
@@ -104,6 +104,7 @@ The owner pastes the Copy, never types numbers.
 | 13 Dec | Target frames: concept stills from Gemini images (`reference/target-frames/`) before each visual stage; briefs are judged against them. |
 | 13 Dec | Sound early: engines and intercom voices from S2, so visuals are judged with sound on. |
 | 13 Dec | Ground: **live 3D fires/smoke/markers on a Blender-painted ground picture** (rendered once). Video dropped: it saved nothing (13.8 vs 13.5 ms). `?ground=video` stays only as an old test. |
+| 13 Dec | **Budgets agreed** (table above). Every brief quotes its line; over budget = fix brief, not merge. Quick speed test (~2 min) for routine checks, full test at stage gates. |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
 
 ## Parked (decided the next day, never mid-stage)
