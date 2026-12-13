@@ -1,0 +1,112 @@
+// RAF Lancaster — entry point. Wires core pieces and scene modules, runs the frame loop.
+import { createRenderer } from './core/renderer.js';
+import { createPerf } from './core/perf.js';
+import { createPost } from './core/post.js';
+import { createBench } from './core/bench.js';
+import { createAutoRes } from './core/autores.js';
+import * as flash from './scene/flash.js';
+import * as lancInside from './scene/lanc-inside.js';
+import * as lancCrew from './scene/lanc-crew.js';
+import * as motion from './scene/motion.js';
+import * as shake from './scene/shake.js';
+
+const VALID_LOADS = new Set([0.5, 1, 1.5, 2]);
+const LOOK_SPEED = 0.005;
+const PITCH_LIMIT = 1.3;
+
+const q = new URLSearchParams(location.search);
+const ctx = createRenderer(document.getElementById('app'));
+const viewName = lancInside.VIEWS[q.get('view')] ? q.get('view') : 'cockpit';
+const qLoad = parseFloat(q.get('load'));
+ctx.view = viewName;
+ctx.load = VALID_LOADS.has(qLoad) ? qLoad : 1;
+ctx.benchTargets = {};
+
+// Fixed-seat drag-to-look (no walking), matching Whiskey 7's drag feel.
+const seat = lancInside.VIEWS[viewName];
+let yaw = seat.yaw, pitch = seat.pitch;
+let lookId = null, lookX = 0, lookY = 0;
+const dom = ctx.renderer.domElement;
+dom.addEventListener('pointerdown', (e) => {
+  if (lookId !== null) return;
+  lookId = e.pointerId; lookX = e.clientX; lookY = e.clientY;
+  dom.setPointerCapture(e.pointerId);
+});
+dom.addEventListener('pointermove', (e) => {
+  if (e.pointerId !== lookId) return;
+  yaw -= (e.clientX - lookX) * LOOK_SPEED;
+  pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch - (e.clientY - lookY) * LOOK_SPEED));
+  lookX = e.clientX; lookY = e.clientY;
+});
+const releaseLook = (e) => { if (e.pointerId === lookId) lookId = null; };
+dom.addEventListener('pointerup', releaseLook);
+dom.addEventListener('pointercancel', releaseLook);
+
+ctx.camera.fov = 74;
+ctx.camera.position.set(seat.x, seat.y, seat.z);
+ctx.camera.rotation.set(pitch, yaw, 0);
+ctx.camera.updateProjectionMatrix();
+
+const SCENE_MODULES = [
+  ['flash', flash],
+  ['lanc-inside', lancInside],
+  ['lanc-crew', lancCrew],
+  ['motion', motion],
+  ['shake', shake],
+];
+const modules = SCENE_MODULES.map(([, m]) => m.create(ctx));
+const names = SCENE_MODULES.map(([n]) => n);
+
+const post = createPost(ctx);
+window.addEventListener('resize', () => post.setSize(window.innerWidth, window.innerHeight));
+const perf = createPerf(ctx);
+const perfEl = document.getElementById('perf');
+const bench = createBench(ctx, post);
+const autoRes = createAutoRes(ctx, post);
+if (q.has('debug')) window.__lanc = ctx;
+
+document.getElementById('go').addEventListener('click', () => {
+  document.getElementById('start').remove();
+  ctx.started = true;
+});
+
+let last = performance.now(), odd = false, shadowN = 0;
+ctx.shadowEvery = 2;
+const byModule = {};
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  if (!bench && ctx.frameCap === 30 && (odd = !odd)) return;
+  const dt = Math.min((now - last) / 1000, 0.1);
+  last = now;
+  const t = now / 1000;
+  const c0 = performance.now();
+
+  ctx.camera.position.set(seat.x, seat.y, seat.z);
+  ctx.camera.rotation.set(pitch, yaw, 0);
+
+  for (let i = 0; i < modules.length; i++) {
+    if (!bench) { modules[i].update?.(dt, t); continue; }
+    const m0 = performance.now();
+    modules[i].update?.(dt, t);
+    byModule[names[i]] = performance.now() - m0;
+  }
+  const cpuMs = performance.now() - c0;
+
+  const every = ctx.frameCap === 30 ? 1 : ctx.shadowEvery;
+  if (++shadowN >= every) { shadowN = 0; ctx.renderer.shadowMap.needsUpdate = true; }
+
+  if (bench) {
+    const mode = bench.update(cpuMs, byModule);
+    bench.timeDraw(mode === 'plain' ? () => ctx.renderer.render(ctx.scene, ctx.camera) : () => post.render());
+  } else {
+    post.render();
+  }
+
+  perf.update(dt);
+  if (perfEl && perfEl.textContent && !perfEl.textContent.includes('load ')) {
+    perfEl.textContent += ` · load ${ctx.load} · ${viewName}`;
+  }
+  autoRes.update();
+}
+requestAnimationFrame(frame);
