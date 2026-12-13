@@ -5,13 +5,14 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { attachFlashShader } from './flash.js';
 import { buildRearSection } from './lanc-rear.js';
-import { buildCockpitCanopy, createCanopyMaterial } from './lanc-glass.js';
+import { createCanopyMaterial } from './lanc-glass.js';
+import { create as createCockpit } from './lanc-cockpit.js';
 
 export const VIEWS = {
-  cockpit: { x: 0.14, y: 1.28, z: -1.94, yaw: 0.06, pitch: 0.07, area: 'forward' },
+  cockpit: { x: 0.22, y: 1.36, z: -1.62, yaw: 0.14, pitch: 0.06, area: 'forward' },
   nose:    { x: 0.34, y: 0.36, z: -4.82, yaw: 0.12, pitch: -0.34, area: 'forward' },
   aft:     { x: 0.26, y: 1.40, z: 0.96,  yaw: 0.06, pitch: -0.06, area: 'forward' },
-  rear:    { x: 0.0,  y: 1.14, z: 10.64, yaw: Math.PI, pitch: -0.14, area: 'rear' },
+  rear:    { x: 0.0,  y: 1.17, z: 10.64, yaw: Math.PI, pitch: -0.16, area: 'rear' },
 };
 
 function loadPbrSet(loader, folder, repeatX, repeatY, tint, roughness, metalness, ctx) {
@@ -75,20 +76,14 @@ function buildForwardSection(mats) {
   const glassGeos = [];
   const dialGeos = [];
 
-  // 1. Fuselage shell: after rotateX(+PI/2), y' = -r*cos(theta), so [-PI/2, +PI/2] is bottom
-  // and [PI/2, 3*PI/2] is top. Cockpit is solid ONLY below the window sill (y = 1.04).
+  // 1. Aft fuselage shell & roof (z = -1.25 to +2.4) + nose tunnel (z = -5.1 to -3.5).
+  // Cockpit section (z = -3.6 to -1.25) is now provided by assets/models/cockpit.glb (lanc-cockpit.js).
   const aftHull = new THREE.CylinderGeometry(0.98, 0.98, 3.65, 84, 68, true, -Math.PI * 0.50, Math.PI * 1.00);
   aftHull.scale(1.0, 1.0, 1.08);
   aftHull.rotateX(Math.PI / 2);
   aftHull.translate(0, 1.02, 0.575);
   fuseGeos.push(prep(aftHull));
 
-  const cockpitHull = new THREE.CylinderGeometry(0.98, 0.98, 2.40, 84, 58, true, -Math.PI * 0.50, Math.PI * 1.00);
-  cockpitHull.rotateX(Math.PI / 2);
-  cockpitHull.translate(0, 1.04, -2.45);
-  fuseGeos.push(prep(cockpitHull));
-
-  // Aft roof over navigator & wireless operator (z = -1.25 to +2.4).
   const aftRoof = new THREE.CylinderGeometry(0.98, 0.98, 3.65, 84, 68, true, Math.PI * 0.50, Math.PI * 1.00);
   aftRoof.scale(1.0, 1.0, 1.08);
   aftRoof.rotateX(Math.PI / 2);
@@ -101,27 +96,20 @@ function buildForwardSection(mats) {
   noseHull.translate(0, 0.62, -4.3);
   fuseGeos.push(prep(noseHull));
 
-  // Aft bulkhead at z = +2.35 and parted blackout curtain behind cockpit (z = -1.25).
+  // Aft bulkhead at z = +2.38.
   addBox(fuseGeos, 1.92, 2.05, 0.08, 0, 1.02, 2.38, 0, 0, 0, 16, 16, 1);
-  addBox(fuseGeos, 0.92, 1.65, 0.05, -0.48, 0.98, -1.25, 0, 0.06, 0, 14, 18, 1);
-  addBox(fuseGeos, 0.34, 1.55, 0.05, 0.78, 0.96, -1.25, 0, -0.14, 0, 8, 16, 1);
 
-  // 2. Structural ribs, canopy frames, seats, instrument panel, bombsight.
+  // 2. Aft structural ribs (z > -1.30), nose blister ribs, Mk XIV bombsight, nav & radio racks.
   for (let i = 0; i < 10; i++) {
     const z = -3.4 + i * 0.62;
-    const full = z > -1.30;
-    const arc = full ? Math.PI * 1.9 : Math.PI;
-    const start = full ? -Math.PI * 0.95 : Math.PI;
-    const rib = new THREE.TorusGeometry(0.95, 0.032, 12, 68, arc);
-    rib.rotateZ(start);
-    rib.translate(0, full ? 1.02 : 1.04, z);
+    if (z <= -1.30) continue; // cockpit ribs live in cockpit.glb
+    const rib = new THREE.TorusGeometry(0.95, 0.032, 12, 68, Math.PI * 1.9);
+    rib.rotateZ(-Math.PI * 0.95);
+    rib.translate(0, 1.02, z);
     structGeos.push(prep(rib));
   }
 
-  // Framed greenhouse canopy: flat-panel windscreen, side windows + blisters, roof panels.
-  buildCockpitCanopy(structGeos, glassGeos);
-
-  // Nose blister metal ribs & Mk XIV bombsight stand-in.
+  // Nose blister metal ribs & Mk XIV bombsight stand-in (unchanged).
   for (const ang of [-0.7, 0, 0.7]) {
     const rib = new THREE.TorusGeometry(0.84, 0.02, 10, 36, Math.PI * 0.78);
     rib.rotateY(Math.PI / 2 + ang);
@@ -131,37 +119,16 @@ function buildForwardSection(mats) {
   addBox(structGeos, 0.24, 0.22, 0.26, -0.14, 0.02, -5.32, 0.2, 0, 0, 4, 4, 4);
   addCyl(structGeos, 0.03, 0.04, 0.28, 12, 4, false, -0.14, 0.18, -5.28, -0.35);
 
-  // Main instrument panel + glare shield (z = -3.42) and starboard flight engineer panel.
-  addBox(structGeos, 1.48, 0.56, 0.24, 0, 0.96, -3.40, -0.14, 0, 0, 12, 8, 3);
-  addBox(structGeos, 1.54, 0.06, 0.34, 0, 1.24, -3.34, 0, 0, 0, 10, 2, 4);
-  addBox(structGeos, 0.16, 0.52, 0.95, 0.86, 0.98, -2.55, 0, 0, 0.12, 3, 6, 8);
+  // Navigator's table and the radio stack are Meshy props now (lanc-cockpit-props.js).
 
-  // Pilot seat, control column/yoke, flight engineer fold-down seat, navigator & radio seats.
-  addBox(structGeos, 0.50, 0.78, 0.10, -0.44, 0.66, -2.35, -0.10, 0, 0, 6, 8, 2);
-  addBox(structGeos, 0.48, 0.10, 0.48, -0.44, 0.28, -2.60, 0, 0, 0, 5, 2, 5);
-  addCyl(structGeos, 0.025, 0.03, 0.66, 12, 6, false, -0.44, 0.56, -3.05, 0.18);
-  const yoke = new THREE.TorusGeometry(0.14, 0.018, 10, 28, Math.PI * 1.4);
-  yoke.rotateZ(-Math.PI * 0.2);
-  yoke.translate(-0.44, 0.90, -2.98);
-  structGeos.push(prep(yoke));
-
-  addBox(structGeos, 0.44, 0.68, 0.09, 0.46, 0.60, -2.14, -0.08, -0.15, 0, 5, 6, 2);
-  addBox(structGeos, 0.44, 0.09, 0.44, 0.46, 0.26, -2.38, 0, -0.15, 0, 4, 2, 4);
-
-  // Navigator & wireless operator radio equipment racks.
-  addBox(structGeos, 0.36, 0.42, 0.65, -0.78, 0.98, 0.65, 0, 0, 0, 4, 5, 6);
-  addBox(structGeos, 0.28, 0.30, 0.42, -0.76, 0.92, -0.60, 0, 0, 0, 4, 4, 4);
-
-  // 3. Floor, nose step-down floor, main spar step (z = +1.28), nav table, wireless desk, cushion.
-  addBox(floorGeos, 1.72, 0.08, 6.0, 0, -0.04, -0.55, 0, 0, 0, 14, 2, 36);
+  // 3. Aft floor (z = -1.25 to +2.45), nose step-down floor, main spar step, nav/radio desks, cushion.
+  addBox(floorGeos, 1.72, 0.08, 3.70, 0, -0.04, 0.60, 0, 0, 0, 14, 2, 24);
   addBox(floorGeos, 1.38, 0.08, 2.2, 0, -0.34, -4.55, 0, 0, 0, 12, 2, 18);
   addBox(floorGeos, 1.66, 0.42, 0.28, 0, 0.18, 1.28, 0, 0, 0, 12, 5, 4);   // iconic Lancaster main spar step
-  addBox(floorGeos, 0.62, 0.06, 1.15, -0.62, 0.72, -0.58, 0, 0, 0, 8, 2, 12); // nav table
   addBox(floorGeos, 0.56, 0.06, 0.95, -0.64, 0.72, 0.65, 0, 0, 0, 6, 2, 10);  // wireless desk
   addBox(floorGeos, 0.68, 0.10, 1.25, -0.14, -0.24, -4.55, 0, 0, 0, 8, 2, 12); // bomb aimer's prone cushion
 
-  // 4. Nose blister dome (canopy glass already added by buildCockpitCanopy).
-  // Remap blister UVs so front center stays clear (0.5, 0.5) and outer rim catches edge frost.
+  // 4. Nose blister dome (unchanged; canopy glazing now lives in cockpit.glb with shared material).
   const blisterDome = new THREE.SphereGeometry(0.84, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.52);
   blisterDome.rotateX(-Math.PI / 2);
   const bPos = blisterDome.attributes.position, bUv = blisterDome.attributes.uv;
@@ -171,16 +138,8 @@ function buildForwardSection(mats) {
   blisterDome.translate(0, 0.46, -5.08);
   glassGeos.push(prep(blisterDome));
 
-  // 5. Emissive instrument dials (pilot panel + flight engineer gauges + radio dial).
-  for (let i = 0; i < 8; i++) {
-    const x = -0.58 + (i % 4) * 0.14;
-    const y = 1.06 - Math.floor(i / 4) * 0.15;
-    addCyl(dialGeos, 0.042, 0.042, 0.01, 14, 1, false, x, y, -3.27, Math.PI / 2);
-  }
-  for (let i = 0; i < 6; i++) {
-    addCyl(dialGeos, 0.036, 0.036, 0.01, 12, 1, false, 0.77, 1.04 - (i % 2) * 0.14, -2.85 + Math.floor(i / 2) * 0.24, 0, 0, Math.PI / 2);
-  }
-  addBox(dialGeos, 0.02, 0.10, 0.18, -0.59, 0.95, 0.65, 0, 0, 0, 1, 1, 1);
+  // 5. (radio dial now on the Meshy radio stack)
+  addBox(dialGeos, 0.001, 0.001, 0.001, 0, -5, 0, 0, 0, 0, 1, 1, 1);
 
   const addMerged = (geos, mat, name, cast) => {
     const merged = mergeGeometries(geos, false);
@@ -204,22 +163,25 @@ function buildForwardSection(mats) {
 export function create(ctx) {
   const loader = new THREE.TextureLoader();
 
-  // 3 physical materials with 2K colour, normal and roughness maps + 1 frosted canopy glass + 1 emissive dial.
+  // Physical materials for nose/aft/rear + shared lightweight edge-frosted canopy glass + radio dial.
   const mats = {
-    fuselage: loadPbrSet(loader, 'PaintedMetal014', 4, 4, 0x3b443b, 0.88, 0.18, ctx),
-    structure: loadPbrSet(loader, 'Metal016', 3, 3, 0x363b40, 0.68, 0.55, ctx),
+    fuselage: loadPbrSet(loader, 'PaintedMetal014', 4, 4, 0x46553f, 0.88, 0.18, ctx),
+    structure: loadPbrSet(loader, 'Metal016', 3, 3, 0x414c3c, 0.68, 0.55, ctx),
     floor: loadPbrSet(loader, 'DiamondPlate003', 4, 6, 0x2f3133, 0.78, 0.35, ctx),
-    canopy: createCanopyMaterial(),
-    dial: new THREE.MeshBasicMaterial({ color: 0xe8a838 }),
+    canopy: createCanopyMaterial(ctx),
+    dial: new THREE.MeshBasicMaterial({ color: 0x52e870 }),
   };
 
   const forwardGroup = buildForwardSection(mats);
-  const rearGroup = buildRearSection(mats);
+  const rearGroup = buildRearSection(mats, ctx);
   ctx.plane.add(forwardGroup, rearGroup);
 
   const isRear = ctx.view === 'rear';
   forwardGroup.visible = !isRear;
   rearGroup.visible = isRear;
+
+  // Load real baked Blender cockpit (cockpit.glb) sharing mats.canopy.
+  const cockpitMod = createCockpit(ctx, mats.canopy);
 
   // Hard limit: EXACTLY 3 live lights in the whole scene, 1 shadow map (1024x1024).
   // 1. Moonlight (DirectionalLight, casts the single 1024^2 shadow map).
@@ -240,13 +202,13 @@ export function create(ctx) {
     moon.target.position.set(0, 0.7, -2.4);
   }
 
-  // 2. Instrument glow (PointLight, warm amber, no shadow).
-  const instGlow = new THREE.PointLight(0xe8a038, isRear ? 0.9 : 1.9, 3.6, 1.8);
+  // 2. Instrument glow (PointLight, subtle green UV in cockpit, warm amber in rear, no shadow).
+  const instGlow = new THREE.PointLight(isRear ? 0xe8a038 : 0x38d860, isRear ? 0.9 : 0.4, 1.6, 2.0);   // cockpit: tighter, so dials pool light instead of flooding
   instGlow.name = 'instrumentGlow';
-  instGlow.position.set(isRear ? 0.0 : -0.10, isRear ? 0.85 : 0.96, isRear ? 10.05 : -3.05);
+  instGlow.position.set(isRear ? 0.0 : -0.14, isRear ? 0.85 : 0.96, isRear ? 10.05 : -3.02);
 
   // 3. Dim red/amber cockpit lamp (PointLight, no shadow).
-  const cockpitLamp = new THREE.PointLight(0xe04824, isRear ? 1.4 : 2.4, 6.0, 1.7);
+  const cockpitLamp = new THREE.PointLight(0xe04824, isRear ? 1.4 : 1.5, 5.5, 1.7);
   cockpitLamp.name = 'cockpitLamp';
   cockpitLamp.position.set(isRear ? 0.0 : 0.05, isRear ? 1.52 : 1.72, isRear ? 9.95 : -1.45);
 
@@ -254,7 +216,7 @@ export function create(ctx) {
   ctx.scene.fog = new THREE.FogExp2(0x04070e, 0.025);
   ctx.scene.background = new THREE.Color(0x03050a);
 
-  ctx.inside = { forwardGroup, rearGroup, mats, lights: [moon, instGlow, cockpitLamp], moon };
+  ctx.inside = { forwardGroup, rearGroup, mats, lights: [moon, instGlow, cockpitLamp], moon, cockpitMod };
 
   return {
     update(dt, t) {

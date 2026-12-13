@@ -17,4 +17,4 @@ render noise disappears. Do push 2 (part 4 of `NEON-006`) with these geometry fi
    separate rudder (hinge line, trim tab), dark matt camouflage, thickness ~15 cm, lit only by glow from below.
 5. Re-aim `VIEWS.rear` for the 50° lens if needed; tell Claude the numbers (Claude changes `lanc-inside.js`).
 
-Budget, screenshots and done-when as in `NEON-006`. ≤ 5 lines.
+Budget, screenshots and done-when as in `NEON-006`. One line "Pushed …".

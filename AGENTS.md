@@ -17,18 +17,14 @@ commands, open the scene in its browser and push branches.
    3. Runs `node tools/serve.mjs` and opens the brief's review links in its browser at
       **844×390** (an iPhone held sideways). Looks at the result and fixes what's wrong.
       Saves the screenshots the brief asks for to `review/NEON-NNN/` (JPG, ≤ 300 KB each).
-      **Show them as you go:** take each review shot as an Antigravity **screenshot artifact** (and a short browser
-      recording for anything that moves), so the owner can watch them appear in the conversation, and embed every
-      one in your **Walkthrough** artifact with one line saying what it shows. Where you changed how something
-      looks, show **before and after** side by side. The same files go in `review/NEON-NNN/` so Claude reviews the
-      same images. No personal paths, usernames or computer names in shots, file names or captions.
+      **No Walkthrough, no screenshot artifacts, no progress reports in the chat** (owner, 13 Dec: they cost his
+      usage). Just save the files; Claude reviews them from the branch. same images. No personal paths, usernames or computer names in shots, file names or captions.
    4. Runs `node tools/check.mjs NEON-NNN` until it prints **PASS**.
    5. Writes `review/NEON-NNN/SELF-CHECK.md`: each line of the brief's "Done when" marked ✓ / ✗ / ?
       with the screenshot that shows it, and the readout numbers against the brief's budget. Be honest:
       Claude checks it against the pictures.
    6. Commits (message starts with `NEON-NNN:`) and runs `git push -u origin neon/NNN-short-name`.
-   7. Ends with at most 5 lines: what changed, draw calls / triangles from the on-screen readout,
-      anything it was unsure of, and "Pushed neon/NNN-short-name".
+   7. Ends with **one line**: "Pushed neon/NNN-short-name" (everything else goes in SELF-CHECK.md).
 4. **The owner** tells Claude: *"Neon pushed NEON-NNN."*
 5. **Claude** reviews the branch, then merges it into `main` (dropping `review/`), or writes a
    follow-up brief `NEON-NNNb` with a numbered fix list for Neon to do on the **same branch**.
@@ -37,7 +33,7 @@ commands, open the scene in its browser and push branches.
 ## Scout (research and testing, no code)
 **Scout** is the lightest Gemini in Antigravity, used for research (`SCOUT-NNN`) and testing (`QA-NNN`).
 Same route: branch `scout/NNN-short-name`, only the brief's allowed files (usually `reference/`, `qa/`,
-`review/`), `node tools/check.mjs <ID>` until PASS, push, ≤ 5 lines of notes. Scout never changes code,
+`review/`), `node tools/check.mjs <ID>` until PASS, push, one line "Pushed …". Scout never changes code,
 assets or anything under `src/` or `tools/`.
 
 ## Privacy (the owner's standing rule, no exceptions)
@@ -86,13 +82,14 @@ export function create(ctx) {
 
 `ctx` holds `THREE`, `renderer`, `scene`, `camera`, `plane`, `started`, and whatever earlier modules
 share. Shared values are **read-only** for everyone except their owner; each brief that adds one lists it here.
-Shared so far: `ctx.sound` (owner `sound-bed.js`/`sound-flak.js`: `setView(name)`, `duck(db, secs)`, `thump(strength, delay, pan)`; absent with `&nosound`).
-The frame is drawn by `src/core/post.js` (bloom, grade, grain), not straight by `renderer.render()`.
+Shared so far: `ctx.sound` (owner `sound-bed.js`/`sound-flak.js`: `setView(name)`, `duck(db, secs)`, `thump(strength, delay, pan)`; absent with `&nosound`); `ctx.sound.radio.say(bufferOrUrl, { kind: 'intercom'|'rt' })` (owner `sound-radio.js`): every spoken line goes through it.
+The frame is drawn by `src/core/post.js` → `film.js` (one pass: glow, bloom, halation, grade, grain), not straight by `renderer.render()`.
 Make bright things bright enough to glow; don't add your own full-screen effects outside `post.js`.
 
 ## Useful addresses (with `node tools/serve.mjs` running)
 - Phone tests: `tests.html` (test hub) and `src/core/report.js` (countdown + Copy) are Claude-owned: keep them
   working, don't cover the Copy button. A new test a brief adds gets a hub button, written by Claude.
+  Hub rule: at most 3 tests above the Archive (only what the owner should run now, one marked `now`); old ones go in the Archive.
 - `http://localhost:8000/` the scene. `?bench` runs the phone speed test. `?pr=2` forces sharpness.
 - The on-screen readout shows fps, draw calls and triangles.
 

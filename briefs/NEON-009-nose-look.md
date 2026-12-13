@@ -42,4 +42,4 @@ The nose is the heaviest view (bomb run, ≤ 26 ms; measured 13.5). Inside line 
 triangles for the model, 3 live lights, 1 shadow map, no new lights. Textures ≤ 2048². `.js` < 15 KB.
 
 ## Done when
-- Mock-up approved, then the scene matches it. `node tools/check.mjs NEON-009` PASS, `SELF-CHECK.md`, pushed, ≤ 5 lines.
+- Mock-up approved, then the scene matches it. `node tools/check.mjs NEON-009` PASS, `SELF-CHECK.md`, pushed, one line.

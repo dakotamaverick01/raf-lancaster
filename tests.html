@@ -19,6 +19,8 @@
   .now .name::before { content: 'TEST THIS NOW · '; color: #c9a24a; font-size: 13px; letter-spacing: .08em; }
   .next { border-color: #8a7440; }
   .next .name::before { content: 'THEN THIS · '; color: #b8a060; font-size: 13px; letter-spacing: .08em; }
+  details.archive { margin-top: 28px; } details.archive summary { font-size: 15px; opacity: .7; padding: 10px 0; }
+  details.archive a.test { opacity: .75; }
 </style>
 </head>
 <body>
@@ -26,11 +28,51 @@
 <p class="how">Before each test: Low Power Mode off, not charging, phone held sideways. Tap a test, tap
 "board", then do what the box on screen says. At the end tap <b>Copy</b> and paste it in the chat.</p>
 
-<a class="test now" href="./?view=cockpit&amp;test=look&amp;secs=90">
+<!-- Hub rule (13 Dec, owner: "there's like 20 tests"): at most 3 tests above the Archive, only ones the owner
+     should run now. Finished or old tests go inside the Archive. Exactly one "now". -->
+<a class="test now" href="./?view=cockpit&amp;test=look&amp;secs=120">
+  <div class="name">STEADY 30: cockpit, look around (should feel smooth, no stutter)</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes</div>
+</a>
+<a class="test next" href="./?view=nose&amp;ab&amp;nosound&amp;test=look&amp;secs=60">
+  <div class="name">LOOK: new film look, old on the left | new on the right (nose, bomb run)</div>
+  <div class="meta"><span class="look">Look around slowly, compare the halves</span> · 1 minute</div>
+</a>
+<a class="test" href="./?view=cockpit&amp;radio=mic&amp;test=look&amp;secs=90">
+  <div class="name">LISTEN: intercom radio voice. Hold "Hold to talk", say a line, let go. "Intercom" button switches to the Master Bomber's R/T</div>
+  <div class="meta"><span class="look">Allow the microphone, talk, listen</span> · 1½ minutes</div>
+</a>
+<details class="archive">
+<summary>Archive: older tests (only if asked)</summary>
+<a class="test" href="./?view=cockpit&amp;test=still&amp;secs=120&amp;autores=0">
+  <div class="name">SLOW PATCH: cockpit, phone down (finds what slows the cockpit down)</div>
+  <div class="meta"><span class="still">Put it down, don't touch</span> · 2 minutes</div>
+</a>
+<a class="test" href="./?bench=quick&amp;view=cockpit">
+  <div class="name">QUICK speed test: the REAL cockpit (must read 13.5 ms or less)</div>
+  <div class="meta"><span class="still">Put it down, don't touch</span> · about 2 minutes</div>
+</a>
+<a class="test" href="./?view=cockpit&amp;test=look&amp;secs=60">
+  <div class="name">Look around: the real cockpit (does it feel like a Lancaster?)</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 1 minute</div>
+</a>
+<a class="test" href="./?view=cockpit&amp;test=look&amp;secs=120&amp;autores=0">
+  <div class="name">SLOW PATCH CHECK: real cockpit + new film look, sound ON (are the slow patches gone?)</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes · stays at 60 on purpose, so the slow patch shows</div>
+</a>
+<a class="test" href="./?view=cockpit&amp;test=look&amp;secs=120&amp;autores=0&amp;nosound">
+  <div class="name">SLOW PATCH 3 (only if I ask): same, sound OFF</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes</div>
+</a>
+<a class="test" href="./?bench=quick&amp;view=cockpit&amp;nosound&amp;film=classic">
+  <div class="name">QUICK speed test: cockpit with the OLD film look (to compare with the quick test below)</div>
+  <div class="meta"><span class="still">Put it down, don't touch</span> · about 2 minutes</div>
+</a>
+<a class="test" href="./?view=cockpit&amp;test=look&amp;secs=90">
   <div class="name">LISTEN: the four Merlins from the cockpit (sound ON, ringer switch on, volume up)</div>
   <div class="meta"><span class="look">Look around slowly, listen</span> · 1½ minutes</div>
 </a>
-<a class="test next" href="./?view=rear&amp;test=look&amp;secs=60">
+<a class="test" href="./?view=rear&amp;test=look&amp;secs=60">
   <div class="name">LISTEN: rear turret (thinner engines, more wind)</div>
   <div class="meta"><span class="look">Look around slowly, listen</span> · 1 minute</div>
 </a>
@@ -40,10 +82,6 @@
 </a>
 <a class="test" href="./?bench=quick&amp;view=cockpit&amp;load=0.5">
   <div class="name">QUICK speed test: cockpit at half the flak and searchlights (the 60 fps ride)</div>
-  <div class="meta"><span class="still">Put it down, don't touch</span> · about 2 minutes</div>
-</a>
-<a class="test" href="./?bench=quick&amp;view=cockpit">
-  <div class="name">QUICK speed test: cockpit with the new glass canopy</div>
   <div class="meta"><span class="still">Put it down, don't touch</span> · about 2 minutes</div>
 </a>
 <a class="test" href="./?bench=quick&amp;view=nose">
@@ -86,5 +124,6 @@
   <div class="name">Look around: behind the crew</div>
   <div class="meta"><span class="look">Look around slowly</span> · 2 minutes</div>
 </a>
+</details>
 </body>
 </html>

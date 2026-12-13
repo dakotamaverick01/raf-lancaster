@@ -2,6 +2,7 @@
 // roof panels, 18 box frame bars, and a 512x512 procedural edge-frost greyscale texture.
 // Single see-through material (no refraction) shared by all glass panels at final phone cost.
 import * as THREE from 'three';
+import { attachFlashShader } from './flash.js';
 
 function prep(geo) {
   const g = geo.index ? geo.toNonIndexed() : geo;
@@ -32,7 +33,7 @@ function fbm(x, y) {
   return vnoise(x, y) * 0.55 + vnoise(x * 2.1, y * 2.1) * 0.30 + vnoise(x * 4.5, y * 4.5) * 0.15;
 }
 
-// 512x512 greyscale frost texture: clear center (~0.10), crystalline rime frost at panel edges/corners.
+// 512x512 greyscale frost texture: crystal-clear center (~0.09), thick crystalline rime frost at edges/corners.
 export function createFrostTexture() {
   const size = 512;
   const canvas = document.createElement('canvas');
@@ -51,17 +52,17 @@ export function createFrostTexture() {
       const edgeDist = Math.min(du, dv);
       const cornerDist = Math.hypot(du, dv);
 
-      const n1 = fbm(u * 14, v * 14);
-      const n2 = fbm(u * 38 + 5.3, v * 38 + 1.7);
-      const crystal = Math.pow(n2, 1.8);
+      const n1 = fbm(u * 13, v * 13);
+      const n2 = fbm(u * 36 + 5.3, v * 36 + 1.7);
+      const crystal = Math.pow(n2, 1.45);
 
-      // Irregular frost band encroaching 6-18% inward from edges and deeper at corners.
-      const edgeBand = 1 - Math.min(1, Math.max(0, (edgeDist - 0.015) / (0.11 + n1 * 0.09)));
-      const cornerBand = 1 - Math.min(1, Math.max(0, (cornerDist - 0.04) / (0.18 + n1 * 0.12)));
-      const frostMask = Math.max(edgeBand * edgeBand, cornerBand * cornerBand * 0.9);
+      // Irregular frost crust encroaching 8-19% inward from pane edges and deeper at corners.
+      const edgeBand = 1 - Math.min(1, Math.max(0, (edgeDist - 0.018) / (0.095 + n1 * 0.105)));
+      const cornerBand = 1 - Math.min(1, Math.max(0, (cornerDist - 0.045) / (0.19 + n1 * 0.13)));
+      const frostMask = Math.max(Math.pow(edgeBand, 1.5), Math.pow(cornerBand, 1.5) * 0.95);
 
-      // Subtle base glass sheen (0.09) + bright rime frost crystals along edges (up to ~0.88).
-      const val = Math.min(1, 0.09 + frostMask * (0.48 + 0.42 * crystal) + (n2 > 0.78 ? 0.05 : 0));
+      // Clear middle (~0.09 opacity) + thick icy rime crust along edges and corners (up to ~0.96).
+      const val = Math.min(1, 0.09 + frostMask * (0.62 + 0.38 * crystal));
       const c = Math.round(val * 255);
       const idx = (py * size + px) * 4;
       data[idx] = c;
@@ -79,19 +80,24 @@ export function createFrostTexture() {
   return tex;
 }
 
-export function createCanopyMaterial() {
+export function createCanopyMaterial(ctx) {
   const frostTex = createFrostTexture();
-  return new THREE.MeshPhysicalMaterial({
-    color: 0x98bddc,
-    roughness: 0.90,
-    roughnessMap: frostTex,
-    metalness: 0.04,
+  // No colour map (Claude, 13 Dec): frostTex as map darkened the half-frosted rim into a sooty halo.
+  // Lightweight Lambert glass: clear center (~0.09 * 0.92 = 0.08), icy crusted rim (~0.96 * 0.92 = 0.88).
+  const mat = new THREE.MeshStandardMaterial({   // Standard: frost glints in flak and moonlight
+    roughness: 0.32,
+    metalness: 0.0,
+    color: 0xd0e6ff,
     alphaMap: frostTex,
+    emissive: 0x4a6b8c,
+    emissiveMap: frostTex,
+    emissiveIntensity: 0.14,
     transparent: true,
-    opacity: 0.62,
+    opacity: 0.55,
     depthWrite: false,
     side: THREE.DoubleSide,
   });
+  return ctx ? attachFlashShader(mat, ctx, 'lanc_canopy_glass') : mat;
 }
 
 // Add a subdivided flat quad panel with full [0,1]x[0,1] UVs so frost rims every pane.

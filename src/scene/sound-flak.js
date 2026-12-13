@@ -12,7 +12,7 @@ const PERSISTENT_NODES = 5;
 // Includes 70 -> 26 Hz sine boom, low-passed boom noise, and (for near) a 2 ms high-passed crack.
 function makeBurstBuffer(ac, withCrack) {
   const sr = ac.sampleRate;
-  const len = Math.floor(sr * 0.65);
+  const len = Math.floor(sr * 1.8);   // 13 Dec: longer rolling tail (owner: flak too thin)
   const buf = ac.createBuffer(1, len, sr);
   const d = buf.getChannelData(0);
 
@@ -21,24 +21,30 @@ function makeBurstBuffer(ac, withCrack) {
   let hpPrev = 0;
   let hpOut = 0;
   const lpAlpha = 1 - Math.exp((-2 * Math.PI * 210) / sr);
-  const hpAlpha = Math.exp((-2 * Math.PI * 1800) / sr);
+  const lpAlpha2 = 1 - Math.exp((-2 * Math.PI * 320) / sr);
+  const hpAlpha = Math.exp((-2 * Math.PI * 900) / sr);
+  let lp2 = 0;
 
   for (let i = 0; i < len; i++) {
     const t = i / sr;
     const w = Math.random() * 2 - 1;
 
     // 1. Boom sine: 70 -> 26 Hz exponential sweep over 0.6 s
-    const freq = 70 * Math.pow(26 / 70, Math.min(1, t / 0.6));
+    // Phone speakers drop everything under ~150 Hz, so the boom is saturated (tanh): its harmonics at
+    // 190-300 Hz carry the weight the ear fills in as a deep "crump" (owner, 13 Dec: flak sounded like pebbles).
+    const freq = 95 * Math.pow(42 / 95, Math.min(1, t / 0.9));
     phase += (2 * Math.PI * freq) / sr;
     const sAtk = t < 0.012 ? t / 0.012 : 1;
-    const sEnv = sAtk * Math.exp(-t * 6.8);
-    const boomSine = Math.sin(phase) * sEnv * 0.62;
+    const sEnv = sAtk * (Math.exp(-t * 5.2) + 0.25 * Math.exp(-t * 1.7));
+    const boomSine = Math.tanh(Math.sin(phase) * 3.2) * sEnv * 0.5;
 
     // 2. Boom low-passed noise (<= 210 Hz)
     lp += lpAlpha * (w - lp);
     const nAtk = t < 0.01 ? t / 0.01 : 1;
     const nEnv = nAtk * Math.exp(-t * 9.5);
-    const boomNoise = lp * nEnv * 1.45;
+    lp2 += lpAlpha2 * (w - lp2);
+    const tail = lp2 * 2.6 * (t < 0.05 ? t / 0.05 : 1) * Math.exp(-t * 1.6);   // rolling rumble
+    const boomNoise = lp * nEnv * 1.45 + tail;
 
     // 3. Sharp crack (> 1.8 kHz, 2 ms attack, ~75 ms decay) for near bursts
     let crack = 0;
@@ -47,7 +53,7 @@ function makeBurstBuffer(ac, withCrack) {
       hpPrev = w;
       const cAtk = t < 0.002 ? t / 0.002 : 1;
       const cEnv = cAtk * Math.exp(-Math.max(0, t - 0.002) * 34);
-      crack = hpOut * cEnv * 0.72;
+      crack = hpOut * cEnv * 0.5;
     }
 
     d[i] = clamp(boomSine + boomNoise + crack, -1, 1);
@@ -161,8 +167,8 @@ export function create(ctx) {
     // 2. Fuselage rattle (20-40 ms after boom, decaying over 0.25-0.55 s) on persistent chain
     const rStart = t0 + 0.02 + Math.random() * 0.02;
     const rDec = 0.25 + 0.28 * near;
-    const rAmp = (0.14 + 0.32 * near) * Math.min(1.25, k);
-    rattleBp.frequency.setValueAtTime(240 + Math.random() * 680, rStart);
+    const rAmp = (0.10 + 0.22 * near) * Math.min(1.25, k);
+    rattleBp.frequency.setValueAtTime(150 + Math.random() * 280, rStart);
     const rg = rattleGain.gain;
     rg.cancelScheduledValues(rStart);
     rg.setValueAtTime(0.0001, rStart);
@@ -170,15 +176,15 @@ export function create(ctx) {
     rg.exponentialRampToValueAtTime(0.0001, rStart + rDec);
 
     // 3. Close metallic shrapnel ticks (near > 0.65) on persistent chain
-    if (near > 0.65) {
-      const count = 5 + Math.floor(Math.random() * 7);
+    if (near > 0.85) {   // only very close bursts (owner: ticks sounded like pebbles)
+      const count = 2 + Math.floor(Math.random() * 3);
       const sg = shrapGain.gain;
       sg.cancelScheduledValues(t0 + 0.12);
       sg.setValueAtTime(0.0001, t0 + 0.12);
       let tk = t0 + 0.14 + Math.random() * 0.025;
       for (let i = 0; i < count && tk < t0 + 0.56; i++) {
         const dur = 0.003 + Math.random() * 0.005;
-        const amp = (0.16 + Math.random() * 0.22) * (0.7 + 0.3 * near);
+        const amp = (0.06 + Math.random() * 0.08) * (0.7 + 0.3 * near);
         if (shrapPan.pan) shrapPan.pan.setValueAtTime((Math.random() * 2 - 1) * 0.9, tk - 0.001);
         sg.setValueAtTime(0.0001, tk);
         sg.linearRampToValueAtTime(amp, tk + 0.001);
@@ -198,8 +204,21 @@ export function create(ctx) {
     ctx.sound._onReady?.(initAudio);
   }
 
+  // Distant flak: low, muffled crumps every 1.5-4 s under everything, so the sky always sounds dangerous.
+  // ctx.sound.flakAmbient (0..1) scales it; the story can lower it outside the target area.
+  let nextFar = 3;
+  function ambient(dt) {
+    nextFar -= dt;
+    if (nextFar > 0) return;
+    nextFar = 1.5 + Math.random() * 2.5;
+    const amt = ctx.sound?.flakAmbient ?? 1;
+    if (amt <= 0 || active.length >= 1) return;   // never cut a close burst's tail
+    triggerBurst((0.28 + Math.random() * 0.12) * amt, 0, Math.random() * 1.6 - 0.8);
+  }
+
   return {
-    update() {
+    update(dt = 0) {
+      if (ac && bed && ctx.sound?.enabled) ambient(dt);
       const motion = ctx.motion;
       if (!motion || motion.bumpId === lastBumpId) return;
       lastBumpId = motion.bumpId;
