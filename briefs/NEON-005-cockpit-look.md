@@ -27,7 +27,7 @@ for it live every frame (Whiskey 7's lesson).
 2. Bake **ambient occlusion and soft fill light** into one colour texture atlas (≤ 2048², WebP or JPG) plus one
    emissive texture for the dial faces (green UV glow). Export `assets/models/cockpit.glb` (Draco, ≤ 2 MB total
    with textures).
-3. Render 2 stills from Blender at the `cockpit` seat camera (78° wide lens, 16:9): `review/NEON-005/mock-cockpit.jpg`
+3. Render 2 stills from Blender at the `cockpit` seat camera (the scene's lens: **50° vertical, 2.16 : 1**, e.g. 1688×780; about 90° across): `review/NEON-005/mock-cockpit.jpg`
    and `mock-cockpit-up.jpg` (looking up-left at the roof). Night sky behind the glass, one searchlight beam.
    Push. Write "Push 1 = mock-up" in your notes and **stop**: Claude and the owner reply before push 2.
 
@@ -37,7 +37,9 @@ for it live every frame (Whiskey 7's lesson).
    `post.js`. Keep receiving `ctx.flash` (see `flash.js`) so flak flashes still light the cockpit.
 5. In `lanc-inside.js` remove the stand-in cockpit pieces the model replaces (canopy, frames, cockpit hull,
    panel, seats). **Keep the nose, the nose blister and everything aft unchanged** (NEON-008 does the nose).
-6. Glass: fix `createCanopyMaterial` in `lanc-glass.js` so panes are clear in the middle (opacity ~0.12) and
+6. **Re-aim `VIEWS.cockpit`** for the new 50° lens (changed 13 Dec, was 74°) so the framing matches the target
+   frame: pilot's head and shoulder lower-left, engineer's shoulder right edge, panel lower middle, canopy above.
+7. Glass: fix `createCanopyMaterial` in `lanc-glass.js` so panes are clear in the middle (opacity ~0.12) and
    frost only rims the edges (frost drives opacity up at the rim, never across the pane). Same one material.
 
 ## Allowed files
@@ -53,7 +55,9 @@ for it live every frame (Whiskey 7's lesson).
 - `src/scene/meshy-man.js` (how a Draco `.glb` is loaded here)
 
 ## Budget (phone)
-The cockpit is the **60 fps ride view: whole frame ≤ 12 ms warm.** Inside line: ≤ 3.0 ms (the cockpit gets
+The cockpit is the **60 fps ride view and must be cost-neutral**: the owner's quick cockpit test reads
+**13.5 ms** today, at full and at half load, so the sky isn't the cost. After push 2 it must read ≤ 13.5 ms. Make room
+by **dropping the stand-in's live 2K colour/normal/roughness materials in the cockpit** (the bake replaces them). Inside line: ≤ 3.0 ms (the cockpit gets
 the whole inside budget because we only ever see one crew position at a time). Cockpit seat after push 2:
 ≤ 60 draws total (now 53), ≤ 450k triangles total (now ~415k), still 3 live lights and 1 shadow map, no new
 lights. Textures ≤ 2048². Each `.js` < 15 KB. `cockpit.glb` ≤ 2 MB.

@@ -18,6 +18,10 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   glass canopy, so the cockpit speed reading is honest. Look notes for S2: glass far too milky (frost covers whole
   panes, not just edges), roof flat and boxy, side blisters read as big bubbles, dials amber not green UV.
   Hub: QUICK cockpit test marked TEST THIS NOW. **S2 started:** owner chose 3 lanes, Blender + baked shading, code-made engines.
+- **13 Dec 07:40:** quick cockpit bench **14.4 ms** (crew 4.2 = over its 4.0; post 5). Ride needs ≤ 12. Claude fix merged:
+  crew drawn/animated only when in view (cockpit −8 draws, −63k tris). Retest: crew 2.9 (in budget), total 14.1 (full bomb-run load). Half load: **13.5** too, so the cockpit's cost is the inside + crew + film look, not the sky. NEON-005 must be cost-neutral (≤ 13.5).
+- **13 Dec 08:10: NEON-007 merged** (1 round): four code-made Merlins (≈265 Hz firing, beating), seat mixes, flak sounds,
+  `&nosound`; 30–38 audio nodes, 0 MB. Not judged yet: the sound itself on the phone (hub LISTEN buttons).
 - **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 
 ## The key lesson from Whiskey 7
@@ -85,6 +89,8 @@ The owner pastes the Copy, never types numbers.
 | 13 Dec | Ground: **live 3D fires/smoke/markers on a Blender-painted ground picture** (rendered once). Video dropped: it saved nothing (13.8 vs 13.5 ms). `?ground=video` stays only as an old test. |
 | 13 Dec | **Budgets agreed** (table above). Every brief quotes its line; over budget = fix brief, not merge. Quick speed test (~2 min) for routine checks, full test at stage gates. |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
+| 13 Dec | Ride stays **60 fps**; each look pass must pay for itself (cockpit quick test ≤ 13.5 ms). 13.5 already holds 60 (limit 16.7); 12 was heat margin. |
+| 13 Dec | Camera lens **50° vertical** (~90° across, like the target frames; was 74° ≈ 117°). Look lanes re-aim their seat. Bench numbers before this date were at 74°. |
 | 13 Dec | S2: 3 Neon lanes at once in two waves; interiors as Blender scripts with **baked shading** (mock-up stills first); engines **code-made** from Whiskey 7's sound bed. |
 
 ## Parked (decided the next day, never mid-stage)
@@ -93,6 +99,7 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-007 engine sound | Neon | 1 | none | merged 13 Dec; clean, measured levels/nodes, honest ? on the sound itself |
 | NEON-004 cockpit glazing | Neon | 1 | none | merged 13 Dec; in budget, honest; glass too milky (look fixed in S2) |
 | SCOUT-001/002 | Gemini app | 1 | none | 13 Dec; thin (links only, no inside sizes) but enough; no rerun |
 | NEON-003 video ground | Neon | 1 | small: plane moved to live ground's y/size, wired in main.js | merged 13 Dec; plays, loops; looks weak |
