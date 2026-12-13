@@ -31,10 +31,24 @@
 <!-- Hub rule (13 Dec, owner: "there's like 20 tests"): at most 3 tests above the Archive, only ones the owner
      should run now. Finished or old tests go inside the Archive. Exactly one "now". -->
 <a class="test now" href="./?view=cockpit&amp;test=look&amp;secs=120">
+  <div class="name">LOOK 1: cockpit + cabin. Turn round and look behind too (new Meshy props, walls, clutter)</div>
+  <div class="meta"><span class="look">Look around slowly, all directions</span> · 2 minutes</div>
+</a>
+<a class="test next" href="./?view=nose&amp;test=look&amp;secs=60">
+  <div class="name">LOOK 2: bomb aimer's nose (new): Mk XIV sight with its glowing cross, the blister, the town below</div>
+  <div class="meta"><span class="look">Look around slowly, then down</span> · 1 minute</div>
+</a>
+<a class="test" href="./?view=rear&amp;test=look&amp;secs=60">
+  <div class="name">LOOK 3: rear turret (new FN20)</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 1 minute</div>
+</a>
+<details class="archive">
+<summary>Archive: older tests (only if asked)</summary>
+<a class="test" href="./?view=cockpit&amp;test=look&amp;secs=120">
   <div class="name">STEADY 30: cockpit, look around (should feel smooth, no stutter)</div>
   <div class="meta"><span class="look">Look around slowly</span> · 2 minutes</div>
 </a>
-<a class="test next" href="./?view=nose&amp;ab&amp;nosound&amp;test=look&amp;secs=60">
+<a class="test" href="./?view=nose&amp;ab&amp;nosound&amp;test=look&amp;secs=60">
   <div class="name">LOOK: new film look, old on the left | new on the right (nose, bomb run)</div>
   <div class="meta"><span class="look">Look around slowly, compare the halves</span> · 1 minute</div>
 </a>
@@ -42,8 +56,6 @@
   <div class="name">LISTEN: intercom radio voice. Hold "Hold to talk", say a line, let go. "Intercom" button switches to the Master Bomber's R/T</div>
   <div class="meta"><span class="look">Allow the microphone, talk, listen</span> · 1½ minutes</div>
 </a>
-<details class="archive">
-<summary>Archive: older tests (only if asked)</summary>
 <a class="test" href="./?view=cockpit&amp;test=still&amp;secs=120&amp;autores=0">
   <div class="name">SLOW PATCH: cockpit, phone down (finds what slows the cockpit down)</div>
   <div class="meta"><span class="still">Put it down, don't touch</span> · 2 minutes</div>
