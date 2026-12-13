@@ -13,7 +13,7 @@ import { createGlow } from './glow.js';
 export const NIGHT = {
   name: 'Night raid',
   threshold: 0.34, knee: 0.10, bloom: 0.62,
-  halation: 0.42, halTint: [1.0, 0.34, 0.12],
+  halation: 0.55, halTint: [1.0, 0.34, 0.12],
   lift: -0.006, gamma: 1.05, gain: 1.10, contrast: 1.14,
   sat: 0.50, satHi: 0.95,                 // saturation in the dark / in the bright
   shadowTint: [0.80, 0.93, 1.08], highlightTint: [1.12, 1.03, 0.86],
@@ -105,7 +105,10 @@ export function createFilm(ctx, opts = {}) {
   const spec = { ...NIGHT, ...(opts.spec || {}) };
   renderer.toneMapping = THREE.AgXToneMapping;
 
-  const samples = renderer.capabilities.isWebGL2 ? Math.min(4, renderer.capabilities.maxSamples || 4) : 0;
+  // 2x MSAA (13 Dec, slow-frame fix): the 4x HalfFloat buffer + resolve is heavy on a phone at pr 1.5 and the
+  // grain hides the edge difference. ?msaa=4 brings 4x back to compare.
+  const want = new URLSearchParams(location.search).get('msaa') === '4' ? 4 : 2;
+  const samples = renderer.capabilities.isWebGL2 ? Math.min(want, renderer.capabilities.maxSamples || 4) : 0;
   const rtOpts = { type: THREE.HalfFloatType, minFilter: THREE.LinearFilter, magFilter: THREE.LinearFilter, depthBuffer: false };
   const sceneRT = new THREE.WebGLRenderTarget(1, 1, { type: THREE.HalfFloatType, samples });
   const down = [], up = [];
@@ -123,7 +126,7 @@ export function createFilm(ctx, opts = {}) {
   const v3 = (a) => new THREE.Vector3(...a);
   const fin = mat(FINAL, {
     tScene: { value: sceneRT.texture }, tGlow: { value: glow.texture }, tBloom: { value: up[0].texture }, tHal: { value: down[0].texture },
-    uUseGlow: { value: 1 }, uBloom: { value: spec.bloom / LEVELS * 2.2 }, uHal: { value: spec.halation }, uHalTint: { value: v3(spec.halTint) },
+    uUseGlow: { value: 1 }, uBloom: { value: spec.bloom * 0.7 }, uHal: { value: spec.halation }, uHalTint: { value: v3(spec.halTint) },
     uLift: { value: spec.lift }, uGamma: { value: spec.gamma }, uGain: { value: spec.gain }, uContrast: { value: spec.contrast },
     uSat: { value: spec.sat }, uSatHi: { value: spec.satHi }, uShadowTint: { value: v3(spec.shadowTint) }, uHighlightTint: { value: v3(spec.highlightTint) },
     uVigInner: { value: spec.vigInner }, uVigOuter: { value: spec.vigOuter }, uVigStrength: { value: spec.vigStrength },
