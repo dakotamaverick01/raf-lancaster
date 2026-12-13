@@ -15,6 +15,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 23:25:** target frames + early sound decided. 
 - **13 Dec 23:40:** target frames in `reference/target-frames/` (cockpit, nose, rear, coned) with accuracy
   and cost notes in `NOTES.md`.
+- **13 Dec 06:00:** shot list + intercom script draft 1 in `reference/script/SHOT-LIST.md` (11 beats, 3:45; locks to 30 at 1:05). Owner reviewing.
 - **Next:** Owner starts **NEON-001** (stress test part 1). Then NEON-002 (part 2), then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
