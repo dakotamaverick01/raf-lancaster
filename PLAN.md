@@ -28,8 +28,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 17:15:** owner: real cockpit reads as "Flight Simulator 98", not AAA. No free Lancaster interiors exist
   (SCOUT-004). Route: **Meshy hero props** (owner's credits, `reference/meshy-props.md`, Claude fits them) + Claude's
   cockpit lighting pass (merged: bake no longer self-glows, metal sheen, subtler frost). Real cockpit 11.3 ms warm.
-- **13 Dec 17:45: first Meshy props in** (Claude): owner's instrument panel + control column + pilot's seat, slimmed 28 MB → 0.6 MB each
-  (~20k tris), old baked panel face, yoke + seat cut at load (`lanc-cockpit-props.js`). +6 draws, phone test pending.
+- **13 Dec 17:45: first Meshy props in** (Claude): owner's instrument panel + control column + pilot's seat + engineer's panel, slimmed 28 MB → 0.6 MB each
+  (~20k tris), old baked panel face, yoke, seat + engineer panel cut at load (`lanc-cockpit-props.js`). +8 draws, phone test pending.
 - **13 Dec 17:15: NEON-008 merged** (2 rounds): Blender-painted town Rudd with factory target + old town, 3D fires on it.
 - **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 
