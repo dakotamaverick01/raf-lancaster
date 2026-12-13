@@ -89,6 +89,7 @@ Make bright things bright enough to glow; don't add your own full-screen effects
 ## Useful addresses (with `node tools/serve.mjs` running)
 - Phone tests: `tests.html` (test hub) and `src/core/report.js` (countdown + Copy) are Claude-owned: keep them
   working, don't cover the Copy button. A new test a brief adds gets a hub button, written by Claude.
+  Hub rule: at most 3 tests above the Archive (only what the owner should run now, one marked `now`); old ones go in the Archive.
 - `http://localhost:8000/` the scene. `?bench` runs the phone speed test. `?pr=2` forces sharpness.
 - The on-screen readout shows fps, draw calls and triangles.
 
