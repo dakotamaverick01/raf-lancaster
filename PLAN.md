@@ -11,6 +11,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   (`tools/`). Not runnable yet: NEON-001 builds the first page.
 - **13 Dec 23:15:** briefs tightened (3 lights, `ctx.flash`, half-res glow). Ideas below sent to John;
   frame rate decided (60 ride / locked 30 bomb run). GitHub Pages still to switch on (John: Settings → Pages → main).
+- **13 Dec 23:25:** John chose short/dense, crew-position cuts, video-ground A/B. NEON-003 written.
 - **Next:** John starts **NEON-001** (stress test part 1). Then NEON-002 (part 2), then John's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
@@ -21,14 +22,15 @@ final cost, measure it on a warm iPhone, set hard budgets, then build everything
 
 ## Stages
 Each stage ends with something on the phone. Don't start the next until the current one is done.
-1. **S1 Stress test** (now). The bomb run at full density: searchlights, flak, fires, markers, other
-   bombers, full crew, final film grade, all as stand-ins. Two Neon briefs (NEON-001, NEON-002), then
-   John's warm `?bench`. *Done when* the budget table below has real numbers and John has agreed them.
-2. **S2 The look** (mock-up first): film grade check, then the real Lancaster interior.
+The experience (John, 13 Dec): **3–4 minutes, run-in and bomb run only**, told in **cuts between crew
+positions**: pilot's cockpit → bomb aimer in the nose → rear gunner watching the city burn behind us.
+1. **S1 Stress test** (now). The bomb run at full density, stand-ins at final cost: NEON-001 (inside, crew,
+   engine), NEON-002 (outside), NEON-003 (video ground A/B, can run alongside 002). Then John's warm
+   `?bench`. *Done when* the budget table has real numbers and John has agreed them, and video vs live
+   ground is decided.
+2. **S2 The look:** target frames first (concept stills), then the real Lancaster interior and grade.
 3. **S3 The crew:** seven men, animated, using Whiskey 7's crew system.
-4. **S4 The night outside:** the flight in, clouds, the bomber stream.
-5. **S5 The bomb run** for real, inside the S1 budgets. Then ship.
-Later stages get re-cut after S1; the budget decides what fits.
+4. **S4 The run-in and bomb run** for real, inside the S1 budgets: cuts, story, intercom voices. Then ship.
 
 ## Budgets (warm iPhone; filled in after S1)
 Target (John, 13 Dec): **steady 60 for the ride, a deliberate locked 30 for the bomb run**, switched at a
@@ -52,7 +54,7 @@ minutes: **ride ≤ 12 ms; bomb run ≤ 26 ms** (33 ms is the 30 fps limit; the 
 Hard rules that apply from day one: **≤ 3 live lights, 1 shadow map** (flashes from fires, flak and
 searchlights are a cheap shader value, `ctx.flash`, not lights); pixel ratio 1.5; **big soft see-through
 effects drawn at half resolution** (searchlights, smoke, haze); no more than 3 see-through layers overlapping; draw calls ≤ 150; triangles ≤ 600k;
-download ≤ 40 MB; each JS file ≤ 15 KB; each asset ≤ 2 MB. Every brief states its ms cost; over budget
+download ≤ 40 MB; each JS file ≤ 15 KB; each asset ≤ 2 MB (videos in `assets/video/` ≤ 8 MB). Every brief states its ms cost; over budget
 means a fix brief, not a merge.
 
 ## Decisions
@@ -61,14 +63,11 @@ means a fix brief, not a merge.
 | 13 Dec | Same tech and route as Whiskey 7: Three.js r169 from a CDN, plain files, GitHub Pages, Neon builds on branches, Claude reviews and merges, Scout researches. |
 | 13 Dec | Stress test first (project instructions). Stand-ins are ugly on purpose: they carry the final cost, not the final look. |
 | 13 Dec | Frame rate: 60 for the ride, deliberate locked 30 for the bomb run (≤ 12 ms / ≤ 26 ms warm). |
+| 13 Dec | Experience: 3–4 min, run-in and bomb run only; cuts between crew positions (pilot → bomb aimer → rear gunner). |
+| 13 Dec | Ground: A/B test a Blender-rendered looping video of the burning city against the live 3D one (NEON-003). |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
 
 ## Ideas on the table (13 Dec, waiting for John's call)
-- **Ground as video:** from ~6 km up the ground barely shifts, so a Blender-rendered looping video of the
-  burning city could replace live fires at near-zero cost. Test it as a stress-test A/B (NEON-003).
-- **Cuts between crew positions** (cockpit → bomb aimer → rear gunner watching the city recede) instead of
-  one seat: cinematic, only one view's worth of detail at a time, and a cut hides a 60→30 switch.
-- **Shorter and denser:** just the run-in and bomb run, 3–4 minutes; no take-off or cruise.
 - **Sound early, not last:** the bomb aimer's "left, left… steady… bombs gone" on the intercom.
 - **Target frames:** 2–3 concept stills (Gemini image generation) of each money shot before each visual
   stage; every brief is judged against them.

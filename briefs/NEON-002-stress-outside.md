@@ -16,7 +16,8 @@ See NEON-001 and `PLAN.md`. This is the part that broke Whiskey 7's budget (flak
 Every system is its own file in `src/scene/`, registered in `src/main.js`, can be switched off by the bench
 (`fires`, `smoke`, `searchlights`, `flak`, `markers`, `bombers`), and multiplies its counts by `ctx.load`.
 No new live lights: drive NEON-001's `ctx.flash` (warm, cold, direction) from what's happening outside.
-1. **Ground target** (`bomb-ground.js`): a dark town and factory area about 4 × 4 km, 5–6 km below.
+1. **Ground target** (`bomb-ground.js`; NEON-003 builds a video version alongside, so keep the ground in this
+   one file with `create(ctx)` and nothing else depending on it): a dark town and factory area about 4 × 4 km, 5–6 km below.
    One ground shader (port the approach of Whiskey 7's `outside-land-shader.js`) with glowing burning blocks.
    **Fires:** ~400 flickering fire sprites, instanced (1–2 draw calls). **Smoke:** ~40 tall smoke columns lit
    orange from below, soft see-through, instanced. Two big blazes.
@@ -62,6 +63,7 @@ no new objects or arrays created every frame.
 Run `node tools/serve.mjs`, browser at 844×390. Save to `review/NEON-002/`:
 1. `cockpit.jpg`: `http://localhost:8000/` (searchlights, flak, fires below through the canopy)
 2. `nose.jpg`: `http://localhost:8000/?view=nose` (the target, markers and incendiaries below)
+2b. `rear.jpg`: `http://localhost:8000/?view=rear` (the burning city behind and below, searchlights)
 3. `load2.jpg`: `http://localhost:8000/?load=2` (heavier, readout visible)
 4. `load05.jpg`: `http://localhost:8000/?load=0.5`
 5. `bench.jpg`: `http://localhost:8000/?bench=short` after it finishes

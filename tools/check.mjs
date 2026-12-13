@@ -39,7 +39,8 @@ for (const f of changed) {
   if (!fs.existsSync(f)) continue;
   const size = fs.statSync(f).size;
   if (f === 'package.json' || f.includes('node_modules')) problems.push(`No packages or build tools: ${f}`);
-  if (f.startsWith('assets/') && size > MAX_ASSET_BYTES) problems.push(`Asset over 2 MB: ${f}`);
+  if (f.startsWith('assets/video/') ? size > 8 * 1024 * 1024 : f.startsWith('assets/') && size > MAX_ASSET_BYTES)
+    problems.push(`Asset over ${f.startsWith('assets/video/') ? 8 : 2} MB: ${f}`);
   if (f.startsWith('src/') && f.endsWith('.js')) {
     if (size > MAX_JS_BYTES) problems.push(`File over 15 KB (${(size / 1024).toFixed(1)} KB) — split it: ${f}`);
     const src = fs.readFileSync(f, 'utf8');
