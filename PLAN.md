@@ -36,6 +36,11 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   this round answers cost; the look needs a second pass if video wins.
 - **13 Dec 01:00:** parallel jobs written: SCOUT-001 (Lancaster reference pack), SCOUT-002 (bomb-run facts + intercom),
   NEON-004 (honest cockpit glazing). No shared files; safe to run at once.
+- **13 Dec 01:00:** SCOUT-001/002 done in the Gemini app (thin but useful): `reference/lancaster-dossier.md`,
+  `reference/bomb-run-facts.md`. Key finds: wartime photos of the Mk XIV sight (IWM CH12283) and a rear gunner in
+  the cut-out panel with four .303s (TR187); forward cockpit and nose painted **matt black** (dark interior);
+  UV-lit green instrument glow; BBC 'F for Freddy' Berlin recording, 4 Sep 1943. Inside sizes not found: scale from
+  the CC-BY 3-view drawing.
 - **Next:** owner's warm benches: nose live, then nose video; then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
@@ -102,6 +107,7 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| SCOUT-001/002 | Gemini app | 1 | none | 13 Dec; thin (links only, no inside sizes) but enough; no rerun |
 | NEON-003 video ground | Neon | 1 | small: plane moved to live ground's y/size, wired in main.js | merged 13 Dec; plays, loops; looks weak |
 | NEON-002 stress outside | Neon | 1 | none | merged 13 Dec; all 12 bench phases, nose seat fixed; honest ? on glow cost |
 | NEON-001 stress inside | Neon | 1 | none | merged 13 Dec; in budget, honest self-check; nose camera sits behind the bomb aimer (fixed in 002) |
