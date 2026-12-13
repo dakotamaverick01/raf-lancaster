@@ -26,13 +26,25 @@
 <p class="how">Before each test: Low Power Mode off, not charging, phone held sideways. Tap a test, tap
 "board", then do what the box on screen says. At the end tap <b>Copy</b> and paste it in the chat.</p>
 
-<a class="test now" href="./?bench=quick&amp;view=cockpit">
+<a class="test" href="./?bench=quick&amp;view=cockpit">
   <div class="name">QUICK speed test: the REAL cockpit (must read 13.5 ms or less)</div>
   <div class="meta"><span class="still">Put it down, don't touch</span> · about 2 minutes</div>
 </a>
-<a class="test next" href="./?view=cockpit&amp;test=look&amp;secs=60">
+<a class="test" href="./?view=cockpit&amp;test=look&amp;secs=60">
   <div class="name">Look around: the real cockpit (does it feel like a Lancaster?)</div>
   <div class="meta"><span class="look">Look around slowly</span> · 1 minute</div>
+</a>
+<a class="test now" href="./?view=cockpit&amp;test=look&amp;secs=120&amp;autores=0">
+  <div class="name">SLOW PATCH CHECK: real cockpit + new film look, sound ON (are the slow patches gone?)</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes · stays at 60 on purpose, so the slow patch shows</div>
+</a>
+<a class="test" href="./?view=cockpit&amp;test=look&amp;secs=120&amp;autores=0&amp;nosound">
+  <div class="name">SLOW PATCH 3 (only if I ask): same, sound OFF</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes</div>
+</a>
+<a class="test next" href="./?view=cockpit&amp;test=still&amp;secs=120&amp;autores=0">
+  <div class="name">SLOW PATCH 2: same, phone down, straight after (rules out where you look)</div>
+  <div class="meta"><span class="still">Put it down, don't touch</span> · 2 minutes</div>
 </a>
 <a class="test" href="./?view=nose&amp;ab&amp;nosound&amp;test=look&amp;secs=60">
   <div class="name">LOOK: new film look, old on the left | new on the right (nose, bomb run)</div>
