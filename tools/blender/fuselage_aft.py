@@ -1,7 +1,7 @@
 """
 Avro Lancaster Mk I/III Aft Fuselage Dressing (z = -1.25 .. +2.38)
 Headless Blender Builder, Baker & Mock-up Renderer
-Brief: NEON-010 (Push 1 = mock-up + assets/models/aft-fuselage.glb)
+Brief: NEON-010 / NEON-010b
 
 Run:
     blender --background --python tools/blender/fuselage_aft.py -- --render
@@ -34,6 +34,7 @@ GLB_PATH = os.path.join(MODELS_DIR, 'aft-fuselage.glb')
 ATLAS_PATH = os.path.join(MODELS_DIR, 'aft-atlas.jpg')
 MOCK_FROM_SEAT = os.path.join(REVIEW_DIR, 'mock-aft-from-seat.jpg')
 MOCK_FORWARD = os.path.join(REVIEW_DIR, 'mock-aft-forward.jpg')
+MOCK_UP = os.path.join(REVIEW_DIR, 'mock-aft-up.jpg')
 
 
 def S(x, y, z):
@@ -41,11 +42,18 @@ def S(x, y, z):
     return Vector((x, -z, y))
 
 
-def wall_x(y, radius=0.95):
+def wall_x(y, radius=0.965):
     """Inner hull half-width at height y (round aft hull centred y=1.02)."""
     dy = y - 1.02
     val = radius * radius - dy * dy
     return math.sqrt(max(0.0, val))
+
+
+def hull_pt(angle_rad, radius=0.972, y_scale=1.04):
+    """Point on inner aft hull cross-section: angle 0 = bottom, pi/2 = stbd, pi = top, -pi/2 = port."""
+    x = radius * math.sin(angle_rad)
+    y = 1.02 - radius * y_scale * math.cos(angle_rad)
+    return x, y
 
 
 def srgb_to_linear(c):
@@ -59,21 +67,21 @@ def hex_col(h):
     return (srgb_to_linear(r), srgb_to_linear(g), srgb_to_linear(b), 1.0)
 
 
-# Material palette: (hex_color, roughness, metallic, wear_strength)
+# Material palette: (name, hex_color, roughness, metallic, wear_strength, seam_strength)
 PALETTE = [
-    ('green',      0x5d6a4b, 0.84, 0.10, 0.65),  # 0: RAF Interior Grey-Green (structure)
-    ('green_dark', 0x455038, 0.86, 0.10, 0.55),  # 1: Deeper interior green (frames/bulkhead)
-    ('black',      0x141618, 0.78, 0.14, 0.70),  # 2: Matt black equipment boxes / cables
-    ('black_soft', 0x222528, 0.82, 0.12, 0.50),  # 3: Charcoal rubber grommets / cables
-    ('metal',      0x686e72, 0.52, 0.65, 0.30),  # 4: Worn aluminium / pipes / step treads
-    ('metal_dark', 0x3c4144, 0.62, 0.55, 0.40),  # 5: Galvanized steel / Elsan / brackets
-    ('canvas',     0x6b6248, 0.94, 0.00, 0.05),  # 6: Khaki canvas bunk / straps / pouches
-    ('blanket',    0x4a4936, 0.96, 0.00, 0.00),  # 7: Olive-grey RAF wool blanket
-    ('red',        0x941e16, 0.62, 0.15, 0.45),  # 8: Fire extinguisher / emergency handle
-    ('yellow',     0xb8921e, 0.72, 0.10, 0.30),  # 9: Emergency stencil / warning trim
-    ('brass',      0x947638, 0.42, 0.75, 0.20),  # 10: Brass valves / unions / buckles
-    ('wood',       0x4c3422, 0.76, 0.00, 0.10),  # 11: Bakelite / dark wood seat ring
-    ('placard',    0x2a2e30, 0.58, 0.45, 0.35),  # 12: Blank dark metallic placard
+    ('green',      0x5d6a4b, 0.84, 0.10, 0.55, 0.35),  # 0: RAF Interior Grey-Green (structure/stringers)
+    ('green_dark', 0x3e4832, 0.86, 0.10, 0.45, 0.45),  # 1: Deeper interior green (bulkhead/door/frames)
+    ('black',      0x141618, 0.78, 0.14, 0.65, 0.10),  # 2: Matt black equipment boxes / cables
+    ('black_soft', 0x222528, 0.82, 0.12, 0.45, 0.05),  # 3: Charcoal rubber grommets / cables
+    ('metal',      0x686e72, 0.52, 0.65, 0.25, 0.15),  # 4: Worn aluminium / pipes / step treads
+    ('metal_dark', 0x3c4144, 0.62, 0.55, 0.35, 0.15),  # 5: Galvanized steel / Elsan / brackets
+    ('canvas',     0x6b6248, 0.94, 0.00, 0.05, 0.00),  # 6: Khaki canvas bunk / straps / pouches
+    ('blanket',    0x4a4936, 0.96, 0.00, 0.00, 0.00),  # 7: Olive-grey RAF wool blanket
+    ('red',        0x941e16, 0.62, 0.15, 0.40, 0.00),  # 8: Fire extinguisher / emergency handle
+    ('yellow',     0xb8921e, 0.72, 0.10, 0.25, 0.00),  # 9: Emergency stencil / warning trim
+    ('brass',      0x947638, 0.42, 0.75, 0.15, 0.00),  # 10: Brass valves / unions / buckles
+    ('wood',       0x4c3422, 0.76, 0.00, 0.10, 0.00),  # 11: Bakelite / dark wood seat ring
+    ('placard',    0x262a2c, 0.58, 0.45, 0.30, 0.00),  # 12: Blank dark metallic placard
 ]
 MAT_IDX = {name: i for i, (name, *_rest) in enumerate(PALETTE)}
 
@@ -201,6 +209,66 @@ def add_torus_ring(bm, center_s, normal_s, r_major, r_minor, mat_name, maj_segs=
 # Section builders
 # ---------------------------------------------------------------------------
 
+def build_stringers(bm):
+    """
+    Longitudinal hat-section aircraft stringers along the inner hull skin, every ~13.5 deg
+    from floor edge (24 deg) to upper roof (162 deg) on both port and starboard,
+    broken cleanly where the 6 lanc-kit.js formers cross them.
+    Low-poly 3-quad hat profile (~950 tris total) so structural ribs + baked AO read unmistakably as an airframe.
+    """
+    idx_str = MAT_IDX['green']
+    # Bays between formers at z = -0.92, -0.30, 0.32, 0.94, 1.56, 2.18
+    bays = [
+        (-1.25, -0.95),
+        (-0.89, -0.33),
+        (-0.27,  0.29),
+        ( 0.35,  0.91),
+        ( 0.97,  1.53),
+        ( 1.59,  2.15),
+        ( 2.21,  2.33),
+    ]
+    # 11 stringers per side (every 13.8 deg from 24 deg to 162 deg)
+    angles_deg = [24.0 + i * 13.8 for i in range(11)]
+    r_skin = 0.974
+    h_hat = 0.022      # inward protrusion from skin
+    w_base = 0.022     # half-width at skin
+    w_cap = 0.011      # half-width at inner cap
+
+    for sgn in (-1.0, 1.0):
+        for deg in angles_deg:
+            a = sgn * math.radians(deg)
+            sx, sy = hull_pt(a, r_skin, y_scale=1.04)
+            # Inward normal toward hull axis (0, 1.02)
+            nx = -sx
+            ny = 1.02 - sy
+            nlen = math.hypot(nx, ny)
+            nx /= nlen
+            ny /= nlen
+            # Tangent around circumference
+            tx = -ny
+            ty = nx
+
+            # 4-point hat profile (outer-left, cap-left, cap-right, outer-right) in (x, y)
+            p0 = (sx - tx * w_base, sy - ty * w_base)
+            p1 = (sx - tx * w_cap + nx * h_hat, sy - ty * w_cap + ny * h_hat)
+            p2 = (sx + tx * w_cap + nx * h_hat, sy + ty * w_cap + ny * h_hat)
+            p3 = (sx + tx * w_base, sy + ty * w_base)
+            prof = (p0, p1, p2, p3)
+
+            for z0, z1 in bays:
+                # Skip top stringers right across the astrodome (z=-0.58) or escape hatch (z=0.62..1.18)
+                if deg > 152.0 and ((z0 < -0.31 and z1 > -0.89) or (z0 < 1.20 and z1 > 0.60)):
+                    continue
+                v_front = [bm.verts.new(S(px, py, z0)) for px, py in prof]
+                v_back  = [bm.verts.new(S(px, py, z1)) for px, py in prof]
+                for k in range(3):
+                    try:
+                        f = bm.faces.new((v_front[k], v_front[k + 1], v_back[k + 1], v_back[k]))
+                        f.material_index = idx_str
+                    except ValueError:
+                        pass
+
+
 def build_main_spar(bm):
     """
     Iconic Lancaster main wing spar across the floor at z = 1.28.
@@ -209,24 +277,18 @@ def build_main_spar(bm):
     z0 = 1.28
     span_x = 1.72  # -0.86 .. +0.86
 
-    # Recessed central box web (front & back faces recessed 0.025 from flanges)
     add_box(bm, (0.0, 0.20, z0), (span_x, 0.36, 0.22), 'green')
-
-    # Heavy protruding top & bottom boom flanges
     add_box(bm, (0.0, 0.395, z0), (span_x + 0.04, 0.045, 0.295), 'green_dark', bevel=0.005)
     add_box(bm, (0.0, 0.022, z0), (span_x + 0.04, 0.044, 0.30), 'green_dark', bevel=0.004)
 
-    # Vertical web stiffener ribs on both forward (z = 1.155) and aft (z = 1.405) faces
     for x in (-0.76, -0.56, -0.36, -0.16, 0.04, 0.24, 0.44, 0.64, 0.78):
         for sgn in (-1, 1):
             add_box(bm, (x, 0.21, z0 + sgn * 0.125), (0.026, 0.34, 0.028), 'green', bevel=0.002)
 
-    # Inspection / lightening plates on web bays
     for x in (-0.66, -0.26, 0.14, 0.54):
         for sgn in (-1, 1):
             add_box(bm, (x, 0.21, z0 + sgn * 0.114), (0.14, 0.20, 0.012), 'green_dark', bevel=0.002)
 
-    # Rivet boss rows along top & bottom flanges
     for i in range(17):
         rx = -0.78 + i * 0.0975
         for sgn in (-1, 1):
@@ -238,7 +300,6 @@ def build_main_spar(bm):
     for k in range(6):
         sz = z0 - 0.10 + k * 0.04
         add_box(bm, (0.19, 0.431, sz), (0.54, 0.006, 0.010), 'metal')
-    # Side kick-plate step strips on forward & aft lower approaches in aisle
     for sgn in (-1, 1):
         add_box(bm, (0.19, 0.008, z0 + sgn * 0.22), (0.56, 0.014, 0.12), 'metal_dark')
 
@@ -265,16 +326,16 @@ def build_main_spar(bm):
         add_tube_path(bm, pts, pr, pmat, segs=6)
         add_cyl(bm, (px, 0.455, z0 - 0.05), (px, 0.455, z0 + 0.05), pr * 1.45, 'brass', segs=6)
 
-    # Clamp bars holding hydraulic pipes onto the spar top
     add_box(bm, (-0.68, 0.452, z0), (0.18, 0.018, 0.032), 'black')
     add_box(bm, (0.72, 0.452, z0), (0.14, 0.018, 0.032), 'black')
 
 
 def build_astrodome(bm, bm_glass):
-    """Navigation astrodome in the roof above the navigator (z = -0.30)."""
-    cx, cy, cz = -0.02, 1.94, -0.30
+    """Navigation astrodome in the roof above the navigator (z = -0.58, centred between formers -0.92 & -0.30)."""
+    cx, cy, cz = -0.02, 1.94, -0.58
     r_inner = 0.22
 
+    # Heavy bolted base coaming ring (green) + structural roof doubler plate
     add_torus_ring(bm, (cx, cy, cz), (0, 1, 0), 0.245, 0.028, 'green', maj_segs=24, min_segs=8)
     add_torus_ring(bm, (cx, cy + 0.022, cz), (0, 1, 0), 0.225, 0.016, 'black', maj_segs=24, min_segs=6)
 
@@ -340,20 +401,17 @@ def build_rest_bunk(bm):
         add_box(bm, (x_out + 0.01, y_bunk, zb), (0.04, 0.05, 0.045), 'green')
         add_cyl(bm, (x_in + 0.04, y_bunk - 0.01, zb), (0.85, 0.44, zb), 0.010, 'metal_dark', segs=6)
 
-    # Canvas bunk sling
     add_box(bm, (cx, y_bunk + 0.012, cz), (w - 0.025, 0.032, l - 0.03), 'canvas', bevel=0.008)
     for k in range(4):
         qz = z0 + 0.14 + k * 0.19
         add_box(bm, (cx, y_bunk + 0.026, qz), (w - 0.05, 0.008, 0.015), 'blanket')
 
-    # Rolled RAF wool blanket strapped at aft end (z = 2.12)
     add_cyl(bm, (x_in + 0.02, y_bunk + 0.105, 2.12), (x_out - 0.02, y_bunk + 0.105, 2.12), 0.082, 'blanket', segs=14)
     add_cyl(bm, (x_in + 0.01, y_bunk + 0.105, 2.12), (x_out - 0.01, y_bunk + 0.105, 2.12), 0.055, 'canvas', segs=10)
     for sx in (x_in + 0.11, x_out - 0.11):
         add_torus_ring(bm, (sx, y_bunk + 0.105, 2.12), (1, 0, 0), 0.084, 0.009, 'canvas', maj_segs=14, min_segs=6)
         add_box(bm, (sx, y_bunk + 0.188, 2.10), (0.026, 0.014, 0.028), 'brass')
 
-    # Folded canvas pillow roll at forward end (z = 1.56)
     add_box(bm, (cx + 0.02, y_bunk + 0.055, 1.56), (0.28, 0.065, 0.16), 'canvas', rot_s=(0, 0.12, 0), bevel=0.015)
 
 
@@ -376,13 +434,11 @@ def build_overhead(bm):
                 pts.append((cx, ty - 0.010 - sag, zz))
             add_tube_path(bm, pts, 0.0085 - k * 0.001, 'black' if k != 1 else 'black_soft', segs=5)
 
-    # Overhead trim control rods
-    for ox in (0.16, 0.21):
-        add_cyl(bm, (ox, 1.91, -1.20), (ox, 1.91, 2.34), 0.007, 'metal', segs=6)
+    for ox in (0.25, 0.29):
+        add_cyl(bm, (ox, 1.90, -1.20), (ox, 1.90, 2.34), 0.007, 'metal', segs=6)
     for fz in (-0.92, -0.30, 0.32, 0.94, 1.56, 2.18):
-        add_box(bm, (0.185, 1.91, fz), (0.09, 0.026, 0.018), 'black')
+        add_box(bm, (0.27, 1.90, fz), (0.08, 0.026, 0.018), 'black')
 
-    # Roof escape hatch (z = 0.62 .. 1.18)
     hx, hy, hz = 0.0, 1.96, 0.90
     hw, hl = 0.46, 0.56
     add_box(bm, (hx, hy, hz - hl * 0.5), (hw + 0.05, 0.036, 0.04), 'green_dark', bevel=0.004)
@@ -392,13 +448,11 @@ def build_overhead(bm):
     add_box(bm, (hx, hy + 0.018, hz), (hw - 0.02, 0.016, hl - 0.02), 'green')
     add_box(bm, (hx, hy + 0.004, hz), (hw - 0.04, 0.018, 0.025), 'green_dark')
     add_box(bm, (hx, hy + 0.004, hz), (0.025, 0.018, hl - 0.04), 'green_dark')
-    # Red jettison pull-handle + yellow backing plate
     add_box(bm, (hx, hy - 0.008, hz - 0.16), (0.16, 0.008, 0.06), 'yellow')
     add_cyl(bm, (hx - 0.055, hy - 0.032, hz - 0.16), (hx + 0.055, hy - 0.032, hz - 0.16), 0.011, 'red', segs=8)
     for sx in (-0.05, 0.05):
         add_cyl(bm, (hx + sx, hy - 0.005, hz - 0.16), (hx + sx, hy - 0.032, hz - 0.16), 0.007, 'red', segs=6)
 
-    # Two unlit caged ceiling dome lamps
     for lx, ly, lz in ((-0.04, 1.95, 0.16), (0.02, 1.95, 1.78)):
         add_cyl(bm, (lx, ly + 0.015, lz), (lx, ly - 0.015, lz), 0.062, 'black', segs=12)
         add_cyl(bm, (lx, ly - 0.015, lz), (lx, ly - 0.058, lz), 0.042, 'metal', r1=0.028, segs=10)
@@ -407,107 +461,155 @@ def build_overhead(bm):
         add_cyl(bm, (lx, ly - 0.015, lz - 0.048), (lx, ly - 0.062, lz + 0.048), 0.0035, 'brass', segs=5)
 
 
+def add_wall_box(bm, sgn, y, z, depth, height, width, mat_name, style='junction'):
+    """
+    Mount an equipment box FLUSH against the inner hull skin/stringers on a visible mounting rail/bracket.
+    No protruding antenna-like rods.
+    """
+    wx = wall_x(y, 0.968)
+    # Normal pointing inward toward hull center (0, 1.02)
+    nx = -sgn * wx
+    ny = 1.02 - y
+    nlen = math.hypot(nx, ny)
+    nx /= nlen
+    ny /= nlen
+    # Center placed half-depth inward from skin so back face hugs skin/stringers tightly
+    cx = sgn * wx + nx * (depth * 0.5 + 0.010)
+    cy = y + ny * (depth * 0.5 + 0.010)
+    # Tilt angle matching hull tangent
+    tilt = math.atan2(y - 1.02, wx) * sgn
+
+    # Visible green mounting rail / backplate bolted across stringers behind box
+    rail_x = sgn * wx + nx * 0.008
+    rail_y = y + ny * 0.008
+    add_box(bm, (rail_x, rail_y, z), (0.018, height + 0.032, width + 0.045), 'green_dark', rot_s=(0, 0, -tilt))
+    # Main equipment casing
+    add_box(bm, (cx, cy, z), (depth, height, width), mat_name, rot_s=(0, 0, -tilt), bevel=0.004)
+
+    # Front detail sitting on the inward face
+    fx = cx + nx * (depth * 0.5 + 0.004)
+    fy = cy + ny * (depth * 0.5 + 0.004)
+    if style == 'radio':
+        # Recessed panel strip + twin rotary knobs
+        add_box(bm, (fx, fy, z), (0.008, height * 0.20, width * 0.78), 'metal_dark', rot_s=(0, 0, -tilt))
+        for dz in (-width * 0.25, width * 0.25):
+            add_cyl(bm, (fx, fy, z + dz), (fx + nx * 0.016, fy + ny * 0.016, z + dz), 0.010, 'brass', segs=6)
+    elif style == 'strip':
+        # Long low breaker/switch bar with row of small toggles
+        n_sw = max(3, int(width / 0.065))
+        for i in range(n_sw):
+            sz = z - width * 0.36 + (width * 0.72) * i / max(1, n_sw - 1)
+            add_cyl(bm, (fx, fy, sz), (fx + nx * 0.014, fy + ny * 0.014, sz), 0.0055, 'metal', segs=5)
+    elif style == 'tall':
+        # Tall narrow distribution box with central latch strap & top/bottom mounting ears
+        add_box(bm, (fx, fy, z), (0.008, height * 0.82, 0.016), 'metal_dark', rot_s=(0, 0, -tilt))
+        add_box(bm, (fx + nx * 0.005, fy + ny * 0.005, z), (0.010, 0.028, 0.022), 'brass', rot_s=(0, 0, -tilt))
+    else:
+        # Compact junction box with cover clasp
+        add_box(bm, (fx, fy, z), (0.008, 0.022, width * 0.65), 'metal_dark', rot_s=(0, 0, -tilt))
+
+
+def add_skin_cable(bm, sgn, y0, z0, y1, z1, r=0.007, mat_name='black_soft'):
+    """Short jumper cable hugging the inner skin between two adjacent boxes in a cluster."""
+    pts = []
+    for i in range(5):
+        t = i / 4.0
+        yy = y0 + (y1 - y0) * t
+        zz = z0 + (z1 - z0) * t
+        wx = wall_x(yy, 0.945)
+        pts.append((sgn * wx, yy, zz))
+    add_tube_path(bm, pts, r, mat_name, segs=5)
+
+
 def build_wall_dressing(bm):
-    """Varied RAF wall boxes, stowage pouches/straps, extinguisher, thermos, O2 reels, flare chute, Elsan."""
-    # 1. Varied black equipment boxes, fuse/junction boxes & distribution panels tucked flush into bays
-    # (side, y, z, depth_x, height_y, width_z, mat_name, style)
-    boxes = [
-        # Port bays
-        (-1, 1.44, -1.08, 0.055, 0.15, 0.20, 'black',      'junction'),
-        (-1, 1.50, -0.62, 0.075, 0.18, 0.28, 'black',      'radio'),
-        (-1, 1.46,  0.02, 0.048, 0.13, 0.19, 'black_soft', 'junction'),
-        (-1, 1.44,  0.62, 0.080, 0.19, 0.30, 'black',      'radio'),
-        (-1, 1.48,  1.24, 0.052, 0.14, 0.21, 'black',      'junction'),
-        (-1, 1.42,  1.86, 0.072, 0.18, 0.25, 'black',      'radio'),
-        (-1, 0.72,  1.84, 0.095, 0.22, 0.26, 'black',      'radio'),
-        (-1, 1.12,  2.26, 0.050, 0.16, 0.11, 'black_soft', 'junction'),
-        # Starboard bays
-        ( 1, 1.05, -1.08, 0.068, 0.21, 0.20, 'black',      'radio'),
-        ( 1, 1.48, -0.62, 0.052, 0.14, 0.22, 'black',      'junction'),
-        ( 1, 1.44, -0.02, 0.078, 0.18, 0.26, 'black',      'radio'),
-        ( 1, 0.74,  0.62, 0.062, 0.16, 0.23, 'black',      'junction'),
-        ( 1, 1.46,  1.24, 0.068, 0.16, 0.22, 'black',      'radio'),
-        ( 1, 1.45,  1.86, 0.050, 0.14, 0.22, 'black_soft', 'junction'),
-    ]
-    for sgn, by, bz, dx, hy, wz, mname, style in boxes:
-        wx = wall_x(by, 0.955)
-        bx = sgn * (wx - dx * 0.5 - 0.008)
-        tilt = math.atan2(by - 1.02, wx) * sgn
-        # Main casing
-        add_box(bm, (bx, by, bz), (dx, hy, wz), mname, rot_s=(0, 0, -tilt), bevel=0.004)
-        # Mounting backplate
-        add_box(bm, (bx + sgn * 0.015, by, bz), (0.012, hy + 0.024, wz + 0.024), 'green_dark', rot_s=(0, 0, -tilt))
-        # Conduit stub exiting top into roof/wall loom
-        add_cyl(bm, (bx, by + hy * 0.45, bz), (bx, by + hy * 0.45 + 0.08, bz), 0.007, 'metal', segs=6)
-        if style == 'radio':
-            # Front recessed bezel + twin knobs + breather louvre bar
-            inward_x = bx - sgn * (dx * 0.5 + 0.006)
-            add_box(bm, (inward_x, by + hy * 0.22, bz), (0.008, 0.018, wz * 0.72), 'metal_dark', rot_s=(0, 0, -tilt))
-            for dz in (-wz * 0.24, wz * 0.24):
-                add_cyl(bm, (inward_x, by - hy * 0.16, bz + dz), (inward_x - sgn * 0.018, by - hy * 0.16, bz + dz), 0.011, 'brass', segs=6)
-        else:
-            # Junction box cover latches & second conduit down
-            add_cyl(bm, (bx, by - hy * 0.45, bz + 0.03), (bx, by - hy * 0.45 - 0.07, bz + 0.03), 0.006, 'black_soft', segs=5)
-            add_box(bm, (bx - sgn * (dx * 0.5 + 0.004), by, bz), (0.008, hy * 0.7, 0.018), 'metal_dark', rot_s=(0, 0, -tilt))
+    """
+    Clustered, flush-mounted RAF wall gear (leaving stretches of plain stringer-lined hull between clusters):
+    - Cluster A (Port Navigator & Radio stations, z = -1.12 .. +0.86)
+    - Cluster B (Around main spar, z = 1.15 .. 1.50)
+    - Cluster C (Aft bay & bulkhead door, z = 1.65 .. 2.30)
+    Zero floating boxes, zero antenna rods, zero collision with Meshy props / lanc-kit / clear aisle.
+    """
+    # --- Cluster A: Port Navigator (z = -1.12..-0.40) & Wireless Operator (z = 0.06..0.88) ---
+    add_wall_box(bm, -1, 1.46, -1.08, 0.052, 0.24, 0.13, 'black', 'tall')          # tall thin nav junction
+    add_wall_box(bm, -1, 1.54, -0.62, 0.044, 0.09, 0.42, 'black', 'strip')         # long low breaker strip above nav
+    add_skin_cable(bm, -1, 1.46, -1.01, 1.54, -0.83)
 
-    # 2. Canvas stowage pouches & stowage straps with brass buckles in wall bays
-    pouch_locs = [
-        (-1, 1.12, -0.02, 0.24, 0.18),
-        ( 1, 1.18, -1.08, 0.22, 0.16),
-        ( 1, 1.16,  1.24, 0.24, 0.16),
-    ]
-    for sgn, py, pz, pw, ph in pouch_locs:
-        px = sgn * (wall_x(py, 0.95) - 0.032)
-        add_box(bm, (px, py, pz), (0.048, ph, pw), 'canvas', bevel=0.008)
-        add_box(bm, (px - sgn * 0.024, py + ph * 0.18, pz), (0.010, ph * 0.45, pw * 0.96), 'blanket')
-        add_box(bm, (px - sgn * 0.028, py - ph * 0.05, pz), (0.010, 0.026, 0.024), 'brass')
+    add_wall_box(bm, -1, 1.46,  0.46, 0.065, 0.25, 0.16, 'black', 'tall')          # tall thin aerial tuner above radio
+    add_wall_box(bm, -1, 1.50,  0.74, 0.042, 0.10, 0.28, 'black_soft', 'strip')    # long low radio terminal strip
+    add_skin_cable(bm, -1, 1.46, 0.54, 1.50, 0.60)
 
-    strap_locs = [
-        (-1, 1.18,  1.86), (-1, 0.92, -1.08),
-        ( 1, 1.24, -0.02), ( 1, 1.18,  1.66), ( 1, 0.72, -1.08),
-    ]
-    for sgn, sy, sz in strap_locs:
-        sx = sgn * (wall_x(sy, 0.95) - 0.018)
-        add_box(bm, (sx, sy, sz), (0.014, 0.034, 0.28), 'canvas')
-        add_box(bm, (sx - sgn * 0.010, sy, sz), (0.010, 0.040, 0.026), 'brass')
-        for dz in (-0.13, 0.13):
-            add_box(bm, (sx + sgn * 0.004, sy, sz + dz), (0.020, 0.042, 0.014), 'metal_dark')
+    # --- Cluster B: Around main spar (z = 1.10..1.52) ---
+    add_wall_box(bm, -1, 0.66,  1.44, 0.055, 0.11, 0.20, 'metal_dark', 'junction') # hydraulic manifold above spar pipes
+    add_wall_box(bm,  1, 1.48,  1.18, 0.046, 0.10, 0.30, 'black', 'strip')         # stbd spar breaker strip
 
-    # 3. Fire extinguisher on port aft wall (z = 1.72, y = 0.96)
-    fx = -(wall_x(0.96, 0.945) - 0.062)
+    # --- Cluster C: By bulkhead door & aft bay (z = 1.68..2.28) ---
+    add_wall_box(bm, -1, 1.40,  2.00, 0.060, 0.26, 0.15, 'black', 'tall')          # tall aft distribution box
+    add_wall_box(bm, -1, 1.36,  2.24, 0.046, 0.14, 0.12, 'black_soft', 'junction') # bulkhead terminal box
+    add_skin_cable(bm, -1, 1.40, 2.08, 1.36, 2.18)
+    add_wall_box(bm, -1, 0.72,  1.86, 0.072, 0.18, 0.24, 'black', 'radio')         # lower aft transformer unit
+
+    add_wall_box(bm,  1, 1.44,  1.72, 0.048, 0.12, 0.22, 'black', 'junction')      # stbd aft junction above bunk
+    # Sparse forward starboard: one long low switch strip near cockpit transition (plain stringers behind it)
+    add_wall_box(bm,  1, 1.36, -1.08, 0.044, 0.10, 0.30, 'black', 'strip')
+
+    # --- Canvas stowage pouches & webbing straps flush on skin ---
+    for sgn, py, pz, pw, ph in ((-1, 1.34, -0.78, 0.20, 0.14), (1, 1.36, 1.44, 0.22, 0.14)):
+        wx = wall_x(py, 0.962)
+        tilt = math.atan2(py - 1.02, wx) * sgn
+        px = sgn * (wx - 0.024)
+        add_box(bm, (px, py, pz), (0.040, ph, pw), 'canvas', rot_s=(0, 0, -tilt), bevel=0.006)
+        add_box(bm, (px - sgn * 0.020, py + ph * 0.16, pz), (0.008, ph * 0.44, pw * 0.94), 'blanket', rot_s=(0, 0, -tilt))
+        add_box(bm, (px - sgn * 0.024, py - ph * 0.04, pz), (0.008, 0.022, 0.022), 'brass', rot_s=(0, 0, -tilt))
+
+    for sgn, sy, sz in ((-1, 1.18, 1.86), (1, 1.42, -0.58), (1, 1.18, 1.66)):
+        wx = wall_x(sy, 0.962)
+        tilt = math.atan2(sy - 1.02, wx) * sgn
+        sx = sgn * (wx - 0.012)
+        add_box(bm, (sx, sy, sz), (0.012, 0.032, 0.26), 'canvas', rot_s=(0, 0, -tilt))
+        add_box(bm, (sx - sgn * 0.008, sy, sz), (0.010, 0.038, 0.024), 'brass', rot_s=(0, 0, -tilt))
+        for dz in (-0.12, 0.12):
+            add_box(bm, (sx + sgn * 0.004, sy, sz + dz), (0.018, 0.040, 0.014), 'metal_dark', rot_s=(0, 0, -tilt))
+
+    # --- Fire extinguisher on port aft wall (z = 1.72, y = 0.96) with flush backing plate ---
+    wx_f = wall_x(0.96, 0.962)
+    fx = -(wx_f - 0.056)
     fy, fz = 0.96, 1.72
+    add_box(bm, (-(wx_f - 0.008), fy, fz), (0.018, 0.34, 0.12), 'green_dark')  # wall backing plate
     add_cyl(bm, (fx, fy - 0.16, fz), (fx, fy + 0.16, fz), 0.046, 'red', segs=12)
     add_cyl(bm, (fx, fy + 0.16, fz), (fx, fy + 0.21, fz), 0.022, 'brass', r1=0.016, segs=10)
     add_cyl(bm, (fx, fy + 0.21, fz - 0.04), (fx, fy + 0.21, fz + 0.04), 0.009, 'brass', segs=6)
     for dy in (-0.09, 0.09):
         add_torus_ring(bm, (fx, fy + dy, fz), (0, 1, 0), 0.048, 0.007, 'black', maj_segs=12, min_segs=5)
-        add_box(bm, (fx - 0.042, fy + dy, fz), (0.032, 0.024, 0.11), 'black')
+        add_box(bm, (fx - 0.034, fy + dy, fz), (0.042, 0.024, 0.11), 'black')
 
-    # 4. Thermos flask in spring clip (port wall near navigator, z = -1.08, y = 1.18)
-    tx = -(wall_x(1.18, 0.945) - 0.058)
-    ty, tz = 1.18, -1.08
-    add_cyl(bm, (tx, ty - 0.11, tz), (tx, ty + 0.09, tz), 0.038, 'metal_dark', segs=12)
-    add_cyl(bm, (tx, ty + 0.09, tz), (tx, ty + 0.145, tz), 0.039, 'metal', r1=0.034, segs=12)
-    add_torus_ring(bm, (tx, ty - 0.02, tz), (0, 1, 0), 0.041, 0.006, 'black', maj_segs=12, min_segs=5)
-    add_box(bm, (tx - 0.035, ty - 0.02, tz), (0.03, 0.16, 0.035), 'green')
-    add_box(bm, (tx - 0.008, ty - 0.115, tz), (0.08, 0.012, 0.08), 'green')
+    # --- Thermos flask in spring clip (port wall near navigator, z = -1.08, y = 1.14) ---
+    wx_t = wall_x(1.14, 0.962)
+    tx = -(wx_t - 0.052)
+    ty, tz = 1.14, -1.08
+    add_box(bm, (-(wx_t - 0.008), ty, tz), (0.016, 0.26, 0.09), 'green_dark')
+    add_cyl(bm, (tx, ty - 0.10, tz), (tx, ty + 0.09, tz), 0.036, 'metal_dark', segs=12)
+    add_cyl(bm, (tx, ty + 0.09, tz), (tx, ty + 0.14, tz), 0.037, 'metal', r1=0.032, segs=12)
+    add_torus_ring(bm, (tx, ty - 0.01, tz), (0, 1, 0), 0.039, 0.006, 'black', maj_segs=12, min_segs=5)
+    add_box(bm, (tx - 0.008, ty - 0.108, tz), (0.085, 0.012, 0.08), 'green')
 
-    # 5. Oxygen hose reels (port z = 0.06, y = 1.16; starboard z = 0.72, y = 1.40)
-    for sgn, ry, rz in ((-1, 1.16, 0.06), (1, 1.40, 0.72)):
-        rx = sgn * (wall_x(ry, 0.945) - 0.052)
-        add_cyl(bm, (rx + sgn * 0.03, ry, rz), (rx - sgn * 0.02, ry, rz), 0.088, 'green_dark', segs=14)
-        add_cyl(bm, (rx - sgn * 0.02, ry, rz), (rx - sgn * 0.045, ry, rz), 0.036, 'brass', segs=10)
-        add_torus_ring(bm, (rx - sgn * 0.01, ry, rz), (1, 0, 0), 0.072, 0.014, 'black', maj_segs=16, min_segs=6)
-        add_torus_ring(bm, (rx - sgn * 0.01, ry, rz), (1, 0, 0), 0.052, 0.012, 'black_soft', maj_segs=14, min_segs=6)
+    # --- Oxygen hose reels (port z = 0.06, y = 1.16; starboard z = 1.18, y = 1.32) ---
+    for sgn, ry, rz in ((-1, 1.16, 0.06), (1, 1.32, 1.18)):
+        wx_r = wall_x(ry, 0.962)
+        rx = sgn * (wx_r - 0.046)
+        add_box(bm, (sgn * (wx_r - 0.008), ry, rz), (0.018, 0.18, 0.18), 'green_dark')
+        add_cyl(bm, (rx + sgn * 0.035, ry, rz), (rx - sgn * 0.018, ry, rz), 0.084, 'green_dark', segs=14)
+        add_cyl(bm, (rx - sgn * 0.018, ry, rz), (rx - sgn * 0.040, ry, rz), 0.034, 'brass', segs=10)
+        add_torus_ring(bm, (rx - sgn * 0.008, ry, rz), (1, 0, 0), 0.068, 0.013, 'black', maj_segs=16, min_segs=6)
+        add_torus_ring(bm, (rx - sgn * 0.008, ry, rz), (1, 0, 0), 0.048, 0.011, 'black_soft', maj_segs=14, min_segs=6)
         tail_pts = [
-            (rx - sgn * 0.01, ry - 0.07, rz + 0.02),
-            (rx - sgn * 0.02, ry - 0.15, rz + 0.05),
-            (rx - sgn * 0.015, ry - 0.22, rz + 0.03),
+            (rx - sgn * 0.008, ry - 0.068, rz + 0.02),
+            (rx - sgn * 0.016, ry - 0.145, rz + 0.04),
+            (rx - sgn * 0.012, ry - 0.210, rz + 0.02),
         ]
-        add_tube_path(bm, tail_pts, 0.011, 'black', segs=6)
-        add_cyl(bm, (rx - sgn * 0.015, ry - 0.22, rz + 0.03), (rx - sgn * 0.015, ry - 0.255, rz + 0.03), 0.013, 'brass', segs=8)
+        add_tube_path(bm, tail_pts, 0.010, 'black', segs=6)
+        add_cyl(bm, (rx - sgn * 0.012, ry - 0.210, rz + 0.02), (rx - sgn * 0.012, ry - 0.242, rz + 0.02), 0.012, 'brass', segs=8)
 
-    # 6. Flare-chute housing low on starboard floor near bulkhead (x = 0.60, z = 2.22)
+    # --- Flare-chute housing low on starboard floor near bulkhead (x = 0.60, z = 2.22) ---
     fcx, fcz = 0.60, 2.22
     add_box(bm, (fcx, 0.025, fcz), (0.24, 0.05, 0.24), 'green_dark', bevel=0.005)
     add_cyl(bm, (fcx, 0.04, fcz), (fcx - 0.02, 0.42, fcz - 0.04), 0.088, 'green', r1=0.082, segs=14)
@@ -516,7 +618,7 @@ def build_wall_dressing(bm):
     for gx in (-0.095, 0.095):
         add_box(bm, (fcx + gx, 0.11, fcz), (0.016, 0.14, 0.08), 'green')
 
-    # 7. Elsan-style chemical toilet can on port floor aft of spar (x = -0.58, z = 2.02)
+    # --- Elsan-style chemical toilet can on port floor aft of spar (x = -0.58, z = 2.02) ---
     ex, ez = -0.58, 2.02
     add_cyl(bm, (ex, 0.0, ez), (ex, 0.37, ez), 0.165, 'metal_dark', r1=0.178, segs=16)
     add_torus_ring(bm, (ex, 0.08, ez), (0, 1, 0), 0.170, 0.008, 'metal', maj_segs=16, min_segs=5)
@@ -531,7 +633,7 @@ def build_wall_dressing(bm):
 
 
 def build_aft_bulkhead(bm, bm_glass):
-    """Aft bulkhead at z = 2.34: stiffened interior-green wall, door with window & latch, blank placards, cable glands."""
+    """Aft bulkhead at z = 2.34: dark interior-green stiffened wall & door (same darkness as walls), window, latch, blank placards, cable glands."""
     bz = 2.34
     add_box(bm, (-0.48, 0.98, bz + 0.012), (0.88, 1.90, 0.022), 'green_dark')
     add_box(bm, (0.74, 0.98, bz + 0.012), (0.40, 1.82, 0.022), 'green_dark')
@@ -549,13 +651,13 @@ def build_aft_bulkhead(bm, bm_glass):
     add_box(bm, (dx_c, dh + 0.02, bz - 0.022), (dw + 0.04, 0.042, 0.048), 'green_dark', bevel=0.004)
     add_box(bm, (dx_c, 0.03, bz - 0.022), (dw + 0.04, 0.055, 0.052), 'metal_dark', bevel=0.004)
 
-    # Door leaf around small inspection window
-    add_box(bm, (dx_c, 0.645, bz - 0.004), (dw - 0.04, 1.19, 0.026), 'green')
-    add_box(bm, (dx_c, 1.53, bz - 0.004), (dw - 0.04, 0.14, 0.026), 'green')
-    add_box(bm, (0.055, 1.35, bz - 0.004), (0.11, 0.22, 0.026), 'green')
-    add_box(bm, (0.445, 1.35, bz - 0.004), (0.11, 0.22, 0.026), 'green')
-    add_box(bm, (dx_c, 0.78, bz - 0.020), (dw - 0.06, 0.034, 0.018), 'green_dark')
-    add_box(bm, (dx_c, 0.22, bz - 0.020), (dw - 0.06, 0.034, 0.018), 'green_dark')
+    # Door leaf uses green_dark so it matches wall darkness instead of reading brighter
+    add_box(bm, (dx_c, 0.645, bz - 0.004), (dw - 0.04, 1.19, 0.026), 'green_dark')
+    add_box(bm, (dx_c, 1.53, bz - 0.004), (dw - 0.04, 0.14, 0.026), 'green_dark')
+    add_box(bm, (0.055, 1.35, bz - 0.004), (0.11, 0.22, 0.026), 'green_dark')
+    add_box(bm, (0.445, 1.35, bz - 0.004), (0.11, 0.22, 0.026), 'green_dark')
+    add_box(bm, (dx_c, 0.78, bz - 0.020), (dw - 0.06, 0.034, 0.018), 'green')
+    add_box(bm, (dx_c, 0.22, bz - 0.020), (dw - 0.06, 0.034, 0.018), 'green')
 
     # Window bezel + glass
     wx0, wx1, wy0, wy1 = 0.11, 0.39, 1.24, 1.46
@@ -604,6 +706,7 @@ def build_aft_fuselage(bake_mats):
     bm = bmesh.new()
     bm_glass = bmesh.new()
 
+    build_stringers(bm)
     build_main_spar(bm)
     build_astrodome(bm, bm_glass)
     build_rest_bunk(bm)
@@ -646,9 +749,9 @@ def build_aft_fuselage(bake_mats):
 # ---------------------------------------------------------------------------
 
 def build_palette_bake_materials(bake_img):
-    """Create one procedural Cycles material per palette entry, all targeting bake_img."""
+    """Procedural Cycles material per palette entry (grain, baked panel seams/rivets, worn edges, AO)."""
     mats = []
-    for name, hx, rough, metal, wear in PALETTE:
+    for name, hx, rough, metal, wear, seam_str in PALETTE:
         mat = bpy.data.materials.new(f'Bake_{name}')
         mat.use_nodes = True
         nt = mat.node_tree
@@ -661,9 +764,9 @@ def build_palette_bake_materials(bake_img):
         nt.links.new(bsdf.outputs['BSDF'], out.inputs['Surface'])
 
         base_rgba = hex_col(hx)
-
-        # Fine grain noise
         tc = nt.nodes.new('ShaderNodeTexCoord')
+
+        # Fine paint grain noise
         noise = nt.nodes.new('ShaderNodeTexNoise')
         noise.inputs['Scale'].default_value = 34.0
         noise.inputs['Detail'].default_value = 6.0
@@ -682,7 +785,48 @@ def build_palette_bake_materials(bake_img):
         mix_g.inputs[6].default_value = base_rgba
         nt.links.new(map_g.outputs['Result'], mix_g.inputs[7])
 
-        # Worn scratched edges from Geometry Pointiness (crisp bevels only, preserve paint colour on flats)
+        col_out = mix_g.outputs[2]
+
+        # Procedural panel seams & rivet lines baked into the atlas (zero extra triangles)
+        if seam_str > 0.0:
+            brick = nt.nodes.new('ShaderNodeTexBrick')
+            brick.offset = 0.0
+            brick.inputs['Scale'].default_value = 3.2
+            brick.inputs['Mortar Size'].default_value = 0.018
+            brick.inputs['Mortar Smooth'].default_value = 0.25
+            brick.inputs['Color1'].default_value = (1.0, 1.0, 1.0, 1.0)
+            brick.inputs['Color2'].default_value = (0.90, 0.92, 0.90, 1.0)
+            brick.inputs['Mortar'].default_value = (0.35, 0.35, 0.35, 1.0)
+            nt.links.new(tc.outputs['Object'], brick.inputs['Vector'])
+
+            # Fine rivet dot wave along stringer/panel seams
+            riv = nt.nodes.new('ShaderNodeTexVoronoi')
+            riv.inputs['Scale'].default_value = 26.0
+            riv.inputs['Randomness'].default_value = 0.0
+            nt.links.new(tc.outputs['Object'], riv.inputs['Vector'])
+            riv_ramp = nt.nodes.new('ShaderNodeValToRGB')
+            riv_ramp.color_ramp.elements[0].position = 0.08
+            riv_ramp.color_ramp.elements[0].color = (0.55, 0.55, 0.55, 1.0)
+            riv_ramp.color_ramp.elements[1].position = 0.22
+            riv_ramp.color_ramp.elements[1].color = (1.0, 1.0, 1.0, 1.0)
+            nt.links.new(riv.outputs['Distance'], riv_ramp.inputs['Fac'])
+
+            mix_seam = nt.nodes.new('ShaderNodeMix')
+            mix_seam.data_type = 'RGBA'
+            mix_seam.blend_type = 'MULTIPLY'
+            mix_seam.inputs[0].default_value = seam_str
+            nt.links.new(col_out, mix_seam.inputs[6])
+            nt.links.new(brick.outputs['Color'], mix_seam.inputs[7])
+
+            mix_riv = nt.nodes.new('ShaderNodeMix')
+            mix_riv.data_type = 'RGBA'
+            mix_riv.blend_type = 'MULTIPLY'
+            mix_riv.inputs[0].default_value = seam_str * 0.6
+            nt.links.new(mix_seam.outputs[2], mix_riv.inputs[6])
+            nt.links.new(riv_ramp.outputs['Color'], mix_riv.inputs[7])
+            col_out = mix_riv.outputs[2]
+
+        # Worn scratched edges from Geometry Pointiness (sharp bevels only)
         geom = nt.nodes.new('ShaderNodeNewGeometry')
         ramp_e = nt.nodes.new('ShaderNodeValToRGB')
         ramp_e.color_ramp.elements[0].position = 0.535
@@ -696,7 +840,7 @@ def build_palette_bake_materials(bake_img):
         mix_wear.data_type = 'RGBA'
         mix_wear.inputs[7].default_value = (0.14, 0.15, 0.16, 1.0)
         nt.links.new(ramp_e.outputs['Color'], mix_wear.inputs[0])
-        nt.links.new(mix_g.outputs[2], mix_wear.inputs[6])
+        nt.links.new(col_out, mix_wear.inputs[6])
 
         # Strong Ambient Occlusion
         ao = nt.nodes.new('ShaderNodeAmbientOcclusion')
@@ -718,7 +862,6 @@ def build_palette_bake_materials(bake_img):
 
         nt.links.new(mix_ao.outputs[2], bsdf.inputs['Base Color'])
 
-        # Active bake target node in EVERY material slot
         img_node = nt.nodes.new('ShaderNodeTexImage')
         img_node.image = bake_img
         nt.nodes.active = img_node
@@ -768,19 +911,17 @@ def create_context_shell():
             a_mid = 2.0 * math.pi * (ia + 0.5) / a_steps
             x_mid = 0.98 * math.sin(a_mid)
             y_mid = 1.02 - 0.98 * 1.08 * math.cos(a_mid)
-            if y_mid > 1.85 and math.hypot(x_mid + 0.02, z_mid + 0.30) < 0.23:
+            if y_mid > 1.85 and math.hypot(x_mid + 0.02, z_mid + 0.58) < 0.23:
                 continue
             f = bm.faces.new((verts_grid[iz][ia], verts_grid[iz + 1][ia], verts_grid[iz + 1][ian], verts_grid[iz][ian]))
             f.smooth = True
 
-    # Flat floor at y = 0.0
     f0 = bm.verts.new(S(-0.90, 0.0, -1.28))
     f1 = bm.verts.new(S( 0.90, 0.0, -1.28))
     f2 = bm.verts.new(S( 0.90, 0.0,  2.40))
     f3 = bm.verts.new(S(-0.90, 0.0,  2.40))
     bm.faces.new((f0, f1, f2, f3))
 
-    # Context former rings matching lanc-kit.js
     for fz in (-0.92, -0.30, 0.32, 0.94, 1.56, 2.18):
         segs = 32
         r_out = 0.97
@@ -814,7 +955,7 @@ def create_context_shell():
 
 
 def setup_bake_lights():
-    """Soft neutral AO fill + gentle warm-red nav lamp spill so baked atlas reads cleanly at night."""
+    """Even neutral AO fill along the cabin (balanced so the bulkhead door is NOT brighter than the walls)."""
     world = bpy.data.worlds.new('BakeWorld')
     bpy.context.scene.world = world
     world.use_nodes = True
@@ -831,12 +972,12 @@ def setup_bake_lights():
         bpy.context.collection.objects.link(lo)
         lo.location = S(*pos_s)
 
-    # Positioned well clear of all geometry so no light-sphere rings intersect the spar or walls
-    add_point('FillFwd',  (0.15, 1.22, -0.80), 46.0, 0.25, (0.90, 0.92, 0.95))
-    add_point('FillMid',  (0.15, 1.22,  0.45), 52.0, 0.28, (0.90, 0.92, 0.95))
-    add_point('FillAft',  (0.15, 1.18,  1.80), 56.0, 0.28, (0.92, 0.94, 0.96))
-    add_point('FillSpar', (0.15, 0.82,  0.92), 20.0, 0.18, (0.90, 0.92, 0.95))
-    add_point('NavSpill', (-0.38, 1.18, -0.68), 10.0, 0.22, (1.0, 0.34, 0.18))
+    add_point('FillFwd',  (0.10, 1.22, -0.75), 44.0, 0.25, (0.90, 0.92, 0.95))
+    add_point('FillMid',  (0.10, 1.22,  0.42), 46.0, 0.28, (0.90, 0.92, 0.95))
+    # Kept further forward & lower energy so the aft bulkhead matches wall darkness
+    add_point('FillAft',  (0.10, 1.18,  1.45), 26.0, 0.28, (0.90, 0.92, 0.95))
+    add_point('FillSpar', (0.15, 0.84,  0.90), 18.0, 0.18, (0.90, 0.92, 0.95))
+    add_point('NavSpill', (-0.38, 1.18, -0.68), 9.0, 0.22, (1.0, 0.34, 0.18))
 
 
 def bake_atlas(obj_main, obj_glass, obj_ctx, bake_img):
@@ -907,7 +1048,6 @@ def build_baked_material(bake_img):
 
 
 def collapse_to_single_material(obj_main, mat_baked):
-    """Replace all baking material slots with ONE baked material so GLB = 1 draw for opaque mesh."""
     obj_main.data.materials.clear()
     obj_main.data.materials.append(mat_baked)
     for p in obj_main.data.polygons:
@@ -936,7 +1076,7 @@ def export_glb(objs):
 
 
 # ---------------------------------------------------------------------------
-# Push 1 Mock-up Render Setup (50 deg vertical FOV, 2.16:1, night-dark)
+# Mock-up Render Setup (50 deg vertical FOV, 2.16:1, night-dark)
 # ---------------------------------------------------------------------------
 
 def render_mockup_stills(obj_main, obj_ctx):
@@ -944,15 +1084,13 @@ def render_mockup_stills(obj_main, obj_ctx):
         if obj.type == 'LIGHT':
             bpy.data.objects.remove(obj, do_unlink=True)
 
-    # Dark wartime night sky (visible through astrodome)
     world = bpy.data.worlds.new('NightMockWorld')
     bpy.context.scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get('Background')
-    bg.inputs['Color'].default_value = (0.008, 0.015, 0.032, 1.0)
+    bg.inputs['Color'].default_value = (0.010, 0.018, 0.038, 1.0)
     bg.inputs['Strength'].default_value = 1.0
 
-    # Faint baked-fill self-illumination matching scene's night fill
     mat_m = obj_main.data.materials[0]
     nt = mat_m.node_tree
     bsdf = next(n for n in nt.nodes if n.type == 'BSDF_PRINCIPLED')
@@ -965,7 +1103,6 @@ def render_mockup_stills(obj_main, obj_ctx):
     bsdf_c.inputs['Emission Color'].default_value = hex_col(0x3a4430)
     bsdf_c.inputs['Emission Strength'].default_value = 0.14
 
-    # Scene-like night lights:
     l_cockpit = bpy.data.lights.new('MockCockpitLamp', type='POINT')
     l_cockpit.energy = 7.5
     l_cockpit.shadow_soft_size = 0.25
@@ -975,20 +1112,20 @@ def render_mockup_stills(obj_main, obj_ctx):
     o_lc.location = S(0.05, 1.72, -1.45)
 
     l_moon = bpy.data.lights.new('MockMoonAstro', type='POINT')
-    l_moon.energy = 6.0
+    l_moon.energy = 6.5
     l_moon.shadow_soft_size = 0.30
     l_moon.color = (0.58, 0.74, 1.0)
     o_lm = bpy.data.objects.new('MockMoonAstro', l_moon)
     bpy.context.collection.objects.link(o_lm)
-    o_lm.location = S(0.0, 2.02, -0.30)
+    o_lm.location = S(-0.02, 2.02, -0.58)
 
     l_aft = bpy.data.lights.new('MockAftBounce', type='POINT')
-    l_aft.energy = 5.0
+    l_aft.energy = 2.4
     l_aft.shadow_soft_size = 0.35
     l_aft.color = (0.76, 0.80, 0.88)
     o_la = bpy.data.objects.new('MockAftBounce', l_aft)
     bpy.context.collection.objects.link(o_la)
-    o_la.location = S(0.18, 1.38, 1.55)
+    o_la.location = S(0.18, 1.38, 1.40)
 
     scene = bpy.context.scene
     scene.render.engine = 'CYCLES'
@@ -1032,7 +1169,7 @@ def render_mockup_stills(obj_main, obj_ctx):
     # Still 1: from cockpit seat (0.22, 1.36, -1.62) looking straight back
     aim_and_render((0.22, 1.36, -1.62), (0.14, 1.04, 2.34), MOCK_FROM_SEAT)
 
-    # Dark forward cockpit backdrop (only for Still 2 so forward view doesn't show a blank void circle)
+    # Dark forward cockpit backdrop (for Still 2 & Still 3)
     bm_fwd = bmesh.new()
     bmesh.ops.create_cube(bm_fwd, size=1.0, matrix=Matrix.Translation(S(0.0, 1.0, -2.1)) @ Matrix.Diagonal((2.6, 0.05, 2.6, 1.0)))
     m_fwd = bpy.data.meshes.new('MockFwdBackdrop')
@@ -1045,8 +1182,11 @@ def render_mockup_stills(obj_main, obj_ctx):
     mat_fwd.node_tree.nodes['Principled BSDF'].inputs['Base Color'].default_value = (0.008, 0.011, 0.016, 1.0)
     o_fwd.data.materials.append(mat_fwd)
 
-    # Still 2: from (0.2, 1.3, 2.2) looking forward (showing main spar, bunk edge, wall gear & astrodome)
+    # Still 2: from (0.2, 1.3, 2.2) looking forward
     aim_and_render((0.20, 1.30, 2.20), (0.06, 0.66, -0.35), MOCK_FORWARD)
+
+    # Still 3: from navigator's seat area (-0.3, 1.1, -0.4) looking up at the astrodome
+    aim_and_render((-0.30, 1.10, -0.40), (-0.02, 2.00, -0.58), MOCK_UP)
 
 
 def main():
@@ -1063,7 +1203,6 @@ def main():
     setup_bake_lights()
     baked_loaded = bake_atlas(obj_main, obj_glass, obj_ctx, bake_img)
 
-    # Collapse to ONE baked material & export GLB (only obj_main + obj_glass, NOT obj_ctx)
     collapse_to_single_material(obj_main, build_baked_material(baked_loaded))
     export_glb([obj_main, obj_glass])
 

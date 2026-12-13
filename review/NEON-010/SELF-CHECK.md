@@ -1,30 +1,28 @@
-# NEON-010 Self-Check — Push 1 = mock-up
+# NEON-010 / NEON-010b Self-Check — Push 2 (in the scene)
 
-**Status:** Push 1 = mock-up (stopping here for approval before Push 2 / `src/scene/lanc-aft.js`).
-
-## Push 1 Checklist
-- [✓] `tools/blender/fuselage_aft.py` runs headless (`blender --background --python tools/blender/fuselage_aft.py -- --render`) and builds one aft dressing set for `z -1.25 .. 2.38` around existing `lanc-kit.js` formers/rails and `lanc-cockpit-props.js` Meshy props, keeping aisle `x -0.05..0.45` clear (`mock-aft-from-seat.jpg`, `mock-aft-forward.jpg`).
-- [✓] **Main spar** at `z = 1.28`: riveted web, vertical stiffeners, protruding top/bottom boom flanges, non-slip ribbed step plates across the aisle, and hydraulic pipes with brass unions crossing both sides (`mock-aft-from-seat.jpg`).
-- [✓] **Astrodome** in roof above navigator (`z = -0.30`): bolted interior-green frame ring, inner clamp ring, toggle lugs, grab handles, and Perspex bubble dome (`mock-aft-from-seat.jpg`).
-- [✓] **Rest bunk** on starboard aft of spar (`z = 1.44..2.30`, `y = 0.68`, `x = 0.48..0.88`, clear of aisle, above ammo boxes, below aft crew panel): folded down tubular frame, diagonal struts, canvas sling, folded pillow, and strapped rolled wool blanket (`mock-aft-from-seat.jpg`).
-- [✓] **Overhead**: port & starboard longitudinal cable trays with sagging looms, trim control rods, roof escape hatch with red emergency jettison handle, and two unlit caged ceiling dome lamps (`mock-aft-from-seat.jpg`, `mock-aft-forward.jpg`).
-- [✓] **Walls between formers**: varied matt-black equipment & junction boxes with conduit stubs and brass knobs, canvas stowage pouches & straps with buckles, red fire extinguisher (port aft `z = 1.72`), thermos flask in spring clip (port near nav `z = -1.08`), two oxygen hose reels (port & starboard), flare-chute housing low on starboard floor near bulkhead (`x = 0.60, z = 2.22`), and Elsan-style can with retaining strap on port floor (`x = -0.58, z = 2.02`) (`mock-aft-from-seat.jpg`, `mock-aft-forward.jpg`).
-- [✓] **Aft bulkhead** (`z = 2.34`): interior-green stiffened wall, aisle door with small inspection window, lever latch & hinges, blank dark metallic placards (no text), and cable/pipe pass-through grommets (`mock-aft-from-seat.jpg`).
-- [✓] Baked AO + worn edges + faint night fill into one 2048×2048 atlas (`assets/models/aft-atlas.jpg`, 332 KB) and exported `assets/models/aft-fuselage.glb` (1.2 MB, ≤ 2 MB; note: Ubuntu apt Blender 4.0.2 lacks `libextern_draco.so` so export fell back to uncompressed GLB at 1.2 MB — still well inside the 2 MB cap; `export_draco_mesh_compression_enable=True` is set in the script).
-- [✓] Two Blender stills at 50° vertical FOV, 2.16 : 1 (`1296×600`, night-dark): `review/NEON-010/mock-aft-from-seat.jpg` (59 KB) and `review/NEON-010/mock-aft-forward.jpg` (41 KB).
+## NEON-010b Fixes & Push 2 Checklist
+- [✓] **1. Stringers + baked panel seams/rivets**: Added 22 longitudinal hat-section stringers (~13.8° spacing round the hull, `z = -1.25..2.33`, broken cleanly at all 6 `lanc-kit.js` formers and clear of astrodome/escape hatch) plus procedural panel seams and rivet lines baked into the 2048² atlas (`mock-aft-from-seat.jpg`, `mock-aft-forward.jpg`, `scene-from-seat.jpg`, `scene-aft.jpg`).
+- [✓] **2. No floating boxes / no antenna stalks**: Removed all protruding conduit rods; every wall box, pouch, extinguisher, thermos clip, and oxygen hose reel sits flush against the inner hull skin/stringers on a visible mounting rail or backing plate (`mock-aft-from-seat.jpg`, `mock-aft-forward.jpg`, `scene-from-seat.jpg`).
+- [✓] **3. Clustered, varied equipment**: Grouped equipment into working clusters near the navigator & radio stations (port `z -1.1..0.9`), around the main spar, and by the aft bulkhead door, with varied shapes (long low switch strips, tall narrow distribution boxes, compact junction boxes, flush skin-hugging jumper cables) and plain stringer-lined stretches between clusters (`mock-aft-from-seat.jpg`, `mock-aft-forward.jpg`, `scene-from-seat.jpg`, `scene-aft.jpg`).
+- [✓] **4. Bulkhead door darkness**: Switched door leaf & bulkhead wall to darker interior green and pulled aft bake fill forward/lower so the bulkhead door matches wall darkness (`mock-aft-from-seat.jpg`, `scene-from-seat.jpg`).
+- [✓] **5. Third still `mock-aft-up.jpg`**: Rendered from navigator seat area `(-0.30, 1.10, -0.40)` looking up at the astrodome (moved to `z = -0.58`, centered cleanly between formers `z = -0.92` and `-0.30` with overhead trim rods shifted clear; `mock-aft-up.jpg`, `scene-aft.jpg`).
+- [✓] **6. Push 2 module `src/scene/lanc-aft.js`**: Loads `assets/models/aft-fuselage.glb` into `ctx.inside.forwardGroup` (fallback `ctx.plane`), uses jsDelivr CDN Draco decoder (`three@0.169.0`), applies baked atlas + `attachWear` + `attachFlashShader(mat, ctx, 'lanc_aft_baked')`, and shares `ctx.inside.mats.canopy` for `AftGlass`. Verified live at `?view=cockpit` (turned around) and `?view=aft` with zero collisions against `lanc-kit.js` or `lanc-cockpit-props.js` (`scene-from-seat.jpg`, `scene-aft.jpg`).
 - [✓] `assets/CREDITS.md` updated.
 - [✓] `node tools/check.mjs NEON-010` PASS.
 
-## Budget Check (Push 1 Asset)
+## Budget Check
 | Metric | Budget | Actual |
 | --- | --- | --- |
-| Draws (meshes/materials in GLB) | ≤ 2 | **2** (`AftFuselage` 1 baked mat + `AftGlass` 1 Perspex mat) |
-| Triangles | ≤ 30,000 | **14,500** (`AftFuselage` ~14.2k + `AftGlass` 302) |
-| Atlas texture | ≤ 2048² | **2048×2048** (`aft-atlas.jpg`, 332 KB) |
-| GLB file size | ≤ 2 MB | **1.2 MB** |
+| Draws added | ≤ 2 | **2** (`AftFuselage` baked + `AftGlass` Perspex) |
+| Triangles added | ≤ 30,000 | **15,054** (`AftFuselage` 14,752 + `AftGlass` 302) |
+| Atlas texture | ≤ 2048² | **2048×2048** (`aft-atlas.jpg`, 268 KB) |
+| GLB file size | ≤ 2 MB | **1.2 MB** (uncompressed, accepted per NEON-010b) |
+| `src/scene/lanc-aft.js` size | < 15 KB | **2.6 KB** |
 | New live lights | 0 | **0** |
 | Clear aisle (`x -0.05..0.45`) | Clear | **Clear** (only main spar step at floor `y ≤ 0.43`) |
+| Scene readout (`?view=cockpit` turned back, 844×390) | — | `draws 55 tris 469.5k` (desktop SwiftShader; +2 draws / +15.1k tris over base) |
 
-## Stand-in pieces in `src/scene/lanc-inside.js` to replace (for Push 2 / Claude)
-- **Main spar step box**: `src/scene/lanc-inside.js` line 116 (`addBox(floorGeos, 1.66, 0.42, 0.28, 0, 0.18, 1.28, 0, 0, 0, 12, 5, 4);`) is replaced by the detailed riveted main spar + step plates + hydraulic pipes in `aft-fuselage.glb`.
-- The aft bulkhead slab at `z = 2.38` (`lanc-inside.js` line 100) can remain as a dark backing behind our detailed bulkhead face at `z = 2.34` (no z-fighting).
+## Stand-in pieces in `src/scene/lanc-inside.js` to replace (for Claude when wiring `main.js`)
+- **Main spar step box**: `src/scene/lanc-inside.js` line 116 (`addBox(floorGeos, 1.66, 0.42, 0.28, 0, 0.18, 1.28, 0, 0, 0, 12, 5, 4);`) is replaced by the riveted main spar + step plates + hydraulic pipes in `aft-fuselage.glb` (a tiny edge of the old box is visible on the starboard side in `scene-from-seat.jpg` until line 116 is removed).
+- The aft bulkhead slab at `z = 2.38` (`lanc-inside.js` line 100) stays as dark backing behind our bulkhead face at `z = 2.34`.
+- Wire `import * as lancAft from './scene/lanc-aft.js'` and `['lanc-aft', lancAft]` after `['lanc-inside', lancInside]` in `src/main.js`.
