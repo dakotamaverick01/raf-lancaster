@@ -5,9 +5,10 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { attachFlashShader } from './flash.js';
 import { buildRearSection } from './lanc-rear.js';
+import { buildCockpitCanopy, createCanopyMaterial } from './lanc-glass.js';
 
 export const VIEWS = {
-  cockpit: { x: 0.08, y: 1.42, z: -1.62, yaw: 0.04, pitch: -0.18, area: 'forward' },
+  cockpit: { x: 0.14, y: 1.28, z: -1.94, yaw: 0.06, pitch: 0.07, area: 'forward' },
   nose:    { x: 0.34, y: 0.36, z: -4.82, yaw: 0.12, pitch: -0.34, area: 'forward' },
   aft:     { x: 0.26, y: 1.40, z: 0.96,  yaw: 0.06, pitch: -0.06, area: 'forward' },
   rear:    { x: 0.0,  y: 1.14, z: 10.64, yaw: Math.PI, pitch: -0.14, area: 'rear' },
@@ -74,19 +75,24 @@ function buildForwardSection(mats) {
   const glassGeos = [];
   const dialGeos = [];
 
-  // 1. Main lower & side fuselage shell (~1.92 m wide inside, z = -3.6 to +2.4).
-  // Open across the top cockpit canopy arc so moonlight & outside sky enter cleanly.
-  const lowerHull = new THREE.CylinderGeometry(0.98, 0.98, 6.0, 96, 92, true, Math.PI * 0.34, Math.PI * 1.32);
-  lowerHull.scale(1.0, 1.0, 1.08);
-  lowerHull.rotateX(Math.PI / 2);
-  lowerHull.translate(0, 1.02, -0.6);
-  fuseGeos.push(prep(lowerHull));
+  // 1. Fuselage shell: after rotateX(+PI/2), y' = -r*cos(theta), so [-PI/2, +PI/2] is bottom
+  // and [PI/2, 3*PI/2] is top. Cockpit is solid ONLY below the window sill (y = 1.04).
+  const aftHull = new THREE.CylinderGeometry(0.98, 0.98, 3.65, 84, 68, true, -Math.PI * 0.50, Math.PI * 1.00);
+  aftHull.scale(1.0, 1.0, 1.08);
+  aftHull.rotateX(Math.PI / 2);
+  aftHull.translate(0, 1.02, 0.575);
+  fuseGeos.push(prep(aftHull));
 
-  // Aft roof over navigator & wireless operator (z = -1.35 to +2.4).
-  const aftRoof = new THREE.CylinderGeometry(0.98, 0.98, 3.75, 64, 62, true, -Math.PI * 0.34, Math.PI * 0.68);
+  const cockpitHull = new THREE.CylinderGeometry(0.98, 0.98, 2.40, 84, 58, true, -Math.PI * 0.50, Math.PI * 1.00);
+  cockpitHull.rotateX(Math.PI / 2);
+  cockpitHull.translate(0, 1.04, -2.45);
+  fuseGeos.push(prep(cockpitHull));
+
+  // Aft roof over navigator & wireless operator (z = -1.25 to +2.4).
+  const aftRoof = new THREE.CylinderGeometry(0.98, 0.98, 3.65, 84, 68, true, Math.PI * 0.50, Math.PI * 1.00);
   aftRoof.scale(1.0, 1.0, 1.08);
   aftRoof.rotateX(Math.PI / 2);
-  aftRoof.translate(0, 1.02, 0.525);
+  aftRoof.translate(0, 1.02, 0.575);
   fuseGeos.push(prep(aftRoof));
 
   // Forward nose tunnel shell tapering toward the perspex blister (z = -5.1 to -3.5).
@@ -95,34 +101,25 @@ function buildForwardSection(mats) {
   noseHull.translate(0, 0.62, -4.3);
   fuseGeos.push(prep(noseHull));
 
-  // Aft bulkhead at z = +2.35 and parted blackout curtain behind cockpit (z = -1.35).
+  // Aft bulkhead at z = +2.35 and parted blackout curtain behind cockpit (z = -1.25).
   addBox(fuseGeos, 1.92, 2.05, 0.08, 0, 1.02, 2.38, 0, 0, 0, 16, 16, 1);
-  addBox(fuseGeos, 0.92, 1.65, 0.05, -0.48, 0.98, -1.32, 0, 0.06, 0, 14, 18, 1);
-  addBox(fuseGeos, 0.34, 1.55, 0.05, 0.78, 0.96, -1.32, 0, -0.14, 0, 8, 16, 1);
+  addBox(fuseGeos, 0.92, 1.65, 0.05, -0.48, 0.98, -1.25, 0, 0.06, 0, 14, 18, 1);
+  addBox(fuseGeos, 0.34, 1.55, 0.05, 0.78, 0.96, -1.25, 0, -0.14, 0, 8, 16, 1);
 
-  // 2. Structural ribs, stringers, canopy frames, seats, instrument panel, bombsight.
+  // 2. Structural ribs, canopy frames, seats, instrument panel, bombsight.
   for (let i = 0; i < 10; i++) {
     const z = -3.4 + i * 0.62;
-    const full = z > -1.4;
-    const arc = full ? Math.PI * 1.9 : Math.PI * 1.25;
-    const start = full ? -Math.PI * 0.95 : -Math.PI * 0.12;
+    const full = z > -1.30;
+    const arc = full ? Math.PI * 1.9 : Math.PI;
+    const start = full ? -Math.PI * 0.95 : Math.PI;
     const rib = new THREE.TorusGeometry(0.95, 0.032, 12, 68, arc);
     rib.rotateZ(start);
-    rib.translate(0, 1.02, z);
+    rib.translate(0, full ? 1.02 : 1.04, z);
     structGeos.push(prep(rib));
   }
 
-  // Canopy greenhouse framing arches & longitudinal mullions (z = -3.5 to -1.35).
-  for (const z of [-3.48, -2.85, -2.15, -1.38]) {
-    const arch = new THREE.TorusGeometry(0.95, 0.026, 10, 48, Math.PI * 0.72);
-    arch.rotateZ(Math.PI * 0.14);
-    arch.translate(0, 1.04, z);
-    structGeos.push(prep(arch));
-  }
-  for (const ang of [-0.95, -0.45, 0.0, 0.45, 0.95]) {
-    addCyl(structGeos, 0.02, 0.02, 2.18, 10, 12, false,
-      Math.sin(ang) * 0.95, 1.04 + Math.cos(ang) * 0.95, -2.42, Math.PI / 2);
-  }
+  // Framed greenhouse canopy: flat-panel windscreen, side windows + blisters, roof panels.
+  buildCockpitCanopy(structGeos, glassGeos);
 
   // Nose blister metal ribs & Mk XIV bombsight stand-in.
   for (const ang of [-0.7, 0, 0.7]) {
@@ -163,14 +160,14 @@ function buildForwardSection(mats) {
   addBox(floorGeos, 0.56, 0.06, 0.95, -0.64, 0.72, 0.65, 0, 0, 0, 6, 2, 10);  // wireless desk
   addBox(floorGeos, 0.68, 0.10, 1.25, -0.14, -0.24, -4.55, 0, 0, 0, 8, 2, 12); // bomb aimer's prone cushion
 
-  // 4. See-through canopy glass & nose blister dome (~7.5k tris).
-  const canopyGlass = new THREE.CylinderGeometry(0.95, 0.95, 2.18, 64, 34, true, -Math.PI * 0.35, Math.PI * 0.70);
-  canopyGlass.rotateX(Math.PI / 2);
-  canopyGlass.translate(0, 1.04, -2.42);
-  glassGeos.push(prep(canopyGlass));
-
+  // 4. Nose blister dome (canopy glass already added by buildCockpitCanopy).
+  // Remap blister UVs so front center stays clear (0.5, 0.5) and outer rim catches edge frost.
   const blisterDome = new THREE.SphereGeometry(0.84, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.52);
   blisterDome.rotateX(-Math.PI / 2);
+  const bPos = blisterDome.attributes.position, bUv = blisterDome.attributes.uv;
+  for (let i = 0; i < bPos.count; i++) {
+    bUv.setXY(i, 0.5 + bPos.getX(i) / 1.72, 0.5 + bPos.getY(i) / 1.72);
+  }
   blisterDome.translate(0, 0.46, -5.08);
   glassGeos.push(prep(blisterDome));
 
@@ -207,20 +204,12 @@ function buildForwardSection(mats) {
 export function create(ctx) {
   const loader = new THREE.TextureLoader();
 
-  // 3 physical materials with 2K colour, normal and roughness maps + 1 canopy glass + 1 emissive dial.
+  // 3 physical materials with 2K colour, normal and roughness maps + 1 frosted canopy glass + 1 emissive dial.
   const mats = {
     fuselage: loadPbrSet(loader, 'PaintedMetal014', 4, 4, 0x3b443b, 0.88, 0.18, ctx),
     structure: loadPbrSet(loader, 'Metal016', 3, 3, 0x363b40, 0.68, 0.55, ctx),
     floor: loadPbrSet(loader, 'DiamondPlate003', 4, 6, 0x2f3133, 0.78, 0.35, ctx),
-    canopy: new THREE.MeshPhysicalMaterial({
-      color: 0x7ea2c4,
-      roughness: 0.18,
-      metalness: 0.05,
-      transparent: true,
-      opacity: 0.20,
-      depthWrite: false,
-      side: THREE.DoubleSide,
-    }),
+    canopy: createCanopyMaterial(),
     dial: new THREE.MeshBasicMaterial({ color: 0xe8a838 }),
   };
 
