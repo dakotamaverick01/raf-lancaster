@@ -27,7 +27,7 @@ for it live every frame (Whiskey 7's lesson).
 2. Bake **ambient occlusion and soft fill light** into one colour texture atlas (≤ 2048², WebP or JPG) plus one
    emissive texture for the dial faces (green UV glow). Export `assets/models/cockpit.glb` (Draco, ≤ 2 MB total
    with textures).
-3. Render 2 stills from Blender at the `cockpit` seat camera (78° wide lens, 16:9): `review/NEON-005/mock-cockpit.jpg`
+3. Render 2 stills from Blender at the `cockpit` seat camera (the scene's lens: **50° vertical, 2.16 : 1**, e.g. 1688×780; about 90° across): `review/NEON-005/mock-cockpit.jpg`
    and `mock-cockpit-up.jpg` (looking up-left at the roof). Night sky behind the glass, one searchlight beam.
    Push. Write "Push 1 = mock-up" in your notes and **stop**: Claude and the owner reply before push 2.
 
@@ -37,7 +37,9 @@ for it live every frame (Whiskey 7's lesson).
    `post.js`. Keep receiving `ctx.flash` (see `flash.js`) so flak flashes still light the cockpit.
 5. In `lanc-inside.js` remove the stand-in cockpit pieces the model replaces (canopy, frames, cockpit hull,
    panel, seats). **Keep the nose, the nose blister and everything aft unchanged** (NEON-008 does the nose).
-6. Glass: fix `createCanopyMaterial` in `lanc-glass.js` so panes are clear in the middle (opacity ~0.12) and
+6. **Re-aim `VIEWS.cockpit`** for the new 50° lens (changed 13 Dec, was 74°) so the framing matches the target
+   frame: pilot's head and shoulder lower-left, engineer's shoulder right edge, panel lower middle, canopy above.
+7. Glass: fix `createCanopyMaterial` in `lanc-glass.js` so panes are clear in the middle (opacity ~0.12) and
    frost only rims the edges (frost drives opacity up at the rim, never across the pane). Same one material.
 
 ## Allowed files

@@ -48,7 +48,7 @@ const releaseLook = (e) => { if (e.pointerId === lookId) lookId = null; };
 dom.addEventListener('pointerup', releaseLook);
 dom.addEventListener('pointercancel', releaseLook);
 
-ctx.camera.fov = 74;
+ctx.camera.fov = 50; // vertical; ~90° across on a phone held sideways, like the target frames (owner, 13 Dec)
 ctx.camera.position.set(seat.x, seat.y, seat.z);
 ctx.camera.rotation.set(pitch, yaw, 0);
 ctx.camera.updateProjectionMatrix();
