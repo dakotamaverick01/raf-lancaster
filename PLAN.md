@@ -35,6 +35,9 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 19:40: cockpit surroundings, code part** (Claude; owner: "panel up front, blank space around"): walls RAF interior
   green below the sills (`lanc-wear.js` repaint + night fill), `lanc-kit.js` = formers with lightening holes, pipes, cable looms,
   yellow rails, wall boxes, extinguisher, stowage in ONE draw. 6 Meshy station props to come (MESHY-2). Phone test pending.
+- **13 Dec 19:50: NEON-006 merged** (3 rounds): Blender FN20 turret, 29 draws / 185k at rear (-4 draws). Claude repairs: Draco
+  path back to the CDN (Neon's local path would fail on Pages), frost glow 0.36 -> 0.12, ctx passed to buildRearSection, seat
+  re-aimed. Weak spots: guns lost in the dark, jagged ice cut-out looks crude (Meshy Browning later).
 - **13 Dec 17:15: NEON-008 merged** (2 rounds): Blender-painted town Rudd with factory target + old town, 3D fires on it.
 - **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 

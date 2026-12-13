@@ -12,7 +12,7 @@ export const VIEWS = {
   cockpit: { x: 0.22, y: 1.36, z: -1.62, yaw: 0.14, pitch: 0.06, area: 'forward' },
   nose:    { x: 0.34, y: 0.36, z: -4.82, yaw: 0.12, pitch: -0.34, area: 'forward' },
   aft:     { x: 0.26, y: 1.40, z: 0.96,  yaw: 0.06, pitch: -0.06, area: 'forward' },
-  rear:    { x: 0.0,  y: 1.14, z: 10.64, yaw: Math.PI, pitch: -0.14, area: 'rear' },
+  rear:    { x: 0.0,  y: 1.17, z: 10.64, yaw: Math.PI, pitch: -0.16, area: 'rear' },
 };
 
 function loadPbrSet(loader, folder, repeatX, repeatY, tint, roughness, metalness, ctx) {
@@ -173,7 +173,7 @@ export function create(ctx) {
   };
 
   const forwardGroup = buildForwardSection(mats);
-  const rearGroup = buildRearSection(mats);
+  const rearGroup = buildRearSection(mats, ctx);
   ctx.plane.add(forwardGroup, rearGroup);
 
   const isRear = ctx.view === 'rear';
