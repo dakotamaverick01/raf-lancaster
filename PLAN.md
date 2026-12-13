@@ -22,6 +22,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   crew drawn/animated only when in view (cockpit −8 draws, −63k tris). Retest: crew 2.9 (in budget), total 14.1 (full bomb-run load). Half load: **13.5** too, so the cockpit's cost is the inside + crew + film look, not the sky. NEON-005 must be cost-neutral (≤ 13.5).
 - **13 Dec 08:10: NEON-007 merged** (1 round): four code-made Merlins (≈265 Hz firing, beating), seat mixes, flak sounds,
   `&nosound`; 30–38 audio nodes, 0 MB. Not judged yet: the sound itself on the phone (hub LISTEN buttons).
+- **13 Dec 16:45: film look + radio voice merged** (Claude, owner OK'd stills): `src/core/film.js` = whole post chain in one full-screen pass + tiny bloom chain, "Night raid" grade, 2x MSAA (`?film=classic` old chain, `?ab` split, `?msaa=4`). `src/scene/sound-radio.js` = intercom / R/T voice filter (`?radio=mic` hold-to-talk). Owner to run hub: LOOK split, LISTEN radio, QUICK old vs new.
 - **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 
 ## The key lesson from Whiskey 7
