@@ -121,6 +121,17 @@ function build() {
     }
   }
 
+  // Roof hoop at the back of the cockpit (rebuilt: the curtain frames that shared it are cut away).
+  const hoop = [];
+  for (let i = 0; i <= 24; i++) {
+    const u = -1 + 2 * i / 24, au = Math.abs(u), sg = Math.sign(u) || 1;
+    if (au <= 0.6) { const k = au / 0.6; hoop.push(new THREE.Vector3(sg * 0.76 * Math.sin(k * Math.PI / 2), 1.66 + 0.28 * Math.cos(k * Math.PI / 2) ** 0.85, -1.25)); }
+    else { const k = (au - 0.6) / 0.4; hoop.push(new THREE.Vector3(sg * (0.76 + 0.2 * k), 1.66 - 0.62 * k, -1.25)); }
+  }
+  tube(hoop, 0.022, COL.black, 48, 6);
+  // Lower former where the curtain frames stood.
+  for (const s of [-1, 1]) former(s, -1.27, (a) => new THREE.Vector2(0.98 * Math.sin(a), 1.04 - 1.04 * Math.cos(a)), new THREE.Vector2(0, 1.04), 0.42, Math.PI / 2 - 0.02);
+
   // Starboard grab rail beside the passage down to the nose.
   tube([[0.46, 0.0, -3.30], [0.46, 0.60, -3.30], [0.47, 0.72, -3.18], [0.47, 0.72, -2.98], [0.46, 0.60, -2.92], [0.46, 0.05, -2.92]]
     .map((p) => new THREE.Vector3(...p)), 0.012, COL.yellow, 40, 6);
@@ -136,6 +147,24 @@ function build() {
   box(0.30, 0.22, 0.38, 0.62, 0.11, 0.05, COL.canvas, -0.06);
 
   // Aft: navigator's lamp, nav table edge lip, radio cabling (oxygen bottles + Gee are Meshy props now).
+
+  // Starboard aft wall (owner: "this wall is totally empty"): Very cartridge rack, ammunition boxes beyond the
+  // spar, a kit bag on a hook, a first-aid box, an axe on clips.
+  {
+    const x0 = wallX(1.0, -0.35) - 0.04;
+    box(0.03, 0.30, 0.52, x0 + 0.01, 1.0, -0.35, COL.black);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 8; c++) {
+      cyl(0.018, 0.06, x0 - 0.035, 0.9 + r * 0.09, -0.56 + c * 0.06, r === 1 ? COL.red : COL.brass, 0, Math.PI / 2, 8);
+    }
+    for (const [x, y, z, ry] of [[0.52, 0.31, 1.62, 0.05], [0.52, 0.31, 1.95, -0.04], [0.5, 0.51, 1.78, 0.12]]) {
+      box(0.30, 0.18, 0.28, x, y, z, ry ? COL.green : COL.black, ry);
+      box(0.10, 0.02, 0.03, x, y + 0.10, z, COL.metal, ry);
+    }
+    box(0.14, 0.34, 0.26, wallX(1.15, 2.1) - 0.1, 1.05, 2.1, COL.canvas, 0.15);   // kit bag
+    box(0.05, 0.16, 0.22, wallX(0.8, 1.25) - 0.04, 0.8, 1.25, COL.green);         // first-aid box
+    cyl(0.012, 0.40, wallX(0.95, 0.15) - 0.04, 0.95, 0.15, COL.metal, 0, 0, 6);   // axe handle
+    box(0.02, 0.07, 0.12, wallX(1.12, 0.15) - 0.04, 1.12, 0.19, COL.red);         // axe head
+  }
 
   const merged = mergeGeometries(parts, false);
   parts.forEach((g) => g.dispose());

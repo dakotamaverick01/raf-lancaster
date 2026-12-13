@@ -23,13 +23,15 @@ export const PROPS = [
   { file: 'assets/models/meshy-nav-table.glb', name: 'meshyNavTable', scale: 0.6, pos: [-0.58, 0.572, -0.6], rotY: Math.PI / 2, glow: 0 },
   { file: 'assets/models/meshy-radio.glb', name: 'meshyRadio', scale: 0.3, pos: [-0.79, 1.04, 0.65], rotY: Math.PI / 2, glow: 0.2 },
   // Gee indicator on a shelf above the nav table, screen toward the navigator; oxygen bottle rack on the starboard floor.
-  { file: 'assets/models/meshy-gee.glb', name: 'meshyGee', scale: 0.27, pos: [-0.64, 1.28, -0.30], rotY: 0, glow: 0.35 },
+  { file: 'assets/models/meshy-gee.glb', name: 'meshyGee', scale: 0.2, pos: [-0.70, 1.26, -0.30], rotY: 0, glow: 0.35 },
   { file: 'assets/models/meshy-oxygen.glb', name: 'meshyOxygen', scale: 0.4, pos: [0.52, 0.113, 1.0], rotY: Math.PI / 2, glow: 0 },
   // Wall dressing: crew oxygen/intercom panel at three stations (pilot port wall, engineer starboard, wireless op),
   // an open fuse box on the port cockpit wall. Backs sit on the skin; faces point into the cabin.
   { file: 'assets/models/meshy-crew-panel.glb', name: 'meshyCrewPanelPilot', scale: 0.18, pos: [-0.89, 0.75, -1.95], rotY: Math.PI / 2, glow: 0.2 },
   { file: 'assets/models/meshy-crew-panel.glb', name: 'meshyCrewPanelEng', scale: 0.18, pos: [0.885, 0.75, -1.45], rotY: -Math.PI / 2, glow: 0.2 },
   { file: 'assets/models/meshy-crew-panel.glb', name: 'meshyCrewPanelWop', scale: 0.18, pos: [-0.92, 1.1, 1.25], rotY: Math.PI / 2, glow: 0.2 },
+  { file: 'assets/models/meshy-fuse-box.glb', name: 'meshyFuseBoxStbd', scale: 0.17, pos: [0.877, 1.1, 0.6], rotY: -Math.PI / 2, glow: 0 },
+  { file: 'assets/models/meshy-crew-panel.glb', name: 'meshyCrewPanelStbdAft', scale: 0.18, pos: [0.92, 1.05, 1.9], rotY: -Math.PI / 2, glow: 0.2 },
   { file: 'assets/models/meshy-fuse-box.glb', name: 'meshyFuseBox', scale: 0.17, pos: [-0.74, 0.5, -2.62], rotY: Math.PI / 2, glow: 0 },
 ];
 
@@ -40,6 +42,10 @@ export const CUTS = [
   { min: [-0.76, -0.01, -2.85], max: [-0.12, 1.34, -2.18] },   // old pilot's seat + armour plate
   { min: [0.70, 0.62, -3.10], max: [1.00, 1.22, -2.00] },      // old engineer's panel, dials, fuel cocks
   { min: [-0.20, 0.70, -3.10], max: [0.16, 1.00, -2.62] },     // old throttle levers (pedestal kept)
+  // Blackout-curtain frames behind the seats (owner: hid the nav/radio stations). The roof hoop they share
+  // is rebuilt in lanc-kit.js.
+  { min: [-0.97, 0.12, -1.30], max: [-0.07, 1.82, -1.21] },
+  { min: [0.59, 0.12, -1.30], max: [0.97, 1.82, -1.21] },
 ];
 
 const _v = new THREE.Vector3();

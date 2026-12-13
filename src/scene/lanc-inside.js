@@ -34,7 +34,11 @@ function loadPbrSet(loader, folder, repeatX, repeatY, tint, roughness, metalness
     clearcoat: 0.06,
     clearcoatRoughness: 0.65,
     side: THREE.DoubleSide,
+    // Night fill (Claude, 13 Dec): the skin read as black void between the ribs on the phone.
+    emissive: tint,
+    emissiveIntensity: 0.45,
   });
+  mat.emissiveMap = mat.map;
   return attachFlashShader(mat, ctx, `lanc_${folder}`);
 }
 
