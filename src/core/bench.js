@@ -35,8 +35,11 @@ export function createBench(ctx, post) {
   ctx.frameCap = undefined;
 
   const panel = document.createElement('div');
-  panel.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;max-width:88vw;' +
-    'padding:14px 18px;border-radius:12px;background:rgba(0,0,0,.82);color:#f0e6d0;font:14px/1.5 system-ui,sans-serif;text-align:center;pointer-events:none;';
+  panel.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:20;max-width:88vw;white-space:pre-line;' +
+    'padding:14px 22px;border-radius:12px;background:rgba(0,0,0,.82);color:#f0e6d0;font:16px/1.4 system-ui,sans-serif;text-align:center;pointer-events:none;';
+  const STEP_S = SETTLE + MEASURE;
+  const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.max(0, Math.ceil(s % 60))).padStart(2, '0')}`;
+  const big = (left, what) => `PUT THE PHONE DOWN. DON'T TOUCH IT.\n\n${mmss(left)} left\n\n${what}`;
   panel.addEventListener('pointerdown', (e) => e.stopPropagation());
   panel.textContent = `Speed test (${ctx.view || 'cockpit'}): tap start, then put the phone down for about 6 minutes. Keep the screen on.`;
   document.body.append(panel);
@@ -163,7 +166,7 @@ export function createBench(ctx, post) {
       clock += dt;
       const key = PHASES[phase][0];
       if (clock < 0) {
-        panel.textContent = `Speed test (${ctx.view || 'cockpit'}): warming up, ${Math.ceil(-clock)} s. Leave it still.`;
+        panel.textContent = big(-clock + PHASES.length * STEP_S, `Warming up the phone (${ctx.view || 'cockpit'})`);
       } else {
         if (clock > SETTLE && dt > 0) {
           acc.frames.push(dt); acc.cpu.push(cpuMs);
@@ -174,7 +177,7 @@ export function createBench(ctx, post) {
           if (phase >= PHASES.length) { finish(); return null; }
           apply(PHASES[phase][0]);
         }
-        panel.textContent = `Speed test (${ctx.view || 'cockpit'}), ${phase + 1} of ${PHASES.length}: ${PHASES[phase][1]}.`;
+        panel.textContent = big((PHASES.length - phase) * STEP_S - clock, `Step ${phase + 1} of ${PHASES.length}: ${PHASES[phase][1]}`);
       }
       hide(PHASES[phase][0]);
       return PHASES[phase][0] === 'post' ? 'plain' : 'film';

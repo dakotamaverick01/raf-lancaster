@@ -85,7 +85,8 @@ The frame is drawn by `src/core/post.js` (bloom, grade, grain), not straight by 
 Make bright things bright enough to glow; don't add your own full-screen effects outside `post.js`.
 
 ## Useful addresses (with `node tools/serve.mjs` running)
-- Every page has a **Copy results** button (`src/core/report.js`, Claude-owned): keep it working, don't cover it.
+- Phone tests: `tests.html` (test hub) and `src/core/report.js` (countdown + Copy) are Claude-owned: keep them
+  working, don't cover the Copy button. A new test a brief adds gets a hub button, written by Claude.
 - `http://localhost:8000/` the scene. `?bench` runs the phone speed test. `?pr=2` forces sharpness.
 - The on-screen readout shows fps, draw calls and triangles.
 

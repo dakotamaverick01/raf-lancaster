@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RAF Lancaster — phone tests</title>
+<style>
+  body { margin: 0; padding: max(16px, env(safe-area-inset-top)) 16px 32px; background: #05070b; color: #dcd5c4;
+    font: 16px/1.45 system-ui, sans-serif; }
+  h1 { font: normal 22px Georgia, serif; letter-spacing: .12em; margin: 4px 0 6px; }
+  p.how { margin: 0 0 18px; opacity: .8; font-size: 14px; }
+  a.test { display: block; text-decoration: none; color: inherit; border: 1px solid #4a4a3a; border-radius: 14px;
+    padding: 14px 16px; margin: 0 0 12px; background: #0d1016; }
+  a.test:active { background: #1a1f28; }
+  .name { font-size: 18px; color: #f0e6d0; }
+  .meta { font-size: 14px; opacity: .85; margin-top: 4px; }
+  .still { color: #9fc4ff; } .look { color: #9f9; }
+  .now { border-color: #c9a24a; }
+  .now .name::before { content: 'TEST THIS NOW · '; color: #c9a24a; font-size: 13px; letter-spacing: .08em; }
+</style>
+</head>
+<body>
+<h1>PHONE TESTS</h1>
+<p class="how">Before each test: Low Power Mode off, not charging, phone held sideways. Tap a test, tap
+"board", then do what the box on screen says. At the end tap <b>Copy</b> and paste it in the chat.</p>
+
+<a class="test now" href="./?bench&amp;view=rear">
+  <div class="name">Speed test: rear turret</div>
+  <div class="meta"><span class="still">Put it down, don't touch</span> · about 6½ minutes</div>
+</a>
+<a class="test" href="./?bench">
+  <div class="name">Speed test: cockpit</div>
+  <div class="meta"><span class="still">Put it down, don't touch</span> · about 6½ minutes</div>
+</a>
+<a class="test" href="./?view=rear&amp;test=look&amp;secs=120">
+  <div class="name">Look around: rear turret</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes</div>
+</a>
+<a class="test" href="./?view=cockpit&amp;test=look&amp;secs=120">
+  <div class="name">Look around: cockpit</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes</div>
+</a>
+<a class="test" href="./?view=nose&amp;test=look&amp;secs=120">
+  <div class="name">Look around: bomb aimer's nose</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes</div>
+</a>
+<a class="test" href="./?view=aft&amp;test=look&amp;secs=120">
+  <div class="name">Look around: behind the crew</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 2 minutes</div>
+</a>
+</body>
+</html>
