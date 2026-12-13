@@ -10,7 +10,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec:** repo seeded: plan, helper rules, Whiskey 7's engine core (`src/core/`) and tools
   (`tools/`). Not runnable yet: NEON-001 builds the first page.
 - **13 Dec 23:15:** briefs tightened (3 lights, `ctx.flash`, half-res glow). Ideas below sent to John;
-  frame-rate target question open. GitHub Pages still to switch on (John: Settings → Pages → main).
+  frame rate decided (60 ride / locked 30 bomb run). GitHub Pages still to switch on (John: Settings → Pages → main).
 - **Next:** John starts **NEON-001** (stress test part 1). Then NEON-002 (part 2), then John's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
@@ -31,9 +31,10 @@ Each stage ends with something on the phone. Don't start the next until the curr
 Later stages get re-cut after S1; the budget decides what fits.
 
 ## Budgets (warm iPhone; filled in after S1)
-Target (carried over from Whiskey 7, change if John wants): **steady 60 fps**, measured as **≤ 12 ms of
-drawing per frame on a phone that has run the scene for 3 minutes**. Where a moment can't hold it, a
-clean locked 30, never a 40-ish judder.
+Target (John, 13 Dec): **steady 60 for the ride, a deliberate locked 30 for the bomb run**, switched at a
+camera cut so nobody sees it. Measured as drawing time per frame on a phone that has run the scene for 3
+minutes: **ride ≤ 12 ms; bomb run ≤ 26 ms** (33 ms is the 30 fps limit; the gap is heat margin). Never a
+40-ish judder. The table below is the bomb run's 26 ms.
 
 | System | Budget ms | Measured ms (S1) |
 | --- | --- | --- |
@@ -45,8 +46,8 @@ clean locked 30, never a 40-ish judder.
 | Target markers + incendiaries | – | – |
 | Other bombers | – | – |
 | Film look | – | – |
-| Spare (heat + future ideas) | ≥ 2.0 | – |
-| **Total** | **12.0** | – |
+| Spare (heat + future ideas) | ≥ 4.0 | – |
+| **Total** | **26.0** | – |
 
 Hard rules that apply from day one: **≤ 3 live lights, 1 shadow map** (flashes from fires, flak and
 searchlights are a cheap shader value, `ctx.flash`, not lights); pixel ratio 1.5; **big soft see-through
@@ -59,10 +60,10 @@ means a fix brief, not a merge.
 | --- | --- |
 | 13 Dec | Same tech and route as Whiskey 7: Three.js r169 from a CDN, plain files, GitHub Pages, Neon builds on branches, Claude reviews and merges, Scout researches. |
 | 13 Dec | Stress test first (project instructions). Stand-ins are ugly on purpose: they carry the final cost, not the final look. |
+| 13 Dec | Frame rate: 60 for the ride, deliberate locked 30 for the bomb run (≤ 12 ms / ≤ 26 ms warm). |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
 
 ## Ideas on the table (13 Dec, waiting for John's call)
-- **Frame-rate target:** 60 for the ride, a deliberate locked 30 for the bomb run (decision card).
 - **Ground as video:** from ~6 km up the ground barely shifts, so a Blender-rendered looping video of the
   burning city could replace live fires at near-zero cost. Test it as a stress-test A/B (NEON-003).
 - **Cuts between crew positions** (cockpit → bomb aimer → rear gunner watching the city recede) instead of

@@ -53,7 +53,8 @@ moment first, at full cost, and let the measurement set the budgets (`PLAN.md`, 
    3 minutes, then switches each system off in turn: `inside-lights`, `shadow`, `textures`, `crew`,
    `post` (film look), and the part-2 systems as placeholders (`fires`, `smoke`, `searchlights`, `flak`,
    `markers`, `bombers`), which do nothing until NEON-002. Result: one line with a **Copy** button (drop the
-   Whiskey 7 review-page Save link). Keep its "between two 'all' readings" method.
+   Whiskey 7 review-page Save link). Keep its "between two 'all' readings" method. The bench runs **unlocked** (no 30 cap) so it reports real
+   milliseconds; the result line ends with the total against the bomb-run budget, e.g. `all 21.4 ms / 26`.
 5. **Load dial.** `?load=0.5|1|1.5|2` stored as `ctx.load` (default 1). Part 2 multiplies its counts by it;
    you only need to create it and show it in the readout.
 
