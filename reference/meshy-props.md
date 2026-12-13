@@ -23,6 +23,18 @@ real detail in their textures. Claude does the fitting (scale, placement, phone 
 | `pilot-seat.glb` | WWII Avro Lancaster pilot's seat: steel bucket seat with a tall armour-plate back, khaki canvas cushion, lap and shoulder harness straps hanging loose. |
 | `engineer-panel.glb` | WWII Avro Lancaster flight engineer's panel on the right fuselage wall: fuel gauges, oil pressure and temperature gauges, fuel cock levers, switches, on a black panel. |
 
+## Around the cockpit (owner chose 13 Dec: Claude kit + these 6)
+Remesh to **≈ 20k triangles** before downloading (Meshy website in Safari: Request Desktop Website), so the file uploads.
+For the two marked *green*, replace "Worn matt black paint" in the style block with "Worn RAF grey-green interior paint".
+| File | Prop line for Gemini (then the style block) |
+| --- | --- |
+| `radio-stack.glb` | WWII RAF bomber wireless operator's radio set: a T1154 transmitter (black box with large coloured tuning knobs in red, blue and yellow, two meters) stacked on top of an R1155 receiver (black box with a big semicircular cream tuning dial and switches), on a metal shelf. |
+| `nav-table.glb` (*green*) | WWII Avro Lancaster navigator's station: a small fold-down chart table with a sloped wooden top and metal frame, a bendable lamp on a stalk at the back, a pencil tray, and the navigator's small folding seat in front. No chart text. |
+| `gee-box.glb` | WWII RAF Gee navigation receiver indicator: a black metal box with a round green radar screen in front, knobs and switches around it, cable sockets on the side. |
+| `oxygen-bottles.glb` | Three WWII aircraft oxygen cylinders lying side by side in a metal rack with strap clamps, black paint with white bands, connected by thin copper pipes to a small valve block. |
+| `crew-panel.glb` | WWII RAF bomber crew station wall panel: an oxygen regulator with a round dial and a ribbed rubber hose, an intercom socket box with a cable, a small switch box, all on one flat bracket plate. |
+| `fuse-panel.glb` (*green*) | WWII aircraft fuselage wall electrical junction box with a hinged lid, rows of fuses and terminal blocks, bundles of cables and conduit coming out of the top and bottom. |
+
 ## Nose and turret (after the cockpit works)
 | File | Prop line for Gemini (then the style block) |
 | --- | --- |
