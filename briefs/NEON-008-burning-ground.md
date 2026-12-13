@@ -3,7 +3,7 @@
 **Branch:** `neon/008-burning-ground` · Follow `AGENTS.md`. Runs alongside NEON-005 and NEON-006: no shared files.
 
 ## Goal
-Looking down from the nose (and back from the rear turret), the target **Swordfish** reads as a real place on
+Looking down from the nose (and back from the rear turret), the target **Rudd** reads as a real place on
 fire at night, like `reference/target-frames/nose.jpg` and `nose-wide.jpg` with the fixes in `NOTES.md`: a
 blacked-out German industrial town and a river, its streets, factory sheds, rail yard and chimneys shown **only
 by the light of fires, incendiary carpets and target markers**. Dark, with bright patches. No lit windows, no
