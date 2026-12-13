@@ -102,6 +102,8 @@ export function create(ctx) {
     const rand = seeded(1943);
 
     for (const spec of CREW) {
+      // In the nose view the camera IS the bomb aimer (looking through the Mk XIV sight).
+      if (ctx.view === 'nose' && spec.role === 'Bomb Aimer') continue;
       const rig = rigs[spec.body];
       const cloned = cloneSkinned(rig.scene);
       let nearMesh = null, farMesh = null;

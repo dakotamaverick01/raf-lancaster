@@ -11,35 +11,23 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 (AAA-trailer look). Smooth on a **warm** iPhone is non-negotiable.
 
 ## Status (overwrite every session; a new chat resumes from here)
-- **13 Dec 12:50 CT: steady 30 throughout** (owner). Slow patches were the phone heating (draw 11 → 16 ms in 40 s), not our code. Budget now ≤ 26 ms warm for every view; quick bench soaks 90 s.
-- **S1 done 13 Dec** (history in git): NEON-001/002/003 merged; whole bomb run **13.5 ms** warm (budget 26);
-  video ground dropped; budgets agreed (table below). Reference: `reference/` (target frames, dossier, bomb-run facts,
-  shot list + script, 3:45, 11 beats).
-- **13 Dec 07:45: NEON-004 merged** (1 round; +1.6k tris, +0 draws, 3 lights). Cockpit now has a big framed
-  glass canopy, so the cockpit speed reading is honest. Look notes for S2: glass far too milky (frost covers whole
-  panes, not just edges), roof flat and boxy, side blisters read as big bubbles, dials amber not green UV.
-  Hub: QUICK cockpit test marked TEST THIS NOW. **S2 started:** owner chose 3 lanes, Blender + baked shading, code-made engines.
-- **13 Dec 07:40:** quick cockpit bench **14.4 ms** (crew 4.2 = over its 4.0; post 5). Ride needs ≤ 12. Claude fix merged:
-  crew drawn/animated only when in view (cockpit −8 draws, −63k tris). Retest: crew 2.9 (in budget), total 14.1 (full bomb-run load). Half load: **13.5** too, so the cockpit's cost is the inside + crew + film look, not the sky. NEON-005 must be cost-neutral (≤ 13.5).
-- **13 Dec 08:10: NEON-007 merged** (1 round): four code-made Merlins (≈265 Hz firing, beating), seat mixes, flak sounds,
-  `&nosound`; 30–38 audio nodes, 0 MB. Not judged yet: the sound itself on the phone (hub LISTEN buttons).
-- **13 Dec 16:45: film look + radio voice merged** (Claude, owner OK'd stills): `src/core/film.js` = whole post chain in one full-screen pass + tiny bloom chain, "Night raid" grade, 2x MSAA (`?film=classic` old chain, `?ab` split, `?msaa=4`). `src/scene/sound-radio.js` = intercom / R/T voice filter (`?radio=mic` hold-to-talk). Owner to run hub: LOOK split, LISTEN radio, QUICK old vs new.
-- **13 Dec 16:50: NEON-005 merged** (2 rounds: mock-up + build): Blender cockpit, baked matt black, green UV dials,
-  frosted canopy; 51 draws, 353k tris. Claude repair: glass colour map removed (sooty frost halo). Phone test pending.
-- **13 Dec 17:15:** owner: real cockpit reads as "Flight Simulator 98", not AAA. No free Lancaster interiors exist
-  (SCOUT-004). Route: **Meshy hero props** (owner's credits, `reference/meshy-props.md`, Claude fits them) + Claude's
-  cockpit lighting pass (merged: bake no longer self-glows, metal sheen, subtler frost). Real cockpit 11.3 ms warm.
-- **13 Dec 17:45: first Meshy props in** (Claude): owner's instrument panel + control column + pilot's seat + engineer's panel + throttles, slimmed 28 MB → 0.6 MB each
-  (~20k tris), old baked panel face, yoke, seat, engineer panel + levers cut at load; nav table, radio stack, Gee box, oxygen rack (Meshy) aft; crew panels x4 + fuse boxes x2 on the walls; curtain frames cut (hoop rebuilt), aft skin night fill, starboard aft clutter (`lanc-cockpit-props.js`). +10 draws, 535k tris at the seat view (cap 600k). Worn-metal detail on the baked
-  walls/frames (`lanc-wear.js`, triplanar PaintedMetal014, +0 draws, 6 texture reads/pixel). Phone test pending.
-- **13 Dec 19:40: cockpit surroundings, code part** (Claude; owner: "panel up front, blank space around"): walls RAF interior
-  green below the sills (`lanc-wear.js` repaint + night fill), `lanc-kit.js` = formers with lightening holes, pipes, cable looms,
-  yellow rails, wall boxes, extinguisher, stowage in ONE draw. 6 Meshy station props to come (MESHY-2). Phone test pending.
-- **13 Dec 19:50: NEON-006 merged** (3 rounds): Blender FN20 turret, 29 draws / 185k at rear (-4 draws). Claude repairs: Draco
-  path back to the CDN (Neon's local path would fail on Pages), frost glow 0.36 -> 0.12, ctx passed to buildRearSection, seat
-  re-aimed. Weak spots: guns lost in the dark, jagged ice cut-out looks crude (Meshy Browning later).
-- **13 Dec 17:15: NEON-008 merged** (2 rounds): Blender-painted town Rudd with factory target + old town, 3D fires on it.
-- **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
+**Where we are (13 Dec 20:30 CT):** S1 done. **S2 (look + sound) about 70% done.** Then S3 crew, S4 the run itself.
+Frame budget: steady 30 fps, every view <= 26 ms warm (cockpit measured 19.6 ms warm, so ~6 ms spare).
+
+| Piece | State | Still needed |
+| --- | --- | --- |
+| Cockpit (pilot) | Meshy panel, yoke, seat, engineer panel, throttles; worn metal, kit, green paint | phone look test; small fixes |
+| Cabin aft (nav, radio) | Meshy nav table, radio, Gee, oxygen, crew panels; starboard clutter | NEON-010 fill (spar, astrodome, bunk) |
+| Nose (bomb aimer) | NEON-009 merged: Blender nose, Mk XIV sight + glowing reticle; camera = aimer's eyes | phone look; Meshy Mk XIV head optional |
+| Rear turret | NEON-006 merged: Blender FN20 | Meshy Browning guns (lost in dark), crude ice cut-out |
+| Ground / sky / flak | town Rudd + factory, fires, searchlights, flak, bombers, markers | none for S2 |
+| Sound | four Merlins, flak, radio voice filter | the voices themselves (S4 lines) |
+| Film look | one-pass night-raid grade + bloom | none |
+| Crew | Whiskey 7 paratroopers (wrong kit) | S3: Meshy RAF aircrew, Claude rigs (needs Blender) |
+
+Not every station needs a full redo: there are only 4 camera spots (cockpit, nose, aft cabin, turret), and 3 are now built.
+**S2 done when:** NEON-010 merged, Browning guns in, owner's phone look pass on all 4 views, warm quick bench <= 26 ms.
+**Then:** S3 crew (7 men in RAF flying kit) -> S4 cuts + script beats + AI voices -> ship.
 
 ## The key lesson from Whiskey 7
 We built something basic, kept adding looks, and then had to claw back speed (the bomb-run equivalent,
@@ -56,11 +44,11 @@ positions**: pilot's cockpit → bomb aimer in the nose → rear gunner watching
    ground is decided.
 2. **S2 The look and sound** (now): 3 Neon lanes at once, no shared files, two waves. Look lanes: Blender
    script → **mock-up stills (push 1, owner OKs)** → in the scene (push 2). Each crew position may use the whole
-   3 ms inside line (cuts: one on screen at a time); the cockpit must also hold the 12 ms ride.
+   3 ms inside line (cuts: one on screen at a time); every view <= 26 ms warm (steady 30).
    - **Wave A:** NEON-005 cockpit look · NEON-006 rear turret look · NEON-007 engine sound (four Merlins, ≤ 0.5 ms).
    - **Wave B:** nose + Mk XIV sight · burning ground (Blender-painted map + fires) · film grade + intercom radio voice.
    - Then: intercom voices (AI voices, line sheet + casting cards from Claude). *Done when* all three positions
-     and the sound are in, the warm full bench is ≤ 26 ms (bomb run) / ≤ 12 ms (cockpit ride), and the owner OKs the look.
+     and the sound are in, the warm bench is <= 26 ms in every view, and the owner OKs the look.
 3. **S3 The crew:** seven men, animated, using Whiskey 7's crew system.
 4. **S4 The run-in and bomb run** for real, inside the S1 budgets: cuts, story, intercom voices. Then ship.
 
@@ -118,6 +106,7 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-009 nose + Mk XIV | Neon | 2 | wired main.js; nose stand-ins removed; bomb aimer figure hidden in nose view (camera is his eyes) | merged 13 Dec |
 | NEON-008 burning ground | Neon | 2 | none | merged 13 Dec; mock-up, then factory + old town + build |
 | NEON-005 cockpit look | Neon | 2 | 1 line: glass colour map off | merged 13 Dec; mock-up then build, honest ? on phone ms |
 | NEON-007 engine sound | Neon | 1 | none | merged 13 Dec; clean, measured levels/nodes, honest ? on the sound itself |

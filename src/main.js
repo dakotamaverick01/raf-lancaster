@@ -9,6 +9,7 @@ import * as flash from './scene/flash.js';
 import * as lancInside from './scene/lanc-inside.js';
 import * as lancCrew from './scene/lanc-crew.js';
 import * as lancKit from './scene/lanc-kit.js';
+import * as lancNose from './scene/lanc-nose.js';
 import * as motion from './scene/motion.js';
 import * as shake from './scene/shake.js';
 import * as bombGround from './scene/bomb-ground.js';
@@ -61,6 +62,7 @@ const SCENE_MODULES = [
   ['flash', flash],
   ['lanc-inside', lancInside],
   ['lanc-kit', lancKit],
+  ['lanc-nose', lancNose],
   ['lanc-crew', lancCrew],
   ['motion', motion],
   ['shake', shake],

@@ -10,7 +10,7 @@ import { create as createCockpit } from './lanc-cockpit.js';
 
 export const VIEWS = {
   cockpit: { x: 0.22, y: 1.36, z: -1.62, yaw: 0.14, pitch: 0.06, area: 'forward' },
-  nose:    { x: 0.34, y: 0.36, z: -4.82, yaw: 0.12, pitch: -0.34, area: 'forward' },
+  nose:    { x: 0.10, y: 0.30, z: -4.28, yaw: 0.07, pitch: -0.20, area: 'forward' },
   aft:     { x: 0.26, y: 1.40, z: 0.96,  yaw: 0.06, pitch: -0.06, area: 'forward' },
   rear:    { x: 0.0,  y: 1.17, z: 10.64, yaw: Math.PI, pitch: -0.16, area: 'rear' },
 };
@@ -94,11 +94,7 @@ function buildForwardSection(mats) {
   aftRoof.translate(0, 1.02, 0.575);
   fuseGeos.push(prep(aftRoof));
 
-  // Forward nose tunnel shell tapering toward the perspex blister (z = -5.1 to -3.5).
-  const noseHull = new THREE.CylinderGeometry(0.84, 0.96, 1.6, 68, 42, true, Math.PI * 0.25, Math.PI * 1.50);
-  noseHull.rotateX(Math.PI / 2);
-  noseHull.translate(0, 0.62, -4.3);
-  fuseGeos.push(prep(noseHull));
+  // Nose section lives in nose.glb (lanc-nose.js, NEON-009).
 
   // Aft bulkhead at z = +2.38.
   addBox(fuseGeos, 1.92, 2.05, 0.08, 0, 1.02, 2.38, 0, 0, 0, 16, 16, 1);
@@ -113,34 +109,12 @@ function buildForwardSection(mats) {
     structGeos.push(prep(rib));
   }
 
-  // Nose blister metal ribs & Mk XIV bombsight stand-in (unchanged).
-  for (const ang of [-0.7, 0, 0.7]) {
-    const rib = new THREE.TorusGeometry(0.84, 0.02, 10, 36, Math.PI * 0.78);
-    rib.rotateY(Math.PI / 2 + ang);
-    rib.translate(0, 0.48, -5.05);
-    structGeos.push(prep(rib));
-  }
-  addBox(structGeos, 0.24, 0.22, 0.26, -0.14, 0.02, -5.32, 0.2, 0, 0, 4, 4, 4);
-  addCyl(structGeos, 0.03, 0.04, 0.28, 12, 4, false, -0.14, 0.18, -5.28, -0.35);
-
   // Navigator's table and the radio stack are Meshy props now (lanc-cockpit-props.js).
 
   // 3. Aft floor (z = -1.25 to +2.45), nose step-down floor, main spar step, nav/radio desks, cushion.
   addBox(floorGeos, 1.72, 0.08, 3.70, 0, -0.04, 0.60, 0, 0, 0, 14, 2, 24);
-  addBox(floorGeos, 1.38, 0.08, 2.2, 0, -0.34, -4.55, 0, 0, 0, 12, 2, 18);
   addBox(floorGeos, 1.66, 0.42, 0.28, 0, 0.18, 1.28, 0, 0, 0, 12, 5, 4);   // iconic Lancaster main spar step
   addBox(floorGeos, 0.56, 0.06, 0.95, -0.64, 0.72, 0.65, 0, 0, 0, 6, 2, 10);  // wireless desk
-  addBox(floorGeos, 0.68, 0.10, 1.25, -0.14, -0.24, -4.55, 0, 0, 0, 8, 2, 12); // bomb aimer's prone cushion
-
-  // 4. Nose blister dome (unchanged; canopy glazing now lives in cockpit.glb with shared material).
-  const blisterDome = new THREE.SphereGeometry(0.84, 48, 32, 0, Math.PI * 2, 0, Math.PI * 0.52);
-  blisterDome.rotateX(-Math.PI / 2);
-  const bPos = blisterDome.attributes.position, bUv = blisterDome.attributes.uv;
-  for (let i = 0; i < bPos.count; i++) {
-    bUv.setXY(i, 0.5 + bPos.getX(i) / 1.72, 0.5 + bPos.getY(i) / 1.72);
-  }
-  blisterDome.translate(0, 0.46, -5.08);
-  glassGeos.push(prep(blisterDome));
 
   // 5. (radio dial now on the Meshy radio stack)
   addBox(dialGeos, 0.001, 0.001, 0.001, 0, -5, 0, 0, 0, 0, 1, 1, 1);
@@ -158,7 +132,7 @@ function buildForwardSection(mats) {
   addMerged(fuseGeos, mats.fuselage, 'forwardFuselage', false);
   addMerged(structGeos, mats.structure, 'forwardStructure', false);
   addMerged(floorGeos, mats.floor, 'forwardFloor', false);
-  addMerged(glassGeos, mats.canopy, 'forwardCanopy', false);
+  if (glassGeos.length) addMerged(glassGeos, mats.canopy, 'forwardCanopy', false);
   addMerged(dialGeos, mats.dial, 'instrumentDials', false);
 
   return group;
