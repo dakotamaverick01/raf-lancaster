@@ -11,6 +11,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 (AAA-trailer look). Smooth on a **warm** iPhone is non-negotiable.
 
 ## Status (overwrite every session; a new chat resumes from here)
+- **13 Dec 12:50 CT: steady 30 throughout** (owner). Slow patches were the phone heating (draw 11 → 16 ms in 40 s), not our code. Budget now ≤ 26 ms warm for every view; quick bench soaks 90 s.
 - **S1 done 13 Dec** (history in git): NEON-001/002/003 merged; whole bomb run **13.5 ms** warm (budget 26);
   video ground dropped; budgets agreed (table below). Reference: `reference/` (target frames, dossier, bomb-run facts,
   shot list + script, 3:45, 11 beats).
@@ -58,10 +59,11 @@ positions**: pilot's cockpit → bomb aimer in the nose → rear gunner watching
 4. **S4 The run-in and bomb run** for real, inside the S1 budgets: cuts, story, intercom voices. Then ship.
 
 ## Budgets (warm iPhone; filled in after S1)
-Target (13 Dec): **steady 60 for the ride, a deliberate locked 30 for the bomb run**, switched at a
-camera cut so nobody sees it. Measured as drawing time per frame on a phone that has run the scene for 3
-minutes: **ride ≤ 12 ms; bomb run ≤ 26 ms** (33 ms is the 30 fps limit; the gap is heat margin). Never a
-40-ish judder. The table below is the bomb run's 26 ms.
+Target (changed 13 Dec, 12:50 CT): **a steady, locked 30 for the whole experience** (`?fps=60` = old behaviour,
+testing only). Measured as drawing time per frame on a **warm** phone: **every view ≤ 26 ms** (33 ms is the 30 fps
+limit; the gap is heat margin). Heat is real: a warm iPhone draws ~1.45x slower within ~40 s (cockpit 11 → 16 ms).
+So only trust numbers after 90 s+: the quick bench now soaks 90 s, guided tests show draw ms per 10 s.
+The table below is the 26 ms.
 
 | System | Budget ms (agreed 13 Dec) | Measured ms, nose view, warm (S1) |
 | --- | --- | --- |
@@ -91,7 +93,7 @@ The owner pastes the Copy, never types numbers.
 | --- | --- |
 | 13 Dec | Same tech and route as Whiskey 7: Three.js r169 from a CDN, plain files, GitHub Pages, Neon builds on branches, Claude reviews and merges, Scout researches. |
 | 13 Dec | Stress test first (project instructions). Stand-ins are ugly on purpose: they carry the final cost, not the final look. |
-| 13 Dec | Frame rate: 60 for the ride, deliberate locked 30 for the bomb run (≤ 12 ms / ≤ 26 ms warm). |
+| 13 Dec | Frame rate: 60 for the ride, deliberate locked 30 for the bomb run (≤ 12 ms / ≤ 26 ms warm). *Replaced below.* |
 | 13 Dec | Experience: 3–4 min, run-in and bomb run only; cuts between crew positions (pilot → bomb aimer → rear gunner). |
 | 13 Dec | Ground: A/B test a Blender-rendered looping video of the burning city against the live 3D one (NEON-003). |
 | 13 Dec | Target frames: concept stills from Gemini images (`reference/target-frames/`) before each visual stage; briefs are judged against them. |
@@ -99,7 +101,8 @@ The owner pastes the Copy, never types numbers.
 | 13 Dec | Ground: **live 3D fires/smoke/markers on a Blender-painted ground picture** (rendered once). Video dropped: it saved nothing (13.8 vs 13.5 ms). `?ground=video` stays only as an old test. |
 | 13 Dec | **Budgets agreed** (table above). Every brief quotes its line; over budget = fix brief, not merge. Quick speed test (~2 min) for routine checks, full test at stage gates. |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
-| 13 Dec | Ride stays **60 fps**; each look pass must pay for itself (cockpit quick test ≤ 13.5 ms). 13.5 already holds 60 (limit 16.7); 12 was heat margin. |
+| 13 Dec | Ride stays **60 fps**; each look pass must pay for itself (cockpit quick test ≤ 13.5 ms). *Replaced below.* |
+| 13 Dec | **Steady 30 throughout** (owner). Phone-down draw meter: cockpit 11 ms cool → 16 ms warm in 40 s, so 60 can't hold with an AAA cockpit. Every view ≤ 26 ms warm; the headroom goes to looks. |
 | 13 Dec | Camera lens **50° vertical** (~90° across, like the target frames; was 74° ≈ 117°). Look lanes re-aim their seat. Bench numbers before this date were at 74°. |
 | 13 Dec | S2: 3 Neon lanes at once in two waves; interiors as Blender scripts with **baked shading** (mock-up stills first); engines **code-made** from Whiskey 7's sound bed. |
 
