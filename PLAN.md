@@ -18,6 +18,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   glass canopy, so the cockpit speed reading is honest. Look notes for S2: glass far too milky (frost covers whole
   panes, not just edges), roof flat and boxy, side blisters read as big bubbles, dials amber not green UV.
   Hub: QUICK cockpit test marked TEST THIS NOW. **S2 started:** owner chose 3 lanes, Blender + baked shading, code-made engines.
+- **13 Dec 07:40:** quick cockpit bench **14.4 ms** (crew 4.2 = over its 4.0; post 5). Ride needs ≤ 12. Claude fix merged:
+  crew drawn/animated only when in view (cockpit −8 draws, −63k tris). Retest pending.
 - **Next:** owner runs Wave A (NEON-005/006/007) in parallel + the quick cockpit test; Claude reviews push-1 mock-ups.
 
 ## The key lesson from Whiskey 7
