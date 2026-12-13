@@ -16,6 +16,9 @@ See NEON-001 and `PLAN.md`. This is the part that broke Whiskey 7's budget (flak
 Every system is its own file in `src/scene/`, registered in `src/main.js`, can be switched off by the bench
 (`fires`, `smoke`, `searchlights`, `flak`, `markers`, `bombers`), and multiplies its counts by `ctx.load`.
 No new live lights: drive NEON-001's `ctx.flash` (warm, cold, direction) from what's happening outside.
+0. **Fix the `nose` seat first** (NEON-001 left it behind the bomb aimer, looking at his back): put the camera
+   low in the blister beside his head, looking forward and down through the perspex, so the target fills most
+   of the screen. He lies **flat on his stomach** on a cushion, not kneeling. See `reference/target-frames/nose.jpg`.
 1. **Ground target** (`bomb-ground.js`; NEON-003 builds a video version alongside, so keep the ground in this
    one file with `create(ctx)` and nothing else depending on it): a dark town and factory area about 4 × 4 km, 5–6 km below.
    One ground shader (port the approach of Whiskey 7's `outside-land-shader.js`) with glowing burning blocks.

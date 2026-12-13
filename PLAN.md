@@ -16,7 +16,9 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 23:40:** target frames in `reference/target-frames/` (cockpit, nose, rear, coned) with accuracy
   and cost notes in `NOTES.md`.
 - **13 Dec 06:00:** shot list + intercom script draft 1 in `reference/script/SHOT-LIST.md` (11 beats, 3:45; locks to 30 at 1:05). Owner reviewing.
-- **Next:** Owner starts **NEON-001** (stress test part 1). Then NEON-002 (part 2), then the owner's warm-phone
+- **13 Dec 00:15: NEON-001 merged** (3 lights, 1 shadow, 166k tris, 28 draws in cockpit view; crew = W7 men as
+  stand-ins). Owner checks it on the phone once GitHub Pages is on.
+- **Next:** NEON-002 and NEON-003 (can run side by side), then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
 ## The key lesson from Whiskey 7
@@ -80,3 +82,4 @@ means a fix brief, not a merge.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-001 stress inside | Neon | 1 | none | merged 13 Dec; in budget, honest self-check; nose camera sits behind the bomb aimer (fixed in 002) |
