@@ -42,7 +42,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   UV-lit green instrument glow; BBC 'F for Freddy' Berlin recording, 4 Sep 1943. Inside sizes not found: scale from
   the CC-BY 3-view drawing.
 - **13 Dec 01:20: S1 numbers in.** Whole bomb run at full density: **13.5 ms** warm (budget 26; 60-fps line is 12).
-  Video ground saves nothing (13.8). Proposed budgets in the table; owner to agree; ground choice asked.
+  Video ground saves nothing (13.8). Proposed budgets in the table; owner to agree. Ground decided: live 3D on a Blender-painted ground.
 - **Next (old):** owner's warm benches: nose live, then nose video; then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
@@ -103,6 +103,7 @@ The owner pastes the Copy, never types numbers.
 | 13 Dec | Ground: A/B test a Blender-rendered looping video of the burning city against the live 3D one (NEON-003). |
 | 13 Dec | Target frames: concept stills from Gemini images (`reference/target-frames/`) before each visual stage; briefs are judged against them. |
 | 13 Dec | Sound early: engines and intercom voices from S2, so visuals are judged with sound on. |
+| 13 Dec | Ground: **live 3D fires/smoke/markers on a Blender-painted ground picture** (rendered once). Video dropped: it saved nothing (13.8 vs 13.5 ms). `?ground=video` stays only as an old test. |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
 
 ## Parked (decided the next day, never mid-stage)
