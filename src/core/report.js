@@ -104,7 +104,7 @@ export function createReport(ctx) {
       const bumped = ctx.motion && ctx.motion.bumpId !== lastBump;
       if (bumped) { lastBump = ctx.motion.bumpId; bumpsAll++; }
       runT += dt;
-      const isSlow = dt > 0.025 && !ctx.frameCap;
+      const isSlow = dt > (ctx.frameCap ? 0.045 : 0.025);   // at the 30 lock a slow frame is a missed 30
       if (dt > 0.045 && nowS > 3) big.push(`${nowS.toFixed(1)}:${jsMs.toFixed(0)}`);
       if (patch && nowS - patch.last > 1.5) { patch.len = patch.last - patch.start; if (patch.n >= 4) patches.push(patch); patch = null; }   // 1–3 slow frames = a hitch, not a patch
       if (isSlow) {

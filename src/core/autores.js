@@ -17,7 +17,12 @@ const WINDOW = 2, SETTLE = 1, LOW_FPS = 55, HIGH_FPS = 58, RETRY = 30, RETRY_MAX
 export function createAutoRes(ctx, post) {
   const q = new URLSearchParams(location.search);
   if (q.get('cap') === '30') ctx.frameCap = 30;
-  if (q.has('pr') || q.has('bench') || q.get('autores') === '0') return { update() {} };
+  // Steady 30 throughout (owner, 13 Dec): a warm iPhone slows the graphics chip ~1.45x within ~40 s (cockpit 11 -> 16 ms,
+  // phone-down draw-time meter), so 60 can't hold with an AAA look. Everything runs locked 30 (budget <= 26 ms warm).
+  // ?fps=60 brings back the old 60-with-fallback behaviour below, for testing only.
+  const fps60 = q.get('fps') === '60';
+  if (!fps60 && !q.has('bench')) ctx.frameCap = 30;
+  if (!fps60 || q.has('pr') || q.has('bench') || q.get('autores') === '0') return { update() {} };
   const { renderer } = ctx;
   const start = renderer.getPixelRatio();
   const STEPS = [start, ...ALL_STEPS.filter((s) => s < start - 1e-6)];   // never above the starting ratio
