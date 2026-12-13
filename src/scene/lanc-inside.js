@@ -168,8 +168,8 @@ export function create(ctx) {
 
   // Physical materials for nose/aft/rear + shared lightweight edge-frosted canopy glass + radio dial.
   const mats = {
-    fuselage: loadPbrSet(loader, 'PaintedMetal014', 4, 4, 0x3b443b, 0.88, 0.18, ctx),
-    structure: loadPbrSet(loader, 'Metal016', 3, 3, 0x363b40, 0.68, 0.55, ctx),
+    fuselage: loadPbrSet(loader, 'PaintedMetal014', 4, 4, 0x46553f, 0.88, 0.18, ctx),
+    structure: loadPbrSet(loader, 'Metal016', 3, 3, 0x414c3c, 0.68, 0.55, ctx),
     floor: loadPbrSet(loader, 'DiamondPlate003', 4, 6, 0x2f3133, 0.78, 0.35, ctx),
     canopy: createCanopyMaterial(ctx),
     dial: new THREE.MeshBasicMaterial({ color: 0x52e870 }),

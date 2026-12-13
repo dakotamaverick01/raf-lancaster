@@ -76,7 +76,7 @@ export function create(ctx, sharedCanopyMat = null) {
             side: THREE.DoubleSide,
           });
           const fm = ctx.inside?.mats?.fuselage;   // shared PaintedMetal014 set (lanc-inside.js)
-          attachWear(mat, fm?.map, fm?.normalMap);
+          attachWear(mat, fm?.map, fm?.normalMap, { repaint: 0x5d6a4b, fill: 0.4 });   // walls RAF interior green (owner's photos)
           obj.material = attachFlashShader(mat, ctx, 'lanc_cockpit_baked');
           obj.castShadow = false;
           obj.receiveShadow = true;

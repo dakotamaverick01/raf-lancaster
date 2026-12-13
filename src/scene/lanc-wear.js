@@ -17,6 +17,9 @@ uniform float uWearScale;
 uniform float uWearChip;
 uniform float uWearBump;
 uniform mat3 normalMatrix;
+uniform vec3 uWearRepaint;
+uniform float uWearFill;
+float wearRp = 1.0;
 vec3 wearW;
 vec3 wearP;
 float wearC;
@@ -26,6 +29,14 @@ float wearChip;
 // After map_fragment: paint grain + chips (bare aluminium shows through the black paint).
 const FRAG_COLOR = `
 {
+#ifdef WEAR_REPAINT
+  // RAF interior green below the sills, aft of the panel, ahead of the curtain; pedestal stays black.
+  float rp = step(vWearPos.y, 1.07) * step(-3.30, vWearPos.z) * step(vWearPos.z, -1.32)
+           * (1.0 - step(abs(vWearPos.x + 0.02), 0.16) * step(vWearPos.z, -2.6));
+  float rpAO = clamp(0.55 + dot(diffuseColor.rgb, vec3(4.0)), 0.55, 1.2);
+  diffuseColor.rgb = mix(diffuseColor.rgb, uWearRepaint * rpAO, rp);
+  wearRp = rp;
+#endif
   wearW = pow(abs(normalize(vWearN)), vec3(4.0));
   wearW /= (wearW.x + wearW.y + wearW.z);
   wearP = vWearPos * uWearScale;
@@ -43,6 +54,11 @@ roughnessFactor = mix(roughnessFactor, 0.28, wearChip);
 `;
 const FRAG_METAL = `
 metalnessFactor = mix(metalnessFactor, 0.9, wearChip);
+`;
+
+// Night fill: painted surfaces stay faintly readable in the dark (moon through the canopy, scattered glow).
+const FRAG_FILL = `
+totalEmissiveRadiance += diffuseColor.rgb * uWearFill * wearRp;
 `;
 
 // After normal_fragment_maps: dents and scratches from the tiling normal map, projected the same way.
@@ -65,7 +81,10 @@ export function attachWear(material, colTex, nrmTex, opts = {}) {
     uWearScale: { value: opts.scale ?? 3.0 },
     uWearChip: { value: opts.chip ?? 0.45 },
     uWearBump: { value: nrmTex ? (opts.bump ?? 0.7) : 0 },
+    uWearFill: { value: opts.fill ?? 0 },
+    uWearRepaint: { value: new THREE.Color(opts.repaint ?? 0) },
   };
+  if (opts.repaint != null) material.defines = { ...(material.defines || {}), WEAR_REPAINT: '' };
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {
     if (prev) prev.call(material, shader, renderer);
@@ -76,9 +95,10 @@ export function attachWear(material, colTex, nrmTex, opts = {}) {
       .replace('#include <map_fragment>', '#include <map_fragment>\n' + FRAG_COLOR)
       .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\n' + FRAG_ROUGH)
       .replace('#include <metalnessmap_fragment>', '#include <metalnessmap_fragment>\n' + FRAG_METAL)
+      .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n' + FRAG_FILL)
       .replace('#include <normal_fragment_maps>', '#include <normal_fragment_maps>\n' + FRAG_NORMAL);
   };
   const prevKey = material.customProgramCacheKey;
-  material.customProgramCacheKey = () => (prevKey ? prevKey.call(material) : '') + '|wear';
+  material.customProgramCacheKey = () => (prevKey ? prevKey.call(material) : '') + (opts.repaint != null ? '|wearR' : '|wear');
   return material;
 }
