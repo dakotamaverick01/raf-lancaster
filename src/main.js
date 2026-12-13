@@ -70,6 +70,7 @@ if (q.has('debug')) window.__lanc = ctx;
 document.getElementById('go').addEventListener('click', () => {
   document.getElementById('start').remove();
   ctx.started = true;
+  try { ctx.renderer.compile(ctx.scene, ctx.camera); } catch { /* best effort: build shaders now, not mid-look */ }
 });
 
 let last = performance.now(), odd = false, shadowN = 0;

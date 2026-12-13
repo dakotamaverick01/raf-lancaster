@@ -8,6 +8,10 @@
 // retries (each retry was a 3-s judder). Free roam keeps retrying.
 // Off with ?pr=… (fixed ratio), ?bench, or ?autores=0. ?cap=30 forces the 30 lock (testing).
 const ALL_STEPS = [2, 1.75, 1.5];   // with the 1.5 start (P1-A) only the 30 lock is left below it
+// RAF Lancaster, 13 Dec: owner's warm bench showed 9 ms (room for 60) yet free roam sat at 30. One 2-s window
+// under 55 fps (a hitch while turning to look, a shader compiling) was enough to lock 30 for 30–120 s. Now it needs
+// LOW_RUNS slow windows in a row, and ignores the first WARMUP seconds after boarding.
+const WARMUP = 10, LOW_RUNS = 3;
 const WINDOW = 2, SETTLE = 1, LOW_FPS = 55, HIGH_FPS = 58, RETRY = 30, RETRY_MAX = 120;
 
 export function createAutoRes(ctx, post) {
@@ -19,7 +23,7 @@ export function createAutoRes(ctx, post) {
   const STEPS = [start, ...ALL_STEPS.filter((s) => s < start - 1e-6)];   // never above the starting ratio
   const CAP = STEPS.length;                 // the level past the last sharpness step = locked 30
   let level = 0, frames = 0, time = 0, sinceChange = 0, last = 0;
-  let triedUp = false, wait = RETRY;
+  let triedUp = false, wait = RETRY, lowRun = 0, sinceStart = 0;
   const holdLock = q.has('story');            // story: the 30 lock, once on, stays on
   ctx.autoRes = { level: 0, cap30: false, hold: holdLock };
 
@@ -38,14 +42,16 @@ export function createAutoRes(ctx, post) {
       const now = performance.now() / 1000, dt = last ? now - last : 0;
       last = now;
       if (!ctx.started || dt <= 0 || dt > 0.5) return;   // skip loading hitches and background tabs
-      sinceChange += dt;
-      if (sinceChange < SETTLE) return;                  // ignore the hitch right after a change
+      sinceChange += dt; sinceStart += dt;
+      if (sinceStart < WARMUP || sinceChange < SETTLE) return;   // skip loading/shader hitches after boarding
       frames++; time += dt;
       if (time < WINDOW) return;
       const fps = frames / time;
       frames = 0; time = 0;
       const target = level >= CAP ? 29 : LOW_FPS;          // at the 30 lock, "too slow" means under 30
-      if (fps < target && level < CAP) {
+      lowRun = fps < target ? lowRun + 1 : 0;
+      if (lowRun >= LOW_RUNS && level < CAP) {             // only a sustained slowdown, not a one-off hitch
+        lowRun = 0;
         if (triedUp) wait = Math.min(RETRY_MAX, wait * 2);   // the last step up didn't hold: wait longer next time
         triedUp = false;
         set(level + 1);

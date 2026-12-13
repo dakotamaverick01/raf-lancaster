@@ -20,6 +20,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   stand-ins). Owner checks it on the phone once GitHub Pages is on.
 - **13 Dec 00:25:** owner's first phone look: rear turret 60 → ~30 within a minute (lightest view!). The 30 may be
   the auto 30-lock, which hides the real cost. Test hub `tests.html` built; asked for the rear speed test.
+- **13 Dec 00:35:** warm bench, rear view: **9 ms** total (room for 60). The free-roam 30 was the auto 30-lock
+  tripping on one-off hitches; now it needs 6 s of slowness and skips the first 10 s. Shaders compile on boarding.
 - **Next:** NEON-002 and NEON-003 (can run side by side), then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
@@ -49,16 +51,16 @@ minutes: **ride ≤ 12 ms; bomb run ≤ 26 ms** (33 ms is the 30 fps limit; the 
 
 | System | Budget ms | Measured ms (S1) |
 | --- | --- | --- |
-| Inside (cockpit, nose, lights, shadow) | – | – |
-| Crew (7 men) | – | – |
+| Inside (cockpit, nose, lights, shadow) | – | lights 1.8 · shadow 0.7 · textures 0.3 (rear view) |
+| Crew (7 men) | – | 0.7 (+0.7 CPU) |
 | Ground fires + smoke | – | – |
 | Searchlights | – | – |
 | Flak | – | – |
 | Target markers + incendiaries | – | – |
 | Other bombers | – | – |
-| Film look | – | – |
+| Film look | – | 2.5 |
 | Spare (heat + future ideas) | ≥ 4.0 | – |
-| **Total** | **26.0** | – |
+| **Total** | **26.0** | 9 so far (rear view, inside + crew only, warm) |
 
 Hard rules that apply from day one: **≤ 3 live lights, 1 shadow map** (flashes from fires, flak and
 searchlights are a cheap shader value, `ctx.flash`, not lights); pixel ratio 1.5; **big soft see-through
