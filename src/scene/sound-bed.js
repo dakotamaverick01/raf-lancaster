@@ -19,10 +19,10 @@ const MERLINS = [
 // Seat mixes: cockpit loudest & most mechanical; nose muffled with closer engine rumble;
 // aft mid-fuselage; rear thinner engines & windier through the open Perspex cut-out.
 const SEAT_MIX = {
-  cockpit: { eng: 0.44, lp: 650, hp: 42,  exh: 0.28, crackle: 1.00, air: 0.14, rattle: 1.00, wind: 0.15, windHz: 920 },
-  nose:    { eng: 0.38, lp: 350, hp: 36,  exh: 0.30, crackle: 0.50, air: 0.12, rattle: 0.85, wind: 0.11, windHz: 460 },
-  aft:     { eng: 0.34, lp: 460, hp: 65,  exh: 0.21, crackle: 0.70, air: 0.18, rattle: 1.15, wind: 0.17, windHz: 780 },
-  rear:    { eng: 0.20, lp: 430, hp: 140, exh: 0.11, crackle: 0.32, air: 0.10, rattle: 0.90, wind: 0.46, windHz: 2200 },
+  cockpit: { eng: 0.44, lp: 650, hp: 42,  exh: 0.28, crackle: 0, air: 0.14, rattle: 1.00, wind: 0.15, windHz: 920 },
+  nose:    { eng: 0.38, lp: 350, hp: 36,  exh: 0.30, crackle: 0, air: 0.12, rattle: 0.85, wind: 0.11, windHz: 460 },
+  aft:     { eng: 0.34, lp: 460, hp: 65,  exh: 0.21, crackle: 0, air: 0.18, rattle: 1.15, wind: 0.17, windHz: 780 },
+  rear:    { eng: 0.20, lp: 430, hp: 140, exh: 0.11, crackle: 0, air: 0.10, rattle: 0.90, wind: 0.46, windHz: 2200 },
 };
 
 const UPDATE_INTERVAL = 0.1;  // <= 10 Hz param updates
@@ -295,7 +295,7 @@ export function create(ctx) {
       const airMod = 0.72 + 0.28 * Math.sin(now * 0.23 + 0.8) * Math.cos(now * 0.11 + 1.4);
       graph.airGain.gain.setTargetAtTime(mix.air * airMod * jScale, now, 0.25);
 
-      if (now >= graph.nextCrackleAt) {
+      if (mix.crackle > 0 && now >= graph.nextCrackleAt) { // crackle off (owner: "blinking noise", 13 Dec)
         scheduleBursts(graph.crackleBp, graph.crackleGain, now, 2 + Math.floor(Math.random() * 3),
           680, 520, 0.14 * mix.crackle, 0.014, 0.022, 0.015, 0.035, 0);
         graph.nextCrackleAt = now + 0.35 + Math.random() * 0.75;
