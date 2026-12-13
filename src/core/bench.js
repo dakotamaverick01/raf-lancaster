@@ -19,17 +19,20 @@ const TESTS = [
   ['glowfull',      'Full-res glow (vs half-res)'],
 ];
 const PART2_KEYS = new Set(['fires', 'smoke', 'searchlights', 'flak', 'markers', 'bombers']);
+// ?bench=quick (13 Dec, owner: "make it shorter"): 60 s soak, then only the total and the two biggest costs
+// (film look, crew). About 2 minutes. The full test (~6½ min) is only for stage gates and big changes.
+const QUICK = new URLSearchParams(location.search).get('bench') === 'quick';
 const PHASES = [['all', 'Everything on']];
-for (const t of TESTS) PHASES.push(t, ['all', 'Everything on']);
+for (const t of QUICK ? TESTS.filter(([k]) => k === 'post' || k === 'crew') : TESTS) PHASES.push(t, ['all', 'Everything on']);
 const SYNC_EVERY = 4;
 
 export function createBench(ctx, post) {
   const q = new URLSearchParams(location.search);
   if (!q.has('bench')) return null;
   const short = q.get('bench') === 'short';
-  const SOAK = short ? 0.5 : Number(q.get('soak') ?? 180);
+  const SOAK = short ? 0.5 : Number(q.get('soak') ?? (QUICK ? 60 : 180));
   const SETTLE = short ? 0.2 : 3;
-  const MEASURE = short ? 0.4 : 6;
+  const MEASURE = short ? 0.4 : QUICK ? 5 : 6;
   const { renderer, scene, camera } = ctx;
   const gl = renderer.getContext();
   const px = new Uint8Array(4);
