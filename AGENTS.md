@@ -86,6 +86,7 @@ export function create(ctx) {
 
 `ctx` holds `THREE`, `renderer`, `scene`, `camera`, `plane`, `started`, and whatever earlier modules
 share. Shared values are **read-only** for everyone except their owner; each brief that adds one lists it here.
+Shared so far: `ctx.sound` (owner `sound-bed.js`/`sound-flak.js`: `setView(name)`, `duck(db, secs)`, `thump(strength, delay, pan)`; absent with `&nosound`).
 The frame is drawn by `src/core/post.js` (bloom, grade, grain), not straight by `renderer.render()`.
 Make bright things bright enough to glow; don't add your own full-screen effects outside `post.js`.
 
