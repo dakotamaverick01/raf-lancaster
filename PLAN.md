@@ -24,7 +24,10 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   tripping on one-off hitches; now it needs 6 s of slowness and skips the first 10 s. Shaders compile on boarding.
 - **13 Dec 00:40:** look-around rear: steady 60 average (fix works); one ~33 ms frame most 10 s. Report now lists
   slow-frame times (to see if it's regular) and the draws/tris bug (showed 0) is fixed. Check on the next test.
-- **Next:** NEON-002 and NEON-003 (can run side by side), then the owner's warm-phone
+- **13 Dec 00:50: NEON-002 merged** (1 round; 53 draws, 412k tris, 3 lights). Nose view is the worst case for the
+  outside: the cockpit stand-in is an opaque tube with a small window, so it under-shows the sky (real canopy later).
+  Half-res glow adds a depth pre-pass (+12 draws, +110k tris): the bench's `glowfull` phase says if it pays.
+- **Next:** owner's warm bench on the nose view; NEON-003 (video ground); then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
 ## The key lesson from Whiskey 7
@@ -90,4 +93,5 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-002 stress outside | Neon | 1 | none | merged 13 Dec; all 12 bench phases, nose seat fixed; honest ? on glow cost |
 | NEON-001 stress inside | Neon | 1 | none | merged 13 Dec; in budget, honest self-check; nose camera sits behind the bomb aimer (fixed in 002) |
