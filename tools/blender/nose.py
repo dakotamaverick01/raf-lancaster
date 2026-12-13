@@ -50,6 +50,7 @@ ATLAS_SIZE = int(os.environ.get("NOSE_ATLAS_SIZE", "2048"))
 RENDER_SCALE = int(os.environ.get("NOSE_SCALE", "100"))
 SKIP_BAKE = os.environ.get("NOSE_SKIP_BAKE", "0") == "1"
 SKIP_EXPORT = os.environ.get("NOSE_SKIP_EXPORT", "0") == "1"
+SKIP_RENDERS = os.environ.get("NOSE_SKIP_RENDERS", "0") == "1"
 
 # Lens from PLAN.md / NEON-009: 50 deg vertical, 2.16:1 (1688 x 780)
 RENDER_W = 1688
@@ -248,13 +249,13 @@ def generate_frost_texture(filepath, size=512):
             corner_mask = max(0.0, min(1.0, 1.0 - (corner_dist - 0.02) / (0.11 + n_macro * 0.08)))
             frost = max(edge_mask ** 2.6, (corner_mask ** 2.8) * 0.85)
 
-            # Keep center 100% clear; frost crystalline & crisp only at frame rim
+            # Keep center 100% clear (RGB=0, A=0) so Three.js alphaMap & emissiveMap stay dark in center
             frost_val = frost * (0.40 + 0.60 * cryst)
             alpha = max(0.0, min(1.0, frost_val * 0.78))
-            # Cool ice-white rime tint
-            r = int(max(0.0, min(1.0, 0.80 + 0.18 * cryst)) * 255)
-            g = int(max(0.0, min(1.0, 0.86 + 0.12 * cryst)) * 255)
-            b = int(max(0.0, min(1.0, 0.96 + 0.04 * cryst)) * 255)
+            # Cool ice-white rime tint scaled by alpha
+            r = int(max(0.0, min(1.0, (0.80 + 0.18 * cryst) * alpha)) * 255)
+            g = int(max(0.0, min(1.0, (0.86 + 0.12 * cryst) * alpha)) * 255)
+            b = int(max(0.0, min(1.0, (0.96 + 0.04 * cryst) * alpha)) * 255)
             a = int(alpha * 255)
 
             idx = (py * size + px) * 4
@@ -798,20 +799,13 @@ def build_front_turret_base(bm_op):
     )
 
 
-def build_mk14_bombsight(bm_op, bm_gl, bm_ret):
+def build_mk14_bombsight(bm_head, bm_op, bm_ret):
     """
     Build the hero Mk XIV Stabilised Vector Bombsight sighting head on its mount
-    (following wartime photo CH12283 and RAF Museum Mk XIVA references):
-      - Port-side tubular mounting bracket & quick-release locking collar
-      - Leveling platform & drift-scale drum
-      - Cylindrical gyro-stabilizer housing (crackle black)
-      - Collimator projector tube, lamp housing & right-side operating handle
-      - Tilted rectangular reflector glass in slim black U-frame
-      - Glowing amber-green sword-shaped aiming reticle plane
-      - Hinged mirror-protector flap folded rearward
-      - Flexible drive cables & vacuum hose to the port-wall Mk XIV computor box
+    into its own mesh (Mk14Head) and its glowing sword reticle into Mk14Line
+    so the sighting head can be swapped independently later.
+    Port-wall Mk XIV computor box stays in bm_op (nose_opaque).
     """
-    uv_gl = bm_gl.loops.layers.uv.verify()
     uv_ret = bm_ret.loops.layers.uv.verify()
 
     # Sighting head center right in front of bomb aimer's face (Three.js coords)
@@ -824,61 +818,53 @@ def build_mk14_bombsight(bm_op, bm_gl, bm_ret):
         (-0.24, -0.03, -4.93),
         (sx - 0.08, sy - 0.09, sz),
     ]
-    add_tube_along_points(bm_op, mount_pts, 0.018, segs=12, mat_idx=1)
+    add_tube_along_points(bm_head, mount_pts, 0.018, segs=12, mat_idx=1)
     # Vertical floor strut bracing the mount
-    add_cyl(bm_op, (-0.26, -0.32, -4.92), (-0.24, -0.03, -4.93), 0.014, 0.014, segs=10, mat_idx=1)
+    add_cyl(bm_head, (-0.26, -0.32, -4.92), (-0.24, -0.03, -4.93), 0.014, 0.014, segs=10, mat_idx=1)
     # Wall mounting flange on port fuselage
-    add_box(bm_op, (-0.60, -0.08, -4.75), (0.04, 0.11, 0.11), bevel=0.004, mat_idx=1)
+    add_box(bm_head, (-0.60, -0.08, -4.75), (0.04, 0.11, 0.11), bevel=0.004, mat_idx=1)
     # Quick-release locking collar & lever at the sight base
-    add_cyl(bm_op, (sx - 0.11, sy - 0.09, sz), (sx - 0.04, sy - 0.09, sz), 0.026, 0.026, segs=14, mat_idx=1)
-    add_cyl(bm_op, (sx - 0.09, sy - 0.09, sz), (sx - 0.13, sy - 0.04, sz + 0.03), 0.006, 0.005, segs=8, mat_idx=4)
+    add_cyl(bm_head, (sx - 0.11, sy - 0.09, sz), (sx - 0.04, sy - 0.09, sz), 0.026, 0.026, segs=14, mat_idx=1)
+    add_cyl(bm_head, (sx - 0.09, sy - 0.09, sz), (sx - 0.13, sy - 0.04, sz + 0.03), 0.006, 0.005, segs=8, mat_idx=4)
 
     # 2. Mounting platform & azimuth drift-scale ring
-    add_box(bm_op, (sx, sy - 0.085, sz), (0.14, 0.022, 0.14), bevel=0.004, mat_idx=1)
-    add_cyl(bm_op, (sx, sy - 0.074, sz), (sx, sy - 0.042, sz), 0.062, 0.064, segs=24, mat_idx=2)
+    add_box(bm_head, (sx, sy - 0.085, sz), (0.14, 0.022, 0.14), bevel=0.004, mat_idx=1)
+    add_cyl(bm_head, (sx, sy - 0.074, sz), (sx, sy - 0.042, sz), 0.062, 0.064, segs=24, mat_idx=2)
     # Engraved brass drift scale collar band
-    add_cyl(bm_op, (sx, sy - 0.056, sz), (sx, sy - 0.046, sz), 0.065, 0.065, segs=24, mat_idx=4)
+    add_cyl(bm_head, (sx, sy - 0.056, sz), (sx, sy - 0.046, sz), 0.065, 0.065, segs=24, mat_idx=4)
 
     # 3. Main Mk XIV gyro-stabilizer cylindrical drum & casting housing
-    # Iconic crackle-black drum (~11 cm dia, ~10.5 cm tall) with cast side cheek plates
-    add_cyl(bm_op, (sx, sy - 0.042, sz), (sx, sy + 0.068, sz), 0.056, 0.054, segs=24, mat_idx=2)
-    # Top & bottom machined flange rings on gyro drum
-    add_cyl(bm_op, (sx, sy + 0.062, sz), (sx, sy + 0.074, sz), 0.059, 0.057, segs=24, mat_idx=1)
-    add_cyl(bm_op, (sx, sy - 0.044, sz), (sx, sy - 0.034, sz), 0.060, 0.060, segs=24, mat_idx=1)
-    # Forward-left cast gearbox / 2:1 lever housing
-    add_box(bm_op, (sx - 0.042, sy + 0.015, sz - 0.032), (0.065, 0.088, 0.075), bevel=0.006, mat_idx=2)
-    # Right-side collimator drive gearbox & knurled knobs
-    add_box(bm_op, (sx + 0.058, sy + 0.018, sz - 0.008), (0.048, 0.076, 0.072), bevel=0.005, mat_idx=2)
-    add_cyl(bm_op, (sx + 0.082, sy + 0.024, sz + 0.012), (sx + 0.106, sy + 0.024, sz + 0.012),
+    add_cyl(bm_head, (sx, sy - 0.042, sz), (sx, sy + 0.068, sz), 0.056, 0.054, segs=24, mat_idx=2)
+    add_cyl(bm_head, (sx, sy + 0.062, sz), (sx, sy + 0.074, sz), 0.059, 0.057, segs=24, mat_idx=1)
+    add_cyl(bm_head, (sx, sy - 0.044, sz), (sx, sy - 0.034, sz), 0.060, 0.060, segs=24, mat_idx=1)
+    add_box(bm_head, (sx - 0.042, sy + 0.015, sz - 0.032), (0.065, 0.088, 0.075), bevel=0.006, mat_idx=2)
+    add_box(bm_head, (sx + 0.058, sy + 0.018, sz - 0.008), (0.048, 0.076, 0.072), bevel=0.005, mat_idx=2)
+    add_cyl(bm_head, (sx + 0.082, sy + 0.024, sz + 0.012), (sx + 0.106, sy + 0.024, sz + 0.012),
             0.017, 0.017, segs=16, mat_idx=1)
-    add_cyl(bm_op, (sx + 0.082, sy - 0.012, sz - 0.018), (sx + 0.104, sy - 0.012, sz - 0.018),
+    add_cyl(bm_head, (sx + 0.082, sy - 0.012, sz - 0.018), (sx + 0.104, sy - 0.012, sz - 0.018),
             0.013, 0.013, segs=14, mat_idx=4)
 
     # 4. Prominent collimator arm & projector tube projecting forward-upward
-    add_box(bm_op, (sx + 0.048, sy + 0.082, sz - 0.055), (0.024, 0.088, 0.032),
+    add_box(bm_head, (sx + 0.048, sy + 0.082, sz - 0.055), (0.024, 0.088, 0.032),
             rot_euler_b=(0.35, 0.0, 0.0), bevel=0.004, mat_idx=1)
-    # Optical collimator barrel (pointing up-back into the tilted reflector glass)
-    add_cyl(bm_op, (sx, sy + 0.055, sz - 0.062), (sx, sy + 0.115, sz - 0.085),
+    add_cyl(bm_head, (sx, sy + 0.055, sz - 0.062), (sx, sy + 0.115, sz - 0.085),
             0.022, 0.026, segs=18, mat_idx=2)
-    # Lamp house & brass dimmer cap at base of collimator
-    add_cyl(bm_op, (sx, sy + 0.032, sz - 0.052), (sx, sy + 0.058, sz - 0.062),
+    add_cyl(bm_head, (sx, sy + 0.032, sz - 0.052), (sx, sy + 0.058, sz - 0.062),
             0.025, 0.023, segs=16, mat_idx=1)
-    add_cyl(bm_op, (sx, sy + 0.022, sz - 0.048), (sx, sy + 0.032, sz - 0.052),
+    add_cyl(bm_head, (sx, sy + 0.022, sz - 0.048), (sx, sy + 0.032, sz - 0.052),
             0.018, 0.020, segs=14, mat_idx=4)
 
     # Manual range/collimator operating handle on the right side
-    add_cyl(bm_op, (sx + 0.082, sy + 0.005, sz + 0.015), (sx + 0.145, sy - 0.020, sz + 0.045),
+    add_cyl(bm_head, (sx + 0.082, sy + 0.005, sz + 0.015), (sx + 0.145, sy - 0.020, sz + 0.045),
             0.007, 0.007, segs=10, mat_idx=1)
-    add_cyl(bm_op, (sx + 0.142, sy - 0.018, sz + 0.044), (sx + 0.165, sy - 0.028, sz + 0.055),
+    add_cyl(bm_head, (sx + 0.142, sy - 0.018, sz + 0.044), (sx + 0.165, sy - 0.028, sz + 0.055),
             0.013, 0.012, segs=12, mat_idx=5)
 
-    # Hinged metal reflector-protector flap (folded back toward the bomb aimer, covering spirit level)
-    add_box(bm_op, (sx, sy + 0.082, sz + 0.045), (0.082, 0.006, 0.056),
+    # Hinged metal reflector-protector flap (folded back toward the bomb aimer)
+    add_box(bm_head, (sx, sy + 0.082, sz + 0.045), (0.082, 0.006, 0.056),
             rot_euler_b=(-0.22, 0.0, 0.0), bevel=0.002, mat_idx=1)
 
-    # 5. Tilted rectangular reflector glass (half-mirror) & slim black metal U-frame
-    # Centered at (sx, sy + 0.128, sz - 0.010), tilted ~42 deg so the bomb aimer looks
-    # down-forward through it and sees the glowing sword reticle projected onto the target.
+    # 5. Tilted rectangular reflector U-frame & glowing sword-shaped aiming reticle (Mk14Line)
     ref_c = Vector((sx, sy + 0.128, sz - 0.010))
     ref_w = 0.092
     ref_h = 0.086
@@ -886,40 +872,18 @@ def build_mk14_bombsight(bm_op, bm_gl, bm_ret):
     ref_c_b = t2b(*ref_c)
     rot_ref = Euler((ref_tilt, 0.0, 0.0), "XYZ").to_matrix().to_4x4()
 
-    # Slim U-frame holding the reflector glass (left, right, bottom rails; top open like Mk XIV)
     hw, hh = ref_w * 0.5, ref_h * 0.5
     def ref_pt(lx, ly, lz=0.0):
         p_b = ref_c_b + (rot_ref @ Vector((lx, lz, ly)))
         return (p_b.x, p_b.z, -p_b.y)
 
-    # Left & right side posts of reflector frame
-    add_cyl(bm_op, ref_pt(-hw - 0.005, -hh), ref_pt(-hw - 0.005, hh * 0.65), 0.0055, 0.0055, segs=8, mat_idx=1)
-    add_cyl(bm_op, ref_pt(hw + 0.005, -hh), ref_pt(hw + 0.005, hh * 0.65), 0.0055, 0.0055, segs=8, mat_idx=1)
-    # Bottom support bar + trunnion hinges
-    add_cyl(bm_op, ref_pt(-hw - 0.008, -hh - 0.004), ref_pt(hw + 0.008, -hh - 0.004), 0.0065, 0.0065, segs=8, mat_idx=1)
-    # Support struts connecting reflector frame down to gyro body
-    add_cyl(bm_op, (sx - 0.048, sy + 0.068, sz - 0.008), ref_pt(-hw - 0.005, -hh), 0.006, 0.006, segs=8, mat_idx=1)
-    add_cyl(bm_op, (sx + 0.048, sy + 0.068, sz - 0.008), ref_pt(hw + 0.005, -hh), 0.006, 0.006, segs=8, mat_idx=1)
+    add_cyl(bm_head, ref_pt(-hw - 0.005, -hh), ref_pt(-hw - 0.005, hh * 0.65), 0.0055, 0.0055, segs=8, mat_idx=1)
+    add_cyl(bm_head, ref_pt(hw + 0.005, -hh), ref_pt(hw + 0.005, hh * 0.65), 0.0055, 0.0055, segs=8, mat_idx=1)
+    add_cyl(bm_head, ref_pt(-hw - 0.008, -hh - 0.004), ref_pt(hw + 0.008, -hh - 0.004), 0.0065, 0.0065, segs=8, mat_idx=1)
+    add_cyl(bm_head, (sx - 0.048, sy + 0.068, sz - 0.008), ref_pt(-hw - 0.005, -hh), 0.006, 0.006, segs=8, mat_idx=1)
+    add_cyl(bm_head, (sx + 0.048, sy + 0.068, sz - 0.008), ref_pt(hw + 0.005, -hh), 0.006, 0.006, segs=8, mat_idx=1)
 
-    # Reflector glass plate (chamfered top corners, clear glass in bm_gl)
-    ch = 0.014
-    poly_local = [
-        (-hw, -hh),
-        (hw, -hh),
-        (hw, hh - ch),
-        (hw - ch, hh),
-        (-hw + ch, hh),
-        (-hw, hh - ch),
-    ]
-    gl_verts = [bm_gl.verts.new(ref_c_b + (rot_ref @ Vector((lx, 0.0, ly)))) for lx, ly in poly_local]
-    f_ref = bm_gl.faces.new(gl_verts)
-    f_ref.smooth = False
-    f_ref.material_index = 0
-    # Center UVs in the clear middle of the frost texture (0.45..0.55) so reflector is NEVER frosted
-    for loop, (lx, ly) in zip(f_ref.loops, poly_local):
-        loop[uv_gl].uv = (0.5 + lx * 0.4, 0.5 + ly * 0.4)
-
-    # Glowing sword-shaped aiming reticle plane (offset 1.5 mm toward eye on the reflector glass)
+    # Glowing sword-shaped aiming reticle plane (Mk14Line)
     ret_corners = [
         (-hw * 0.92, -hh * 0.92, 0.0, 0.0),
         (hw * 0.92, -hh * 0.92, 1.0, 0.0),
@@ -949,13 +913,12 @@ def build_mk14_bombsight(bm_op, bm_gl, bm_ret):
         (-0.48, -0.10, -4.94),
         (-0.66, 0.06, -4.76),
     ]
-    add_tube_along_points(bm_op, cable1, 0.009, segs=8, mat_idx=5)
-    add_tube_along_points(bm_op, cable2, 0.007, segs=8, mat_idx=5)
+    add_tube_along_points(bm_head, cable1, 0.009, segs=8, mat_idx=5)
+    add_tube_along_points(bm_head, cable2, 0.007, segs=8, mat_idx=5)
 
     # Mk XIV Computor box mounted on port fuselage wall (x = -0.70, y = 0.18, z = -4.68)
     add_box(bm_op, (-0.70, 0.18, -4.68), (0.20, 0.26, 0.34),
             rot_euler_b=(0.0, 0.18, 0.0), bevel=0.008, mat_idx=2)
-    # Wind & altitude setting dials on the computor face
     for dz in (-0.08, 0.06):
         for dy in (-0.05, 0.06):
             add_cyl(
@@ -1350,15 +1313,16 @@ def setup_cycles(samples):
     scene.view_settings.exposure = 0.12
 
 
-def smart_unwrap_and_bake(obj_opaque):
+def smart_unwrap_and_bake(bake_objs):
     """
-    UV-unwrap nose_opaque into a single 0..1 atlas and bake DIFFUSE (Color only,
-    which includes our procedural grime, worn edges, and Cycles Ambient Occlusion!)
+    UV-unwrap nose_opaque and Mk14Head together into a single 0..1 atlas and bake
+    DIFFUSE (Color only: procedural grime, worn edges, and Cycles Ambient Occlusion)
     into assets/models/nose-atlas.jpg.
     """
     bpy.ops.object.select_all(action="DESELECT")
-    obj_opaque.select_set(True)
-    bpy.context.view_layer.objects.active = obj_opaque
+    for o in bake_objs:
+        o.select_set(True)
+    bpy.context.view_layer.objects.active = bake_objs[0]
 
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
@@ -1379,26 +1343,36 @@ def smart_unwrap_and_bake(obj_opaque):
     bake_img = bpy.data.images.new("NoseAtlasBake", width=ATLAS_SIZE, height=ATLAS_SIZE, alpha=False)
     bake_img.colorspace_settings.name = "sRGB"
 
-    # Add an unconnected active Image Texture node to every material slot on obj_opaque
-    for mat in obj_opaque.data.materials:
-        nt = mat.node_tree
-        img_node = nt.nodes.new("ShaderNodeTexImage")
-        img_node.image = bake_img
-        img_node.select = True
-        nt.nodes.active = img_node
+    # Add an unconnected active Image Texture node to every unique material on bake_objs
+    seen_mats = set()
+    for o in bake_objs:
+        for mat in o.data.materials:
+            if mat.name in seen_mats:
+                continue
+            seen_mats.add(mat.name)
+            nt = mat.node_tree
+            img_node = nt.nodes.new("ShaderNodeTexImage")
+            img_node.image = bake_img
+            img_node.select = True
+            nt.nodes.active = img_node
 
     scene.render.bake.use_pass_direct = False
     scene.render.bake.use_pass_indirect = False
     scene.render.bake.use_pass_color = True
     scene.render.bake.margin = 6
-    bpy.ops.object.bake(type="DIFFUSE")
+
+    for idx, o in enumerate(bake_objs):
+        bpy.ops.object.select_all(action="DESELECT")
+        o.select_set(True)
+        bpy.context.view_layer.objects.active = o
+        scene.render.bake.use_clear = (idx == 0)
+        bpy.ops.object.bake(type="DIFFUSE")
 
     # Save as JPEG (Q88) <= 2 MB budget
     scene.render.image_settings.file_format = "JPEG"
     scene.render.image_settings.quality = 88
     bake_img.filepath_raw = OUT_ATLAS
     bake_img.save_render(OUT_ATLAS, scene=scene)
-    # Reload saved JPEG so both GLB and render use exact final compressed atlas
     loaded = bpy.data.images.load(OUT_ATLAS, check_existing=True)
     print(f"[nose] Baked atlas in {time.time() - t0:.1f}s -> {OUT_ATLAS} ({os.path.getsize(OUT_ATLAS)//1024} KB)")
     return loaded
@@ -1649,37 +1623,41 @@ def main():
     bpy.context.scene.collection.children.link(col_export)
     bpy.context.scene.collection.children.link(col_env)
 
-    # 2. Build all geometry into 3 clean meshes (= 3 draw calls total)
+    # 2. Build all geometry into 4 clean named meshes (= 4 draw calls total):
+    #    nose_opaque, Mk14Head (swappable sighting head), nose_glass, Mk14Line (emissive reticle)
     bm_op = bmesh.new()
+    bm_head = bmesh.new()
     bm_gl = bmesh.new()
     bm_ret = bmesh.new()
 
     build_nose_hull_and_frames(bm_op, bm_gl)
     build_floor_and_cushion(bm_op)
     build_front_turret_base(bm_op)
-    build_mk14_bombsight(bm_op, bm_gl, bm_ret)
+    build_mk14_bombsight(bm_head, bm_op, bm_ret)
     build_selector_panel_and_release(bm_op)
 
-    # Count triangles before freeing bmeshes
     def tri_count(bm):
         return sum(max(1, len(f.verts) - 2) for f in bm.faces)
 
     n_op = tri_count(bm_op)
+    n_hd = tri_count(bm_head)
     n_gl = tri_count(bm_gl)
     n_ret = tri_count(bm_ret)
-    print(f"[nose] Geometry built: opaque={n_op} tris, glass={n_gl} tris, reticle={n_ret} tris, total={n_op + n_gl + n_ret} tris")
+    print(f"[nose] Geometry built: opaque={n_op}, Mk14Head={n_hd}, glass={n_gl}, Mk14Line={n_ret}, total={n_op + n_hd + n_gl + n_ret} tris")
 
     obj_opaque = new_mesh_obj("nose_opaque", bm_op, col_export)
+    obj_head = new_mesh_obj("Mk14Head", bm_head, col_export)
     obj_glass = new_mesh_obj("nose_glass", bm_gl, col_export)
-    obj_reticle = new_mesh_obj("nose_reticle", bm_ret, col_export)
+    obj_reticle = new_mesh_obj("Mk14Line", bm_ret, col_export)
 
-    # Assign procedural pre-bake materials to opaque mesh
+    # Assign procedural pre-bake materials to both opaque meshes
     pre_mats = make_prebake_materials()
-    for m in pre_mats:
-        obj_opaque.data.materials.append(m)
+    for o in (obj_opaque, obj_head):
+        for m in pre_mats:
+            o.data.materials.append(m)
 
     # 3. Smart UV project & bake AO + worn matt-black paint into single 2048^2 atlas
-    atlas_img = smart_unwrap_and_bake(obj_opaque)
+    atlas_img = smart_unwrap_and_bake([obj_opaque, obj_head])
     frost_img = bpy.data.images.load(OUT_FROST, check_existing=True)
     reticle_img = bpy.data.images.load(OUT_RETICLE, check_existing=True)
 
@@ -1688,8 +1666,9 @@ def main():
     mat_glb_glass = make_glb_glass_material(frost_img)
     mat_glb_reticle = make_glb_reticle_material(reticle_img)
 
-    obj_opaque.data.materials.clear()
-    obj_opaque.data.materials.append(mat_baked)
+    for o in (obj_opaque, obj_head):
+        o.data.materials.clear()
+        o.data.materials.append(mat_baked)
     obj_glass.data.materials.clear()
     obj_glass.data.materials.append(mat_glb_glass)
     obj_reticle.data.materials.clear()
@@ -1697,7 +1676,7 @@ def main():
 
     if not SKIP_EXPORT:
         bpy.ops.object.select_all(action="DESELECT")
-        for o in (obj_opaque, obj_glass, obj_reticle):
+        for o in (obj_opaque, obj_head, obj_glass, obj_reticle):
             o.select_set(True)
         bpy.ops.export_scene.gltf(
             filepath=OUT_GLB,
@@ -1714,22 +1693,23 @@ def main():
         glb_kb = os.path.getsize(OUT_GLB) // 1024
         print(f"[nose] Exported {OUT_GLB} ({glb_kb} KB)")
 
-    # 5. Switch glass & reticle to rich Cycles render shaders, build night backdrop, render 2 stills
-    obj_glass.data.materials.clear()
-    obj_glass.data.materials.append(make_glass_material(frost_img))
-    obj_glass.visible_shadow = False  # let fire under-glow pass freely through clear perspex
-    obj_reticle.data.materials.clear()
-    obj_reticle.data.materials.append(make_reticle_material(reticle_img))
-    obj_reticle.visible_shadow = False
+    if not SKIP_RENDERS:
+        # 5. Switch glass & reticle to rich Cycles render shaders, build night backdrop, render 2 stills
+        obj_glass.data.materials.clear()
+        obj_glass.data.materials.append(make_glass_material(frost_img))
+        obj_glass.visible_shadow = False  # let fire under-glow pass freely through clear perspex
+        obj_reticle.data.materials.clear()
+        obj_reticle.data.materials.append(make_reticle_material(reticle_img))
+        obj_reticle.visible_shadow = False
 
-    build_night_backdrop_and_lights(col_env)
-    setup_cycles(RENDER_SAMPLES)
+        build_night_backdrop_and_lights(col_env)
+        setup_cycles(RENDER_SAMPLES)
 
-    cam_main = make_camera("CamNoseMain", NOSE_CAM_THREE, NOSE_CAM_YAW, NOSE_CAM_PITCH, col_env)
-    cam_side = make_camera("CamNoseSide", SIDE_CAM_THREE, SIDE_CAM_YAW, SIDE_CAM_PITCH, col_env)
+        cam_main = make_camera("CamNoseMain", NOSE_CAM_THREE, NOSE_CAM_YAW, NOSE_CAM_PITCH, col_env)
+        cam_side = make_camera("CamNoseSide", SIDE_CAM_THREE, SIDE_CAM_YAW, SIDE_CAM_PITCH, col_env)
 
-    render_still(cam_main, OUT_MOCK_MAIN)
-    render_still(cam_side, OUT_MOCK_SIDE)
+        render_still(cam_main, OUT_MOCK_MAIN)
+        render_still(cam_side, OUT_MOCK_SIDE)
 
     print(f"[nose] Done in {time.time() - t_start:.1f}s")
 
