@@ -71,4 +71,4 @@ Push 1: the two Blender stills. Push 2: `node tools/serve.mjs`, 844×390, save t
 - Mock-up approved (push 1), then the scene matches it (push 2): curved canopy, clear glass with edge frost,
   matt black panel with green dials, soft baked depth; reads like the target frame's layout.
 - Budget met; nose and other seats unchanged.
-- `node tools/check.mjs NEON-005` PASS, `SELF-CHECK.md` saved, pushed, ≤ 5 lines.
+- `node tools/check.mjs NEON-005` PASS, `SELF-CHECK.md` saved, pushed, one line.

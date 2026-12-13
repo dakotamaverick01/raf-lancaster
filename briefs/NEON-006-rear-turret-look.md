@@ -56,4 +56,4 @@ Push 2: `node tools/serve.mjs`, 844×390, save to `review/NEON-006/`: `rear-afte
 - Mock-up approved, then the scene matches it: cramped FN20, four slim guns by the head, open cut-out, frosted
   edges, tail fins, city behind.
 - Budget met; other seats unchanged.
-- `node tools/check.mjs NEON-006` PASS, `SELF-CHECK.md` saved, pushed, ≤ 5 lines.
+- `node tools/check.mjs NEON-006` PASS, `SELF-CHECK.md` saved, pushed, one line.
