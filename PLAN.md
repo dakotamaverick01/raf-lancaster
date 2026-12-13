@@ -1,5 +1,9 @@
 # RAF Lancaster — Plan
 
+**Jobs page (owner's hub):** https://claude.ai/artifact/CmureMJJqZRsou9GHWK15x · db: `focus/current` (test now),
+`jobs/<id>` {order, id, title, who, state: todo|running|pushed|mac|waiting|done, status, say, link}, `feedback/<focus id>`.
+Claude updates it on every brief written, started, pushed or merged. **Phone tests:** `tests.html`.
+
 **Keep this file short** (under ~8 KB). Whiskey 7's plan grew past 100 KB; history goes in git, not here.
 
 **Finish line:** a public link that runs smoothly on the owner's iPhone: a few minutes aboard a Lancaster at
