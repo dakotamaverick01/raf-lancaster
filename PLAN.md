@@ -65,12 +65,11 @@ means a fix brief, not a merge.
 | 13 Dec | Frame rate: 60 for the ride, deliberate locked 30 for the bomb run (≤ 12 ms / ≤ 26 ms warm). |
 | 13 Dec | Experience: 3–4 min, run-in and bomb run only; cuts between crew positions (pilot → bomb aimer → rear gunner). |
 | 13 Dec | Ground: A/B test a Blender-rendered looping video of the burning city against the live 3D one (NEON-003). |
+| 13 Dec | Target frames: concept stills from Gemini images (`reference/target-frames/`) before each visual stage; briefs are judged against them. |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
 
 ## Ideas on the table (13 Dec, waiting for John's call)
 - **Sound early, not last:** the bomb aimer's "left, left… steady… bombs gone" on the intercom.
-- **Target frames:** 2–3 concept stills (Gemini image generation) of each money shot before each visual
-  stage; every brief is judged against them.
 
 ## Parked (decided the next day, never mid-stage)
 - A low-detail tier for older phones (anyone John shares with).
