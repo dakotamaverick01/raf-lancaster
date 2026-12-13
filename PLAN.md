@@ -43,6 +43,10 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   the CC-BY 3-view drawing.
 - **13 Dec 01:20: S1 numbers in.** Whole bomb run at full density: **13.5 ms** warm (budget 26; 60-fps line is 12).
   Video ground saves nothing (13.8). Budgets agreed. **S1 DONE.** Ground decided: live 3D on a Blender-painted ground.
+- **13 Dec 07:45: NEON-004 merged** (1 round; +1.6k tris, +0 draws, 3 lights). Cockpit now has a big framed
+  glass canopy, so the cockpit speed reading is honest. Look notes for S2: glass far too milky (frost covers whole
+  panes, not just edges), roof flat and boxy, side blisters read as big bubbles, dials amber not green UV.
+  Hub: QUICK cockpit test marked TEST THIS NOW. **S2 started:** plan proposed to the owner as decision cards.
 - **Next (old):** owner's warm benches: nose live, then nose video; then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
@@ -113,6 +117,7 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| NEON-004 cockpit glazing | Neon | 1 | none | merged 13 Dec; in budget, honest; glass too milky (look fixed in S2) |
 | SCOUT-001/002 | Gemini app | 1 | none | 13 Dec; thin (links only, no inside sizes) but enough; no rerun |
 | NEON-003 video ground | Neon | 1 | small: plane moved to live ground's y/size, wired in main.js | merged 13 Dec; plays, loops; looks weak |
 | NEON-002 stress outside | Neon | 1 | none | merged 13 Dec; all 12 bench phases, nose seat fixed; honest ? on glow cost |
