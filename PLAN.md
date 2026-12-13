@@ -22,6 +22,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
   the auto 30-lock, which hides the real cost. Test hub `tests.html` built; asked for the rear speed test.
 - **13 Dec 00:35:** warm bench, rear view: **9 ms** total (room for 60). The free-roam 30 was the auto 30-lock
   tripping on one-off hitches; now it needs 6 s of slowness and skips the first 10 s. Shaders compile on boarding.
+- **13 Dec 00:40:** look-around rear: steady 60 average (fix works); one ~33 ms frame most 10 s. Report now lists
+  slow-frame times (to see if it's regular) and the draws/tris bug (showed 0) is fixed. Check on the next test.
 - **Next:** NEON-002 and NEON-003 (can run side by side), then the owner's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 

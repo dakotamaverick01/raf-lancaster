@@ -18,6 +18,8 @@ export function createPerf(ctx) {
           `draws ${info.calls}  tris ${(info.triangles / 1000).toFixed(1)}k · pr ${pr} · ${g}${sh}`;
         frames = 0; time = 0; worst = 0;
       }
+      const r = ctx.renderer.info.render;
+      if (r.calls) ctx.lastInfo = { calls: r.calls, triangles: r.triangles };   // report.js reads this (info is reset here)
       ctx.renderer.info.reset();
     },
   };
