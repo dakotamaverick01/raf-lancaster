@@ -12,6 +12,8 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 - **13 Dec 23:15:** briefs tightened (3 lights, `ctx.flash`, half-res glow). Ideas below sent to John;
   frame rate decided (60 ride / locked 30 bomb run). GitHub Pages still to switch on (John: Settings → Pages → main).
 - **13 Dec 23:25:** John chose short/dense, crew-position cuts, video-ground A/B. NEON-003 written.
+- **13 Dec 23:25:** target frames + early sound decided. John can make the Gemini stills
+  (`reference/target-frames/PROMPTS.md`) any time.
 - **Next:** John starts **NEON-001** (stress test part 1). Then NEON-002 (part 2), then John's warm-phone
   `?bench`, then Claude writes the budget table below from the result.
 
@@ -28,7 +30,8 @@ positions**: pilot's cockpit → bomb aimer in the nose → rear gunner watching
    engine), NEON-002 (outside), NEON-003 (video ground A/B, can run alongside 002). Then John's warm
    `?bench`. *Done when* the budget table has real numbers and John has agreed them, and video vs live
    ground is decided.
-2. **S2 The look:** target frames first (concept stills), then the real Lancaster interior and grade.
+2. **S2 The look and sound:** target frames first (concept stills), then the real Lancaster interior and grade,
+   with engine drone and the intercom voices going in at the same time (invented AI voices, a line sheet from Claude).
 3. **S3 The crew:** seven men, animated, using Whiskey 7's crew system.
 4. **S4 The run-in and bomb run** for real, inside the S1 budgets: cuts, story, intercom voices. Then ship.
 
@@ -66,10 +69,8 @@ means a fix brief, not a merge.
 | 13 Dec | Experience: 3–4 min, run-in and bomb run only; cuts between crew positions (pilot → bomb aimer → rear gunner). |
 | 13 Dec | Ground: A/B test a Blender-rendered looping video of the burning city against the live 3D one (NEON-003). |
 | 13 Dec | Target frames: concept stills from Gemini images (`reference/target-frames/`) before each visual stage; briefs are judged against them. |
+| 13 Dec | Sound early: engines and intercom voices from S2, so visuals are judged with sound on. |
 | 13 Dec | Film grade: start from Whiskey 7's grade 1, "War film". |
-
-## Ideas on the table (13 Dec, waiting for John's call)
-- **Sound early, not last:** the bomb aimer's "left, left… steady… bombs gone" on the intercom.
 
 ## Parked (decided the next day, never mid-stage)
 - A low-detail tier for older phones (anyone John shares with).
