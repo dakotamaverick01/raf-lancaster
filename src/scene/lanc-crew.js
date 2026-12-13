@@ -19,7 +19,7 @@ const SHADOW_LAYER = 1;
 const CREW = [
   { role: 'Pilot',       body: 1, pos: [-0.44, 0.30, -2.56], yaw: Math.PI,          pitch: 0,    side: -1, idle: 'idle_stoic' },
   { role: 'Engineer',    body: 2, pos: [0.46,  0.28, -2.35], yaw: Math.PI + 0.18,   pitch: 0,    side: 1,  idle: 'idle_nervous' },
-  { role: 'Bomb Aimer',  body: 3, pos: [-0.14, 0.22, -4.45], yaw: Math.PI,          pitch: 1.22, side: -1, idle: 'idle_window' },
+  { role: 'Bomb Aimer',  body: 3, pos: [-0.16, -0.06, -4.35], yaw: Math.PI,         pitch: 1.50, side: -1, idle: 'idle_window' },
   { role: 'Navigator',   body: 2, pos: [-0.30, 0.24, -0.58], yaw: -Math.PI / 2,     pitch: 0,    side: -1, idle: 'idle_fidget' },
   { role: 'Wireless Op', body: 1, pos: [-0.30, 0.24,  0.65], yaw: -Math.PI / 2,     pitch: 0,    side: -1, idle: 'idle_stoic' },
   { role: 'Mid-Upper',   body: 3, pos: [0.0,   1.10,  4.20], yaw: 0,                pitch: 0,    side: 1,  idle: 'idle_nervous' },

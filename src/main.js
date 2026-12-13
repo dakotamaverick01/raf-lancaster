@@ -10,6 +10,10 @@ import * as lancInside from './scene/lanc-inside.js';
 import * as lancCrew from './scene/lanc-crew.js';
 import * as motion from './scene/motion.js';
 import * as shake from './scene/shake.js';
+import * as bombGround from './scene/bomb-ground.js';
+import * as bombMarkers from './scene/bomb-markers.js';
+import * as bombBombers from './scene/bomb-bombers.js';
+import * as bombSky from './scene/bomb-sky.js';
 
 const VALID_LOADS = new Set([0.5, 1, 1.5, 2]);
 const LOOK_SPEED = 0.005;
@@ -54,6 +58,10 @@ const SCENE_MODULES = [
   ['lanc-crew', lancCrew],
   ['motion', motion],
   ['shake', shake],
+  ['bomb-ground', bombGround],
+  ['bomb-markers', bombMarkers],
+  ['bomb-bombers', bombBombers],
+  ['bomb-sky', bombSky],
 ];
 const modules = SCENE_MODULES.map(([, m]) => m.create(ctx));
 const names = SCENE_MODULES.map(([n]) => n);
