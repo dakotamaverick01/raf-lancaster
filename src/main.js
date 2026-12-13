@@ -95,6 +95,7 @@ const byModule = {};
 function frame(now) {
   requestAnimationFrame(frame);
   if (!bench && ctx.frameCap === 30 && (odd = !odd)) return;
+  const f0 = performance.now();   // script time of the whole frame, for the slow-patch report
   const dt = Math.min((now - last) / 1000, 0.1);
   last = now;
   const t = now / 1000;
@@ -126,6 +127,6 @@ function frame(now) {
     perfEl.textContent += ` · load ${ctx.load} · ${viewName}`;
   }
   autoRes.update();
-  report.update(dt);
+  report.update(dt, performance.now() - f0);
 }
 requestAnimationFrame(frame);

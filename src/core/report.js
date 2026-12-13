@@ -43,6 +43,20 @@ export function createReport(ctx) {
   const events = [];
   let frames = 0, time = 0, worst = 0, lastLock = false, lastPr = 0;
   const slow = [];   // times of single slow frames (> 25 ms), to spot a regular hitch
+  // Slow-patch detective (13 Dec, owner's cockpit test: ~8 s of a missed frame every 0.2 s at 88 s, at 39 s the
+  // run before). A patch = slow frames less than 1.5 s apart. For each patch: when, how long, how many slow frames,
+  // where the camera pointed (yaw/pitch°), flak bursts per second during it, and the script time (JS ms) of its
+  // frames against the normal JS ms. JS about normal = the graphics chip (or heat) is the bottleneck, not our code
+  // or garbage collection. Big single hitches (> 45 ms) are listed apart with their own JS ms.
+  const patches = [], big = [];
+  let touching = 0;   // fingers on the screen: a patch only while dragging points at touch handling, not drawing
+  addEventListener('pointerdown', () => { touching++; }, true);
+  const lift = () => { touching = Math.max(0, touching - 1); };
+  addEventListener('pointerup', lift, true); addEventListener('pointercancel', lift, true);
+  let patch = null, jsSum = 0, jsN = 0, lastBump = ctx.motion?.bumpId ?? 0, bumpsAll = 0, runT = 0;
+  const deg = (r) => Math.round((((r * 180) / Math.PI) % 360 + 540) % 360 - 180);
+  const fmtPatch = (p) => `${p.at}s for ${p.len.toFixed(1)}s: ${p.n} slow, look ${p.yaw}/${p.pitch}, ` +
+    `flak ${(p.bumps / Math.max(p.len, 1)).toFixed(1)}/s, touch ${Math.round((100 * p.touch) / p.frames)}%, js ${(p.js / p.frames).toFixed(1)}ms`;
 
   function line() {
     const info = ctx.lastInfo || ctx.renderer.info.render;
@@ -53,7 +67,10 @@ export function createReport(ctx) {
       ` · draws ${info.calls} tris ${(info.triangles / 1000).toFixed(0)}k · ${ua.replace(/_/g, '.')}` +
       `\nfps per ${STEP}s (avg/slowest): ${hist.join(' ') || 'none yet'}` +
       (events.length ? `\nchanges: ${events.join(' · ')}` : '') +
-      (slow.length ? `\nslow frames at (s): ${slow.slice(-40).join(' ')}` : '');
+      (slow.length ? `\nslow frames at (s): ${slow.slice(-20).join(' ')}` : '') +
+      `\nslow patches (${patches.length + (patch ? 1 : 0)}): ${[...patches, ...(patch ? [patch] : [])].slice(-8).map(fmtPatch).join(' · ') || 'none'}` +
+      ` · normal js ${jsN ? (jsSum / jsN).toFixed(1) : '?'}ms, flak ${runT > 0 ? (bumpsAll / runT).toFixed(1) : '?'}/s` +
+      (big.length ? `\nbig hitches (s:js ms): ${big.slice(-12).join(' ')}` : '');
   }
 
   btn.addEventListener('click', async (e) => {
@@ -65,7 +82,8 @@ export function createReport(ctx) {
   });
 
   return {
-    update(dt) {
+    // jsMs: script time of this frame (main.js measures it), to tell our code apart from the graphics chip.
+    update(dt, jsMs = 0) {
       if (!ctx.started) return;
       if (panel && !finished) {
         testT += dt;
@@ -73,7 +91,25 @@ export function createReport(ctx) {
         if (testT >= secsTotal) finish();
       }
       frames++; time += dt; worst = Math.max(worst, dt);
-      if (dt > 0.025 && !ctx.frameCap) slow.push(((performance.now() - t0) / 1000).toFixed(1));
+      const nowS = (performance.now() - t0) / 1000;
+      const bumped = ctx.motion && ctx.motion.bumpId !== lastBump;
+      if (bumped) { lastBump = ctx.motion.bumpId; bumpsAll++; }
+      runT += dt;
+      const isSlow = dt > 0.025 && !ctx.frameCap;
+      if (dt > 0.045 && nowS > 3) big.push(`${nowS.toFixed(1)}:${jsMs.toFixed(0)}`);
+      if (patch && nowS - patch.last > 1.5) { patch.len = patch.last - patch.start; if (patch.n >= 4) patches.push(patch); patch = null; }   // 1–3 slow frames = a hitch, not a patch
+      if (isSlow) {
+        slow.push(nowS.toFixed(1));
+        if (!patch) {
+          patch = { start: nowS, at: Math.round(nowS), last: nowS, len: 0, n: 0, js: 0, frames: 0, bumps: 0, touch: 0,
+            yaw: deg(ctx.camera.rotation.y), pitch: deg(ctx.camera.rotation.x) };
+        }
+        patch.n++; patch.last = nowS;
+      }
+      if (patch) {
+        patch.len = Math.max(patch.len, nowS - patch.start); patch.js += jsMs; patch.frames++; if (touching) patch.touch++;
+        if (bumped) patch.bumps++;
+      } else if (dt < 0.02) { jsSum += jsMs; jsN++; }
       const secs = Math.round((performance.now() - t0) / 1000);
       const lock = ctx.frameCap === 30, pr = ctx.renderer.getPixelRatio();
       if (lock !== lastLock) { events.push(`${secs}s ${lock ? '30-lock on' : '30-lock off'}`); lastLock = lock; }
