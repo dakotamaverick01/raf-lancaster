@@ -9,6 +9,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { attachFlashShader } from './flash.js';
 import { attachWear } from './lanc-wear.js';
+import { nightFill } from './night.js';
 
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 const AFT_GLB = 'assets/models/aft-fuselage.glb';
@@ -68,6 +69,7 @@ export function create(ctx) {
           });
           const fm = ctx.inside?.mats?.fuselage;
           attachWear(mat, fm?.map, fm?.normalMap, { chip: 0.22, bump: 0.45, fill: 0.28 * (ctx.night?.fill ?? 1) });
+          nightFill(ctx, mat, 0.22, 0.28);
           obj.material = attachFlashShader(mat, ctx, 'lanc_aft_baked');
           obj.castShadow = false;
           obj.receiveShadow = true;

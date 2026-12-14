@@ -8,6 +8,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { attachFlashShader } from './flash.js';
+import { nightFill } from './night.js';
 
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 const NOSE_GLB = 'assets/models/nose.glb';
@@ -105,6 +106,7 @@ export function create(ctx) {
               metalness: 0.45,
               side: THREE.DoubleSide,
             });
+            nightFill(ctx, mat, 0.1);
             sharedBakedMat = attachFlashShader(mat, ctx, 'lanc_nose_baked');
           }
           obj.material = sharedBakedMat;
