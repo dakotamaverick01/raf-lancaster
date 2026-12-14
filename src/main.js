@@ -43,9 +43,15 @@ ctx.benchTargets = {};
 const camQ = (q.get('cam') || '').split(',').map(Number);
 const seat = camQ.length === 5 && camQ.every(Number.isFinite)
   ? { x: camQ[0], y: camQ[1], z: camQ[2], yaw: camQ[3], pitch: camQ[4] } : lancInside.VIEWS[viewName];
-// ?run (S4): the director owns the camera (ctx.shot); a drag only peeks and springs back when you let go.
+// ?run (S4): the director owns the camera (ctx.shot); a drag looks around on top of it, as far as the seat's
+// ctx.shot.look allows. Let go and the look stays put; after 4 s idle it drifts slowly home, and at the big
+// moments (ctx.shot.pull) it swings back quickly. Every cut re-centres it.
 const directed = q.has('run');
-const PEEK_YAW = 1.1, PEEK_PITCH = 0.6;
+let idle = 0, lastCut = 0;
+const clampLook = () => {
+  const L = ctx.shot?.look; if (!L) return;
+  yaw = Math.max(-L.yaw, Math.min(L.yaw, yaw)); pitch = Math.max(-L.down, Math.min(L.up, pitch));
+};
 let yaw = directed ? 0 : seat.yaw, pitch = directed ? 0 : seat.pitch;
 let lookId = null, lookX = 0, lookY = 0;
 const dom = ctx.renderer.domElement;
@@ -58,7 +64,7 @@ dom.addEventListener('pointermove', (e) => {
   if (e.pointerId !== lookId) return;
   yaw -= (e.clientX - lookX) * LOOK_SPEED;
   pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch - (e.clientY - lookY) * LOOK_SPEED));
-  if (directed) { yaw = Math.max(-PEEK_YAW, Math.min(PEEK_YAW, yaw)); pitch = Math.max(-PEEK_PITCH, Math.min(PEEK_PITCH, pitch)); }
+  if (directed) clampLook();
   lookX = e.clientX; lookY = e.clientY;
 });
 const releaseLook = (e) => { if (e.pointerId === lookId) lookId = null; };
@@ -125,8 +131,12 @@ function frame(now) {
   const c0 = performance.now();
 
   if (ctx.shot) {
-    if (lookId === null) { const k = Math.exp(-dt * 1.6); yaw *= k; pitch *= k; }   // the peek drifts back
     const s = ctx.shot;
+    if (s.cut !== lastCut) { lastCut = s.cut; yaw = pitch = 0; idle = 0; }
+    clampLook();
+    idle = lookId === null ? idle + dt : 0;
+    const rate = lookId !== null ? 0 : s.pull ? 2.2 : idle > 4 ? 0.35 : 0;   // per second
+    if (rate) { const k = Math.exp(-dt * rate); yaw *= k; pitch *= k; }
     ctx.camera.position.set(s.x, s.y, s.z);
     ctx.camera.rotation.set(s.pitch + pitch, s.yaw + yaw, 0);
   } else {
