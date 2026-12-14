@@ -45,7 +45,8 @@ export function create(ctx) {
   credit.textContent = 'Voices: elevenlabs.io';
 
   ctx.shot = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
-  let t = startAt, shotI = -1, cueI = 0, lineI = -1, cardI = -1, warmed = 0, done = false, preloaded = false;
+  let t = startAt, shotI = -1, cueI = 0, lineI = -1, cardI = -1, warmed = 0, done = false, loadT = 0;
+  const toLoad = [...new Set(LINES.filter((l) => VOICED.has(l[4]) && l[0] >= startAt).map((l) => l[4]))];
   const subsOn = q.get('subs') !== '0';
   while (cueI < CUES.length && CUES[cueI][0] < startAt - 12) cueI++;   // ?from: replay the last 12 s of cues at board
 
@@ -61,6 +62,7 @@ export function create(ctx) {
     for (const v of ['nose', 'aft', 'rear', 'cockpit']) {
       const s = VIEWS[v];
       applyView(ctx, v);
+      ctx.air?.show(v);   // the seat's cabin air too, so its shaders are ready
       c.position.set(s.x, s.y, s.z); c.rotation.set(s.pitch, s.yaw, 0); c.updateMatrixWorld();
       ctx.renderFrame?.();
     }
@@ -94,9 +96,11 @@ export function create(ctx) {
       if (!ctx.started) return;
       if (warmed === 0 || (warmed === 1 && t > 6)) { warm(); warmed++; }
       t += dt;
-      if (!preloaded && ctx.sound?.radio?.preload && ctx.sound.context) {   // decode every voice line up front
-        preloaded = true;
-        for (const l of LINES) if (VOICED.has(l[4]) && l[0] >= startAt) ctx.sound.radio.preload(voiceUrl(l[4]));
+      // Voices load one at a time, in order, mostly under the opening black (14 Dec: loading all 32 at once
+      // stuttered the first 35 s on the phone).
+      if (ctx.sound?.radio?.preload && ctx.sound.context && (loadT -= dt) <= 0 && toLoad.length) {
+        loadT = 0.35;
+        ctx.sound.radio.preload(voiceUrl(toLoad.shift()));
       }
 
       let i = shotI < 0 ? 0 : shotI;

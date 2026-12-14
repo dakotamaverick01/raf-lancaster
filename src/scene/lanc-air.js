@@ -134,6 +134,7 @@ export function create(ctx) {
   const [, instGlow, lamp] = ctx.inside?.lights || [];
   const seats = {};
   for (const view of Object.keys(AIR)) seats[view] = buildSeat(ctx, view, AIR[view], amt, instGlow, lamp);
+  ctx.air = { show(v) { for (const view in seats) for (const o of seats[view].objs) o.visible = view === v; } };
   return {
     update(dt, t) {
       for (const view in seats) {
