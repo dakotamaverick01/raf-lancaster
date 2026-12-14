@@ -6,6 +6,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>RAF Lancaster</title>
 <link rel="stylesheet" href="src/style.css">
+<script>
+// Public front door (ship pass): the bare address plays the directed run with no test readout or Copy button.
+// Every test and review switch still works by adding it to the address (the hub's links do).
+if (!location.search) history.replaceState(null, '', '?run&perf=0');
+</script>
 <script type="importmap">
 {
  "imports": {
@@ -18,14 +23,15 @@
 <body>
 <div id="app"></div>
 <div id="perf" aria-hidden="true"></div>
+<div id="turn">Turn your phone sideways</div>
 <div id="start">
   <div class="start-inner">
     <h1>RAF LANCASTER</h1>
-    <p class="subtitle">Night bomb run · Stress test (stand-ins at final cost)</p>
+    <p class="subtitle">A night bomb run over Germany · four minutes</p>
     <hr class="rule">
-    <p class="blurb">Forward cabin, nose blister, rear turret and seven animated crewmen at night.</p>
+    <p class="blurb">Ride with a Lancaster crew on the run-in to the target. Sound on, headphones if you have them.</p>
     <button id="go" type="button">Tap to board</button>
-    <p class="hint">Drag to look · ?view=cockpit|nose|aft|rear · ?load=0.5|1|1.5|2</p>
+    <p class="hint">Drag to look around · In the rear turret, drag to swing the guns</p>
   </div>
 </div>
 <script type="module" src="src/main.js"></script>
