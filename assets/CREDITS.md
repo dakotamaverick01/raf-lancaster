@@ -18,3 +18,4 @@ Files carried over from Whiskey 7 keep their Whiskey 7 credit line, copied here.
 | `assets/models/rear-turret.glb`, `rear-turret-atlas.jpg`, `rear-turret-frost.png` | Original procedural Blender model (`tools/blender/rear_turret.py`), baked locally | RAF Lancaster project | Original work (repository MIT licence) |
 | `assets/models/nose.glb`, `assets/models/nose-{atlas.jpg,frost.png,reticle.png}` | Original procedural Blender model (`tools/blender/nose.py`), baked & exported locally | RAF Lancaster project | Original work (repository MIT licence) |
 | `assets/models/aft-fuselage.glb`, `assets/models/aft-atlas.jpg` | Original procedural Blender model (`tools/blender/fuselage_aft.py`), baked & exported locally | RAF Lancaster project | Original work (repository MIT licence) |
+| `assets/models/bombs.glb` | Original procedural Blender model (`tools/blender/bombs.py`), baked & exported locally | RAF Lancaster project | Original work (repository MIT licence) |
