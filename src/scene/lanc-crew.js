@@ -8,14 +8,23 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { loadMeshyRig, meshyVariant } from './meshy-man.js';
 import { createCrewLayer } from './crew-layer.js';
-import { bakeStationClip, pinHands, calmLife, undoLife } from './crew-pose.js';
+import { bakeStationClip } from './crew-pose.js';
+import { workFrame, restoreWork } from './crew-work.js';
 
 // Station poses (plane coords, metres; see crew-pose.js). Men without one keep a seated Whiskey 7 idle.
 const POSES = {
-  'Pilot':       { lean: { spine_02: [0.06, 0, 0] }, hands: { l: [-0.60, 0.80, -2.92], r: [-0.28, 0.80, -2.92] }, look: [-0.40, 1.30, -7], drift: { l: [0.006, 0.006, 0], r: [0.006, 0.006, 0], look: [0.25, 0.08, 0] }, period: 14 },
-  'Engineer':    { lean: { spine_02: [0.08, 0, 0] }, hands: { r: [0.74, 0.95, -2.45] }, look: [0.83, 0.92, -2.55], drift: { r: [0, 0.015, 0.02], look: [0, 0.04, 0.1] }, period: 16 },
-  'Navigator':   { lean: { spine_01: [-0.08, 0, 0], spine_03: [0.06, 0, 0] }, hands: { r: [-0.72, 0.77, -0.68], l: [-0.70, 0.77, -0.44] }, look: [-0.72, 0.74, -0.58], drift: { r: [0.02, 0, 0.03], look: [0, 0, -0.06] }, period: 11 },
-  'Wireless Op': { lean: { spine_01: [-0.06, 0, 0], spine_02: [0.03, 0, 0] }, hands: { r: [-0.62, 0.79, 0.52], l: [-0.66, 1.0, 0.80] }, look: [-0.76, 1.02, 0.62], drift: { l: [0, 0.015, 0.01], look: [0, 0.04, 0.05] }, period: 13 },
+  // hands: at = rest point, act = what the hand does (crew-work.js), tip = finger direction, spots = places it moves between.
+  'Pilot': { lean: { spine_02: [0.06, 0, 0] }, look: [-0.40, 1.30, -7], drift: { look: [0.25, 0.08, 0] }, period: 14,
+    hands: { l: { at: [-0.60, 0.80, -2.92], act: 'yoke' }, r: { at: [-0.28, 0.80, -2.92], act: 'yoke' } },
+    events: [{ hand: 'r', to: [-0.02, 0.92, -2.86], tip: [0, -0.3, -1], dur: 3.2, gap: [10, 18], look: true }] },  // throttles
+  'Engineer': { lean: { spine_02: [0.08, 0, 0] }, look: [0.83, 0.92, -2.55], drift: { look: [0, 0.05, 0.12] }, period: 16,
+    hands: { r: { at: [0.74, 0.95, -2.45], tip: [1, 0, 0], spots: [[0.74, 0.95, -2.45], [0.74, 0.86, -2.60], [0.72, 1.02, -2.35], [0.73, 0.90, -2.30]] } } },
+  'Navigator': { lean: { spine_01: [-0.08, 0, 0], spine_03: [0.06, 0, 0] }, look: [-0.72, 0.74, -0.58], drift: { look: [0, 0, -0.06] }, period: 11,
+    hands: { r: { at: [-0.72, 0.77, -0.66], act: 'write', tip: [-1, -0.2, -0.3] }, l: { at: [-0.70, 0.77, -0.42], act: 'hold', tip: [-1, -0.25, 0.2] } },
+    events: [{ hand: 'r', to: [-0.64, 1.18, -0.34], tip: [-1, 0.3, 0], dur: 3.5, gap: [12, 20], look: true }] },          // Gee box
+  'Wireless Op': { lean: { spine_01: [-0.06, 0, 0], spine_02: [0.03, 0, 0] }, look: [-0.76, 1.02, 0.62], drift: { look: [0, 0.04, 0.05] }, period: 13,
+    hands: { r: { at: [-0.62, 0.79, 0.52], act: 'key', tip: [-1, -0.3, 0] }, l: { at: [-0.66, 1.0, 0.80], act: 'tune', tip: [-1, 0, 0] } },
+    events: [{ hand: 'l', to: 'ear', off: [0, 0.02, 0.10], dur: 3, gap: [9, 16] }] },                                         // presses his earphone
 };
 
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
@@ -201,10 +210,10 @@ export function create(ctx) {
         m.holder.visible = seen;
         m.banked = (m.banked || 0) + dt;
         if (!seen) continue;
-        if (m.pose) undoLife(m);
+        if (m.pose) restoreWork(m);
         m.mixer.update(m.banked);
         m.banked = 0;
-        if (m.pose) { if (!NOLAYER) calmLife(m, lifeT); pinHands(m, ctx.plane); }
+        if (m.pose) { if (!NOLAYER) workFrame(m, ctx.plane, lifeT); }
         else if (!NOLAYER) layer.applyMan(m);
         m.root.updateMatrixWorld(true);
       }
