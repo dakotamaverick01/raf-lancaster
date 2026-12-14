@@ -70,13 +70,13 @@ export function create(ctx, sharedCanopyMat = null) {
             map: bakedMap,
             emissive: 0xffffff,
             emissiveMap: bakedMap,
-            emissiveIntensity: 0.1,
+            emissiveIntensity: 0.1 * (ctx.night?.fill ?? 1),
             roughness: 0.48,
             metalness: 0.45,
             side: THREE.DoubleSide,
           });
           const fm = ctx.inside?.mats?.fuselage;   // shared PaintedMetal014 set (lanc-inside.js)
-          attachWear(mat, fm?.map, fm?.normalMap, { repaint: 0x5d6a4b, fill: 0.4 });   // walls RAF interior green (owner's photos)
+          attachWear(mat, fm?.map, fm?.normalMap, { repaint: 0x5d6a4b, fill: 0.4 * (ctx.night?.fill ?? 1) });   // walls RAF interior green (owner's photos)
           obj.material = attachFlashShader(mat, ctx, 'lanc_cockpit_baked');
           obj.castShadow = false;
           obj.receiveShadow = true;

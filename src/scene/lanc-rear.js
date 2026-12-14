@@ -136,7 +136,7 @@ export function buildRearSection(mats, ctx = null) {
             map: bakedMap,
             emissive: 0xffffff,
             emissiveMap: bakedMap,
-            emissiveIntensity: 0.78,
+            emissiveIntensity: 0.78 * (ctx?.night?.fill ?? 1),
             side: THREE.DoubleSide,
           });
           obj.material = hookFlash(mat, mats, ctx, 'lanc_rear_baked');
