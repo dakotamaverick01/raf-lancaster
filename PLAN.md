@@ -19,14 +19,14 @@ Frame budget: steady 30 fps, every view <= 26 ms warm. Quick bench 13 Dec 16:30 
 | Cockpit (pilot) | Meshy panel, yoke, seat, engineer panel, throttles; worn metal, kit, green paint | phone look test; small fixes |
 | Cabin aft (nav, radio) | Meshy nav table, radio, Gee, oxygen, crew panels; clutter; NEON-010 spar, stringers, astrodome, bunk, bulkhead door | looks OK'd; 21 ms warm (695k tris) is inside 26 |
 | Nose (bomb aimer) | NEON-009 merged: Blender nose, Mk XIV sight + glowing reticle; camera = aimer's eyes | phone look; Meshy Mk XIV head optional |
-| Rear turret | NEON-006 merged: Blender FN20 | Meshy Browning guns (lost in dark), crude ice cut-out |
+| Rear turret | NEON-006 Blender FN20 + owner's Meshy Browning x4 (14 Dec), clean cut-out | phone look |
 | Ground / sky / flak | town Rudd + factory, fires, searchlights, flak, bombers, markers | none for S2 |
 | Sound | four Merlins, flak, radio voice filter | the voices themselves (S4 lines) |
 | Film look | one-pass night-raid grade + bloom | none |
 | Crew | Whiskey 7 paratroopers (wrong kit) | S3: Meshy RAF aircrew, Claude rigs (needs Blender) |
 
 Not every station needs a full redo: there are only 4 camera spots (cockpit, nose, aft cabin, turret), and 3 are now built.
-**S2 done when:** Browning guns in (owner's Meshy). Looks OK'd and benches inside 26 ms on 13 Dec.
+**S2 done** once the owner OKs the turret look (guns in 14 Dec). Looks OK'd and benches inside 26 ms on 13 Dec. **Next: S3 crew** (two Meshy body types, owner chose 13 Dec).
 **Then:** S3 crew (7 men in RAF flying kit) -> S4 cuts + script beats + AI voices -> ship.
 
 ## The key lesson from Whiskey 7
