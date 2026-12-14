@@ -22,6 +22,7 @@ import * as bombSky from './scene/bomb-sky.js';
 import * as soundBed from './scene/sound-bed.js';
 import * as soundFlak from './scene/sound-flak.js';
 import * as soundRadio from './scene/sound-radio.js';
+import * as soundFx from './scene/sound-fx.js';
 import * as director from './scene/director.js';
 
 const VALID_LOADS = new Set([0.5, 1, 1.5, 2]);
@@ -85,6 +86,7 @@ const SCENE_MODULES = [
 ];
 if (!q.has('nosound')) {
   SCENE_MODULES.push(['sound-bed', soundBed], ['sound-flak', soundFlak], ['sound-radio', soundRadio]);
+  SCENE_MODULES.push(['sound-fx', soundFx]);
 }
 SCENE_MODULES.push(['director', director]);   // last: plays the run (?run) once everything else exists
 const modules = SCENE_MODULES.map(([, m]) => m.create(ctx));
