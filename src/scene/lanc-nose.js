@@ -100,7 +100,7 @@ export function create(ctx) {
               map: bakedMap,
               emissive: 0xffffff,
               emissiveMap: bakedMap,
-              emissiveIntensity: 0.1,
+              emissiveIntensity: 0.1 * (ctx.night?.fill ?? 1),
               roughness: 0.5,
               metalness: 0.45,
               side: THREE.DoubleSide,

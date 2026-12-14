@@ -15,6 +15,22 @@ export const VIEWS = {
   rear:    { x: 0.0,  y: 1.17, z: 10.64, yaw: Math.PI, pitch: -0.16, area: 'rear' },
 };
 
+// Night lighting per view (lighting pass, 14 Dec). fill scales every "night fill" self-glow (the baked
+// walls lit themselves evenly for inspecting details); flash scales how hard flak, fires and searchlights
+// light the inside; the 3 live lights stay 3 but move per view so each pool falls where the eye is.
+// ?lit = the old even inspection light. Costs nothing: same lights, same draws, only numbers.
+const LIT = { fill: 1, flash: 1, moon: 1.45 };
+export const NIGHT = {
+  cockpit: { fill: 0.7, flash: 1.25, moon: 1.2 },
+  nose:    { fill: 0.25, flash: 1.5, moon: 0.7,
+    glow: [0xe8a038, 0.5, 1.2, [0.10, 0.20, -4.55]],     // sight lamp pooling on the bombsight head
+    lamp: [0xe04824, 0.9, 2.2, [-0.25, 0.55, -3.95]] },  // dim red lamp behind the aimer's shoulder
+  aft:     { fill: 0.1, flash: 1.5, moon: 0.4,
+    glow: [0xe8a038, 0.7, 1.3, [-0.72, 1.32, 0.62]],     // warm dial glow on the wireless set
+    lamp: [0xe0602a, 0.9, 1.25, [-0.50, 1.25, -0.62]] },  // the navigator's angle lamp over his table
+  rear:    { fill: 0.55, flash: 1.4, moon: 1.1 },
+};
+
 function loadPbrSet(loader, folder, repeatX, repeatY, tint, roughness, metalness, ctx) {
   const load = (file, srgb) => {
     const tex = loader.load(`assets/textures/${folder}/${file}`);
@@ -36,7 +52,7 @@ function loadPbrSet(loader, folder, repeatX, repeatY, tint, roughness, metalness
     side: THREE.DoubleSide,
     // Night fill (Claude, 13 Dec): the skin read as black void between the ribs on the phone.
     emissive: tint,
-    emissiveIntensity: 0.45,
+    emissiveIntensity: 0.45 * (ctx.night?.fill ?? 1),
   });
   mat.emissiveMap = mat.map;
   return attachFlashShader(mat, ctx, `lanc_${folder}`);
@@ -139,6 +155,11 @@ function buildForwardSection(mats) {
 }
 
 export function create(ctx) {
+  const isLit = new URLSearchParams(location.search).has('lit');
+  ctx.night = isLit ? { ...LIT } : { ...LIT, ...(NIGHT[ctx.view] || {}) };
+  const qFill = parseFloat(new URLSearchParams(location.search).get('fill'));   // review: ?fill=0.3 tries a lighter/darker cabin
+  if (Number.isFinite(qFill)) ctx.night.fill = qFill;
+  if (ctx.flashUniforms) ctx.flashUniforms.uFlashGain.value = ctx.night.flash;
   const loader = new THREE.TextureLoader();
 
   // Physical materials for nose/aft/rear + shared lightweight edge-frosted canopy glass + radio dial.
@@ -163,7 +184,7 @@ export function create(ctx) {
 
   // Hard limit: EXACTLY 3 live lights in the whole scene, 1 shadow map (1024x1024).
   // 1. Moonlight (DirectionalLight, casts the single 1024^2 shadow map).
-  const moon = new THREE.DirectionalLight(0x8fb0e0, 1.45);
+  const moon = new THREE.DirectionalLight(0x8fb0e0, ctx.night.moon);
   moon.name = 'moonLight';
   moon.castShadow = true;
   moon.shadow.mapSize.set(1024, 1024);
@@ -190,6 +211,13 @@ export function create(ctx) {
   cockpitLamp.name = 'cockpitLamp';
   cockpitLamp.position.set(isRear ? 0.0 : 0.05, isRear ? 1.52 : 1.72, isRear ? 9.95 : -1.45);
 
+  // Dark views move the two small lights to where the eye is (still 3 lights in all).
+  for (const [light, spec] of [[instGlow, ctx.night.glow], [cockpitLamp, ctx.night.lamp]]) {
+    if (!spec) continue;
+    light.color.setHex(spec[0]); light.intensity = spec[1]; light.distance = spec[2]; light.decay = 2.0;
+    light.position.set(...spec[3]);
+  }
+  const lampBase = ctx.night.lamp ? ctx.night.lamp[1] : 2.3;
   ctx.plane.add(moon, moon.target, instGlow, cockpitLamp);
   ctx.scene.fog = new THREE.FogExp2(0x04070e, 0.025);
   ctx.scene.background = new THREE.Color(0x03050a);
@@ -199,7 +227,7 @@ export function create(ctx) {
   return {
     update(dt, t) {
       // Subtle electrical tremor on the dim cockpit lamp.
-      cockpitLamp.intensity = 2.3 + Math.sin(t * 7.3) * 0.08 + Math.sin(t * 17.1) * 0.05;
+      cockpitLamp.intensity = lampBase + Math.sin(t * 7.3) * 0.08 + Math.sin(t * 17.1) * 0.05;
     },
   };
 }

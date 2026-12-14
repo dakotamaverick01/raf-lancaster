@@ -61,13 +61,13 @@ export function create(ctx) {
             map: bakedMap,
             emissive: 0xffffff,
             emissiveMap: bakedMap,
-            emissiveIntensity: 0.22,
+            emissiveIntensity: 0.22 * (ctx.night?.fill ?? 1),
             roughness: 0.72,
             metalness: 0.26,
             side: THREE.DoubleSide,
           });
           const fm = ctx.inside?.mats?.fuselage;
-          attachWear(mat, fm?.map, fm?.normalMap, { chip: 0.22, bump: 0.45, fill: 0.28 });
+          attachWear(mat, fm?.map, fm?.normalMap, { chip: 0.22, bump: 0.45, fill: 0.28 * (ctx.night?.fill ?? 1) });
           obj.material = attachFlashShader(mat, ctx, 'lanc_aft_baked');
           obj.castShadow = false;
           obj.receiveShadow = true;

@@ -18,6 +18,7 @@ uniform float uFlashWarmStr;
 uniform vec3 uFlashCold;
 uniform float uFlashColdStr;
 uniform vec3 uFlashDir;
+uniform float uFlashGain;
 `;
 
 const FLASH_FRAG_BODY = `
@@ -26,7 +27,7 @@ const FLASH_FRAG_BODY = `
   float fDot = max(dot(fN, normalize(uFlashDir)), 0.0);
   float fWrap = fDot * 0.78 + 0.22;
   vec3 fLight = (uFlashWarm * uFlashWarmStr + uFlashCold * uFlashColdStr) * fWrap;
-  outgoingLight += fLight * diffuseColor.rgb;
+  outgoingLight += fLight * diffuseColor.rgb * uFlashGain;
 }
 `;
 
@@ -45,6 +46,7 @@ export function initFlash(ctx) {
     uFlashCold: { value: ctx.flash.cold.clone() },
     uFlashColdStr: { value: ctx.flash.coldStrength },
     uFlashDir: { value: ctx.flash.dir.clone() },
+    uFlashGain: { value: ctx.night?.flash ?? 1 },   // per-view night lighting (lanc-inside.js NIGHT)
   };
   return ctx.flash;
 }

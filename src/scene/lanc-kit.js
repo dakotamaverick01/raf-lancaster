@@ -184,7 +184,7 @@ export function create(ctx) {
   const geo = build();
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.3, side: THREE.DoubleSide });
   const fm = ctx.inside?.mats?.fuselage;
-  attachWear(mat, fm?.map, fm?.normalMap, { chip: 0.3, bump: 0.5, fill: 0.35 });
+  attachWear(mat, fm?.map, fm?.normalMap, { chip: 0.3, bump: 0.5, fill: 0.35 * (ctx.night?.fill ?? 1) });
   const mesh = new THREE.Mesh(geo, attachFlashShader(mat, ctx, 'lanc_kit'));
   mesh.name = 'lancKit';
   mesh.receiveShadow = true;
