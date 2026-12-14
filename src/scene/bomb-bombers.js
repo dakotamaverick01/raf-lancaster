@@ -276,11 +276,11 @@ export function create(ctx) {
           pArr[gi] = x + off[0];
           pArr[gi + 1] = y + off[1];
           pArr[gi + 2] = z + off[2];
-          pArr[gi + 3] = burnTrail && k === 2 ? 14.0 : (isConed || (isScriptCone && cone?.active)) ? 3.4 : 2.6;
+          pArr[gi + 3] = burnTrail && k === 2 ? 14.0 : (isConed || (isScriptCone && cone?.active)) ? 3.4 : 4.2;   // 14 Dec: stream exhausts read from the turret
           if (burnTrail && k === 2) {
             cArr[gi] = 4.2; cArr[gi + 1] = 1.3; cArr[gi + 2] = 0.20; cArr[gi + 3] = 1.5;
           } else {
-            cArr[gi] = 0.65; cArr[gi + 1] = 0.82; cArr[gi + 2] = 1.35; cArr[gi + 3] = 0.38;
+            cArr[gi] = 1.5; cArr[gi + 1] = 0.9; cArr[gi + 2] = 0.75; cArr[gi + 3] = 0.75;   // warm Merlin flame, brighter
           }
           gn++;
         }

@@ -20,6 +20,7 @@ import * as bombGround from './scene/bomb-ground.js';
 import * as bombGroundVideo from './scene/bomb-ground-video.js';
 import * as bombMarkers from './scene/bomb-markers.js';
 import * as bombBombers from './scene/bomb-bombers.js';
+import * as nightSky from './scene/night-sky.js';
 import * as bombDrop from './scene/bomb-drop.js';
 import * as bombSky from './scene/bomb-sky.js';
 import * as soundBed from './scene/sound-bed.js';
@@ -104,6 +105,7 @@ const SCENE_MODULES = [
   q.get('ground') === 'video' ? ['bomb-ground-video', bombGroundVideo] : ['bomb-ground', bombGround],   // NEON-003 A/B
   ['bomb-markers', bombMarkers],
   ['bomb-bombers', bombBombers],
+  ['night-sky', nightSky],
   ['bomb-drop', bombDrop],
   ['bomb-sky', bombSky],
 ];
