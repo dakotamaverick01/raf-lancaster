@@ -24,7 +24,9 @@ export function createReport(ctx) {
     panel.textContent = 'Tap to board, then follow this box.';
     document.body.appendChild(panel);
   }
-  const todo = mode === 'still' ? "PUT THE PHONE DOWN. DON'T TOUCH IT." : 'LOOK AROUND SLOWLY with your thumb.';
+  const todo = mode === 'still' ? "PUT THE PHONE DOWN. DON'T TOUCH IT." : mode === 'watch' ? 'Just watch (sound on). Peek with your thumb if you like.'
+    : 'LOOK AROUND SLOWLY with your thumb.';
+  if (mode === 'watch') panel.style.cssText += 'top:8px;font-size:12px;padding:4px 12px;background:rgba(0,0,0,.35);';
   const mmss = (s) => `${Math.floor(s / 60)}:${String(Math.max(0, Math.ceil(s % 60))).padStart(2, '0')}`;
   function finish() {
     finished = true;

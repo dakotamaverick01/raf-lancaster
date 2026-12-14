@@ -126,13 +126,30 @@ function seeds(n) {
   return a;
 }
 
+// One air volume per seat, all built at load; only the current seat's is drawn (S4 cuts switch ctx.view).
 export function create(ctx) {
   const q = new URLSearchParams(location.search);
   const amt = q.has('air') ? parseFloat(q.get('air')) : 1;
-  const cfg = AIR[ctx.view];
-  if (!cfg || !(amt > 0)) return { update() {} };
-
+  if (!(amt > 0)) return { update() {} };
   const [, instGlow, lamp] = ctx.inside?.lights || [];
+  const seats = {};
+  for (const view of Object.keys(AIR)) seats[view] = buildSeat(ctx, view, AIR[view], amt, instGlow, lamp);
+  return {
+    update(dt, t) {
+      for (const view in seats) {
+        const s = seats[view], on = view === ctx.view;
+        if (s.objs[0].visible !== on) for (const o of s.objs) o.visible = on;
+        if (!on) continue;
+        s.shared.uTime.value = t;
+        // The lamp flickers (lanc-inside.js) and moves at a cut: follow it so the air breathes with it.
+        if (lamp) { s.shared.uLampCol.value.copy(lamp.color).multiplyScalar(lamp.intensity); s.shared.uLampPos.value.copy(lamp.position); }
+        if (instGlow) { s.shared.uGlowCol.value.copy(instGlow.color).multiplyScalar(instGlow.intensity); s.shared.uGlowPos.value.copy(instGlow.position); }
+      }
+    },
+  };
+}
+
+function buildSeat(ctx, view, cfg, amt, instGlow, lamp) {
   const fu = ctx.flashUniforms || {};
   const col = (l) => (l ? l.color.clone().multiplyScalar(l.intensity) : new THREE.Color(0));
   const shared = {
@@ -151,7 +168,7 @@ export function create(ctx) {
     uMax: { value: new THREE.Vector3(...cfg.max) },
     uTime: { value: 0 },
   };
-  const parent = ctx.view === 'rear' ? (ctx.inside?.rearGroup || ctx.plane) : (ctx.inside?.forwardGroup || ctx.plane);
+  const parent = view === 'rear' ? (ctx.inside?.rearGroup || ctx.plane) : (ctx.inside?.forwardGroup || ctx.plane);
   const objs = [];
 
   if (cfg.sheets > 0) {
@@ -187,11 +204,5 @@ export function create(ctx) {
   objs.push(dust);
 
   parent.add(...objs);
-  return {
-    update(dt, t) {
-      shared.uTime.value = t;
-      // The lamp flickers (lanc-inside.js): follow its intensity so the air breathes with it.
-      if (lamp) shared.uLampCol.value.copy(lamp.color).multiplyScalar(lamp.intensity);
-    },
-  };
+  return { objs, shared };
 }

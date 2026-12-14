@@ -4,6 +4,7 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { attachFlashShader } from './flash.js';
+import { nightFill, refill } from './night.js';
 import { buildRearSection } from './lanc-rear.js';
 import { createCanopyMaterial } from './lanc-glass.js';
 import { create as createCockpit } from './lanc-cockpit.js';
@@ -55,6 +56,7 @@ function loadPbrSet(loader, folder, repeatX, repeatY, tint, roughness, metalness
     emissiveIntensity: 0.45 * (ctx.night?.fill ?? 1),
   });
   mat.emissiveMap = mat.map;
+  nightFill(ctx, mat, 0.45);
   return attachFlashShader(mat, ctx, `lanc_${folder}`);
 }
 
@@ -154,12 +156,45 @@ function buildForwardSection(mats) {
   return group;
 }
 
-export function create(ctx) {
-  const isLit = new URLSearchParams(location.search).has('lit');
-  ctx.night = isLit ? { ...LIT } : { ...LIT, ...(NIGHT[ctx.view] || {}) };
-  const qFill = parseFloat(new URLSearchParams(location.search).get('fill'));   // review: ?fill=0.3 tries a lighter/darker cabin
-  if (Number.isFinite(qFill)) ctx.night.fill = qFill;
+// Seat lighting: night fill, flash gain, where the 3 live lights sit, which half of the aircraft is drawn.
+// Called once at load and again by the director at every cut (S4). Numbers only: no new lights or draws.
+export function applyView(ctx, view) {
+  const ins = ctx.inside;
+  ctx.view = view;
+  ctx.night = ins.isLit ? { ...LIT } : { ...LIT, ...(NIGHT[view] || {}) };
+  if (Number.isFinite(ins.qFill)) ctx.night.fill = ins.qFill;
   if (ctx.flashUniforms) { ctx.flashUniforms.uFlashGain.value = ctx.night.flash; ctx.flashUniforms.uFlashWrap.value = ctx.night.wrap; }
+  refill(ctx);
+  const isRear = view === 'rear';
+  ins.forwardGroup.visible = !isRear;
+  ins.rearGroup.visible = isRear;
+  for (const g of [ctx.cockpit?.group, ctx.nose?.group]) if (g) g.visible = !isRear;
+  const { moon, instGlow, cockpitLamp } = ins;
+  moon.intensity = ctx.night.moon;
+  if (isRear) { moon.position.set(4.5, 5.5, 13.5); moon.target.position.set(0, 0.9, 10.2); }
+  else { moon.position.set(4.8, 5.6, -4.2); moon.target.position.set(0, 0.7, -2.4); }
+  // 2. Instrument glow (subtle green UV in cockpit, warm amber in rear). 3. Dim red/amber cockpit lamp.
+  instGlow.color.setHex(isRear ? 0xe8a038 : 0x38d860); instGlow.intensity = isRear ? 0.9 : 0.4;
+  instGlow.distance = 1.6; instGlow.decay = 2.0;
+  instGlow.position.set(isRear ? 0.0 : -0.14, isRear ? 0.85 : 0.96, isRear ? 10.05 : -3.02);
+  cockpitLamp.color.setHex(0xe04824); cockpitLamp.intensity = isRear ? 1.4 : 1.5;
+  cockpitLamp.distance = 5.5; cockpitLamp.decay = 1.7;
+  cockpitLamp.position.set(isRear ? 0.0 : 0.05, isRear ? 1.52 : 1.72, isRear ? 9.95 : -1.45);
+  // Dark views move the two small lights to where the eye is (still 3 lights in all).
+  for (const [light, spec] of [[instGlow, ctx.night.glow], [cockpitLamp, ctx.night.lamp]]) {
+    if (!spec) continue;
+    light.color.setHex(spec[0]); light.intensity = spec[1]; light.distance = spec[2]; light.decay = 2.0;
+    light.position.set(...spec[3]);
+  }
+  ins.lampBase = ctx.night.lamp ? ctx.night.lamp[1] : 2.3;
+}
+
+export function create(ctx) {
+  const q = new URLSearchParams(location.search);
+  const isLit = q.has('lit');
+  const qFill = parseFloat(q.get('fill'));   // review: ?fill=0.3 tries a lighter/darker cabin
+  ctx.night = isLit ? { ...LIT } : { ...LIT, ...(NIGHT[ctx.view] || {}) };
+  if (Number.isFinite(qFill)) ctx.night.fill = qFill;
   const loader = new THREE.TextureLoader();
 
   // Physical materials for nose/aft/rear + shared lightweight edge-frosted canopy glass + radio dial.
@@ -175,16 +210,12 @@ export function create(ctx) {
   const rearGroup = buildRearSection(mats, ctx);
   ctx.plane.add(forwardGroup, rearGroup);
 
-  const isRear = ctx.view === 'rear';
-  forwardGroup.visible = !isRear;
-  rearGroup.visible = isRear;
-
   // Load real baked Blender cockpit (cockpit.glb) sharing mats.canopy.
   const cockpitMod = createCockpit(ctx, mats.canopy);
 
   // Hard limit: EXACTLY 3 live lights in the whole scene, 1 shadow map (1024x1024).
   // 1. Moonlight (DirectionalLight, casts the single 1024^2 shadow map).
-  const moon = new THREE.DirectionalLight(0x8fb0e0, ctx.night.moon);
+  const moon = new THREE.DirectionalLight(0x8fb0e0, 1);
   moon.name = 'moonLight';
   moon.castShadow = true;
   moon.shadow.mapSize.set(1024, 1024);
@@ -193,41 +224,22 @@ export function create(ctx) {
   moon.shadow.normalBias = 0.006;
   moon.shadow.camera.layers.enable(1);   // shadow layer for crew farMesh
   Object.assign(moon.shadow.camera, { left: -4.2, right: 4.2, top: 3.2, bottom: -3.2, near: 0.5, far: 16 });
-  if (isRear) {
-    moon.position.set(4.5, 5.5, 13.5);
-    moon.target.position.set(0, 0.9, 10.2);
-  } else {
-    moon.position.set(4.8, 5.6, -4.2);
-    moon.target.position.set(0, 0.7, -2.4);
-  }
-
-  // 2. Instrument glow (PointLight, subtle green UV in cockpit, warm amber in rear, no shadow).
-  const instGlow = new THREE.PointLight(isRear ? 0xe8a038 : 0x38d860, isRear ? 0.9 : 0.4, 1.6, 2.0);   // cockpit: tighter, so dials pool light instead of flooding
+  const instGlow = new THREE.PointLight(0x38d860, 0.4, 1.6, 2.0);
   instGlow.name = 'instrumentGlow';
-  instGlow.position.set(isRear ? 0.0 : -0.14, isRear ? 0.85 : 0.96, isRear ? 10.05 : -3.02);
-
-  // 3. Dim red/amber cockpit lamp (PointLight, no shadow).
-  const cockpitLamp = new THREE.PointLight(0xe04824, isRear ? 1.4 : 1.5, 5.5, 1.7);
+  const cockpitLamp = new THREE.PointLight(0xe04824, 1.5, 5.5, 1.7);
   cockpitLamp.name = 'cockpitLamp';
-  cockpitLamp.position.set(isRear ? 0.0 : 0.05, isRear ? 1.52 : 1.72, isRear ? 9.95 : -1.45);
-
-  // Dark views move the two small lights to where the eye is (still 3 lights in all).
-  for (const [light, spec] of [[instGlow, ctx.night.glow], [cockpitLamp, ctx.night.lamp]]) {
-    if (!spec) continue;
-    light.color.setHex(spec[0]); light.intensity = spec[1]; light.distance = spec[2]; light.decay = 2.0;
-    light.position.set(...spec[3]);
-  }
-  const lampBase = ctx.night.lamp ? ctx.night.lamp[1] : 2.3;
   ctx.plane.add(moon, moon.target, instGlow, cockpitLamp);
   ctx.scene.fog = new THREE.FogExp2(0x04070e, 0.025);
   ctx.scene.background = new THREE.Color(0x03050a);
 
-  ctx.inside = { forwardGroup, rearGroup, mats, lights: [moon, instGlow, cockpitLamp], moon, cockpitMod };
+  ctx.inside = { forwardGroup, rearGroup, mats, lights: [moon, instGlow, cockpitLamp], moon, instGlow, cockpitLamp,
+    cockpitMod, isLit, qFill, lampBase: 2.3 };
+  applyView(ctx, ctx.view);
 
   return {
     update(dt, t) {
       // Subtle electrical tremor on the dim cockpit lamp.
-      cockpitLamp.intensity = lampBase + Math.sin(t * 7.3) * 0.08 + Math.sin(t * 17.1) * 0.05;
+      cockpitLamp.intensity = ctx.inside.lampBase + Math.sin(t * 7.3) * 0.08 + Math.sin(t * 17.1) * 0.05;
     },
   };
 }

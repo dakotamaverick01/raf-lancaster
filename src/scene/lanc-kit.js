@@ -7,6 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { attachFlashShader } from './flash.js';
 import { attachWear } from './lanc-wear.js';
+import { nightFill } from './night.js';
 
 const COL = {
   green: 0x56634a, black: 0x151617, metal: 0x3c3f41, red: 0x8a1812,
@@ -185,6 +186,7 @@ export function create(ctx) {
   const mat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.62, metalness: 0.3, side: THREE.DoubleSide });
   const fm = ctx.inside?.mats?.fuselage;
   attachWear(mat, fm?.map, fm?.normalMap, { chip: 0.3, bump: 0.5, fill: 0.35 * (ctx.night?.fill ?? 1) });
+  nightFill(ctx, mat, null, 0.35);
   const mesh = new THREE.Mesh(geo, attachFlashShader(mat, ctx, 'lanc_kit'));
   mesh.name = 'lancKit';
   mesh.receiveShadow = true;

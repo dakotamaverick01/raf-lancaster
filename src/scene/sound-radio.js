@@ -94,7 +94,7 @@ export function create(ctx) {
     return new Promise((res) => { src0.onended = () => { src0.disconnect(); lineGain.disconnect(); res(); }; });
   }
 
-  ctx.sound.radio = { say, kinds: Object.keys(KINDS) };
+  ctx.sound.radio = { say, kinds: Object.keys(KINDS), preload: (src) => (ac ? load(src).catch(() => null) : null) };
 
   if (new URLSearchParams(location.search).get('radio') === 'mic') addTalkButton(ctx, say);
   return {};
