@@ -21,14 +21,14 @@ export const VIEWS = {
 // ?lit = the old even inspection light. Costs nothing: same lights, same draws, only numbers.
 const LIT = { fill: 1, flash: 1, moon: 1.45, wrap: 0.22 };
 export const NIGHT = {
-  cockpit: { fill: 0.7, flash: 1.25, moon: 1.2 },
-  nose:    { fill: 0.25, flash: 1.5, wrap: 0.06, moon: 0.7,
+  cockpit: { fill: 0.7, flash: 1.45, moon: 1.2 },
+  nose:    { fill: 0.25, flash: 1.8, wrap: 0.06, moon: 0.7,
     glow: [0xe8a038, 0.5, 1.2, [0.10, 0.20, -4.55]],     // sight lamp pooling on the bombsight head
     lamp: [0xe04824, 0.9, 2.2, [-0.25, 0.55, -3.95]] },  // dim red lamp behind the aimer's shoulder
-  aft:     { fill: 0.1, flash: 1.7, wrap: 0.06, moon: 0.4,
+  aft:     { fill: 0.1, flash: 2.0, wrap: 0.06, moon: 0.4,
     glow: [0xe8a038, 0.7, 1.3, [-0.72, 1.32, 0.62]],     // warm dial glow on the wireless set
     lamp: [0xe0602a, 0.9, 1.25, [-0.50, 1.25, -0.62]] },  // the navigator's angle lamp over his table
-  rear:    { fill: 0.55, flash: 1.4, moon: 1.1 },
+  rear:    { fill: 0.55, flash: 1.6, moon: 1.1 },
 };
 
 function loadPbrSet(loader, folder, repeatX, repeatY, tint, roughness, metalness, ctx) {

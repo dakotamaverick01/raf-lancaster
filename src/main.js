@@ -11,6 +11,7 @@ import * as lancCrew from './scene/lanc-crew.js';
 import * as lancKit from './scene/lanc-kit.js';
 import * as lancNose from './scene/lanc-nose.js';
 import * as lancAft from './scene/lanc-aft.js';
+import * as lancAir from './scene/lanc-air.js';
 import * as motion from './scene/motion.js';
 import * as shake from './scene/shake.js';
 import * as bombGround from './scene/bomb-ground.js';
@@ -68,6 +69,7 @@ const SCENE_MODULES = [
   ['lanc-aft', lancAft],
   ['lanc-kit', lancKit],
   ['lanc-nose', lancNose],
+  ['lanc-air', lancAir],
   ['lanc-crew', lancCrew],
   ['motion', motion],
   ['shake', shake],
