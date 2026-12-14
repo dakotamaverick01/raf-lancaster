@@ -76,7 +76,7 @@ export const TRAVEL = { from: 12000, t0: 10, tZero: 176 };
 // Raid heat: [time, level 0..1] (eased). Quiet run-in, building as the markers go down.
 export const LEVEL = [[0, 0.15], [55, 0.2], [66, 0.7], [90, 1], [LENGTH, 1]];
 // The town swings away to our right as we turn for home after the photo (radians).
-export const TURN = [[0, 0], [178, 0], [190, -0.45], [LENGTH, -0.5]];
+export const TURN = [[0, 0], [127, 0], [131, 0.04], [134, -0.1], [140, -0.12], [178, -0.12], [190, -0.57], [LENGTH, -0.62]];   // 7a-7b: the aimer's "left, left... right" corrections bring the greens onto the sight
 
 // Cues: [time, what]. The director calls these on ctx.raid / ctx.sound.fx / ctx.drop if they exist yet.
 // Look-around per seat (14 Dec, owner: "let us enjoy the parts of the plane we built"). How far a drag can turn
