@@ -84,6 +84,7 @@ export function attachWear(material, colTex, nrmTex, opts = {}) {
     uWearFill: { value: opts.fill ?? 0 },
     uWearRepaint: { value: new THREE.Color(opts.repaint ?? 0) },
   };
+  material.userData.wear = uniforms;   // night.js rescales uWearFill at a cut
   if (opts.repaint != null) material.defines = { ...(material.defines || {}), WEAR_REPAINT: '' };
   const prev = material.onBeforeCompile;
   material.onBeforeCompile = (shader, renderer) => {

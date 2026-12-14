@@ -22,6 +22,7 @@ import * as bombSky from './scene/bomb-sky.js';
 import * as soundBed from './scene/sound-bed.js';
 import * as soundFlak from './scene/sound-flak.js';
 import * as soundRadio from './scene/sound-radio.js';
+import * as director from './scene/director.js';
 
 const VALID_LOADS = new Set([0.5, 1, 1.5, 2]);
 const LOOK_SPEED = 0.005;
@@ -40,7 +41,10 @@ ctx.benchTargets = {};
 const camQ = (q.get('cam') || '').split(',').map(Number);
 const seat = camQ.length === 5 && camQ.every(Number.isFinite)
   ? { x: camQ[0], y: camQ[1], z: camQ[2], yaw: camQ[3], pitch: camQ[4] } : lancInside.VIEWS[viewName];
-let yaw = seat.yaw, pitch = seat.pitch;
+// ?run (S4): the director owns the camera (ctx.shot); a drag only peeks and springs back when you let go.
+const directed = q.has('run');
+const PEEK_YAW = 1.1, PEEK_PITCH = 0.6;
+let yaw = directed ? 0 : seat.yaw, pitch = directed ? 0 : seat.pitch;
 let lookId = null, lookX = 0, lookY = 0;
 const dom = ctx.renderer.domElement;
 dom.addEventListener('pointerdown', (e) => {
@@ -52,6 +56,7 @@ dom.addEventListener('pointermove', (e) => {
   if (e.pointerId !== lookId) return;
   yaw -= (e.clientX - lookX) * LOOK_SPEED;
   pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch - (e.clientY - lookY) * LOOK_SPEED));
+  if (directed) { yaw = Math.max(-PEEK_YAW, Math.min(PEEK_YAW, yaw)); pitch = Math.max(-PEEK_PITCH, Math.min(PEEK_PITCH, pitch)); }
   lookX = e.clientX; lookY = e.clientY;
 });
 const releaseLook = (e) => { if (e.pointerId === lookId) lookId = null; };
@@ -81,10 +86,12 @@ const SCENE_MODULES = [
 if (!q.has('nosound')) {
   SCENE_MODULES.push(['sound-bed', soundBed], ['sound-flak', soundFlak], ['sound-radio', soundRadio]);
 }
+SCENE_MODULES.push(['director', director]);   // last: plays the run (?run) once everything else exists
 const modules = SCENE_MODULES.map(([, m]) => m.create(ctx));
 const names = SCENE_MODULES.map(([n]) => n);
 
 const post = createPost(ctx);
+ctx.renderFrame = () => post.render();   // director.js draws each seat once under the black (no hitch at cuts)
 window.addEventListener('resize', () => post.setSize(window.innerWidth, window.innerHeight));
 const perf = createPerf(ctx);
 const perfEl = document.getElementById('perf');
@@ -112,8 +119,15 @@ function frame(now) {
   const t = now / 1000;
   const c0 = performance.now();
 
-  ctx.camera.position.set(seat.x, seat.y, seat.z);
-  ctx.camera.rotation.set(pitch, yaw, 0);
+  if (ctx.shot) {
+    if (lookId === null) { const k = Math.exp(-dt * 1.6); yaw *= k; pitch *= k; }   // the peek drifts back
+    const s = ctx.shot;
+    ctx.camera.position.set(s.x, s.y, s.z);
+    ctx.camera.rotation.set(s.pitch + pitch, s.yaw + yaw, 0);
+  } else {
+    ctx.camera.position.set(seat.x, seat.y, seat.z);
+    ctx.camera.rotation.set(pitch, yaw, 0);
+  }
 
   for (let i = 0; i < modules.length; i++) {
     if (!bench) { modules[i].update?.(dt, t); continue; }
@@ -135,7 +149,7 @@ function frame(now) {
 
   perf.update(dt);
   if (perfEl && perfEl.textContent && !perfEl.textContent.includes('load ')) {
-    perfEl.textContent += ` · load ${ctx.load} · ${viewName}`;
+    perfEl.textContent += ` · load ${ctx.load} · ${ctx.view}`;
   }
   autoRes.update();
   report.update(dt, performance.now() - f0);

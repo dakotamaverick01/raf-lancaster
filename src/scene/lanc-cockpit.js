@@ -8,6 +8,7 @@ import { attachFlashShader } from './flash.js';
 import { createCanopyMaterial } from './lanc-glass.js';
 import { cutBoxes, loadProps } from './lanc-cockpit-props.js';
 import { attachWear } from './lanc-wear.js';
+import { nightFill } from './night.js';
 
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 const COCKPIT_GLB = 'assets/models/cockpit.glb';
@@ -77,6 +78,7 @@ export function create(ctx, sharedCanopyMat = null) {
           });
           const fm = ctx.inside?.mats?.fuselage;   // shared PaintedMetal014 set (lanc-inside.js)
           attachWear(mat, fm?.map, fm?.normalMap, { repaint: 0x5d6a4b, fill: 0.4 * (ctx.night?.fill ?? 1) });   // walls RAF interior green (owner's photos)
+          nightFill(ctx, mat, 0.1, 0.4);
           obj.material = attachFlashShader(mat, ctx, 'lanc_cockpit_baked');
           obj.castShadow = false;
           obj.receiveShadow = true;
