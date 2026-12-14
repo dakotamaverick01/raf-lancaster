@@ -1,16 +1,13 @@
 """
-Headless Blender 4.0 script for NEON-006 / NEON-006c: Frazer-Nash FN20 rear turret,
-four slim .303 Browning Mk II machine guns (lower-left & lower-right pairs with
-receivers, cocking handles, brass ammunition belts), gunner's seat, GM2 reflector
-sight, twin control handles, rounded frosted perspex cupola with open 30x40 cm
-clear-vision cut-out (thin metal edge + ice-crusted rim), and dark matt-camo
-Lancaster tail section (aft fuselage, horizontal tailplane, 16 cm thick oval
-twin fins with physically separate hinged rudders and trim tabs).
+Headless Blender 4.0 script for NEON-014 (split from NEON-006): Frazer-Nash FN20 rear turret
+split into rotating turret parts (Turret_Opaque, Turret_Perspex) with origin at the turret
+ring centre, and fixed tail section (Tail_Opaque: aft fuselage, closed bulkhead/fairing ring,
+horizontal tailplane, twin oval fins & hinged rudders).
 
 All geometry is built in Three.js scene coordinates (+X starboard, +Y up,
 +Z aft) and converted to Blender Z-up via T(x, y, z) = (x, -z, y) so glTF
 export (export_yup=True) lands directly on VIEWS.rear in src/scene/lanc-inside.js:
-    VIEWS.rear = { x: 0.0, y: 1.14, z: 10.64, yaw: PI, pitch: -0.14 }
+    VIEWS.rear = { x: 0.0, y: 1.17, z: 10.64, yaw: PI, pitch: -0.16 }
 
 Run from repo root:
     blender --background --python tools/blender/rear_turret.py
@@ -29,23 +26,22 @@ from mathutils import Euler, Matrix, Vector
 # ---------------------------------------------------------------------------
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 OUT_MODELS_DIR = os.path.join(REPO_ROOT, "assets", "models")
-OUT_REVIEW_DIR = os.path.join(REPO_ROOT, "review", "NEON-006")
+OUT_REVIEW_DIR = os.path.join(REPO_ROOT, "review", "NEON-014")
 OUT_GLB = os.path.join(OUT_MODELS_DIR, "rear-turret.glb")
 OUT_ATLAS = os.path.join(OUT_MODELS_DIR, "rear-turret-atlas.jpg")
 OUT_FROST = os.path.join(OUT_MODELS_DIR, "rear-turret-frost.png")
-OUT_MOCK_REAR = os.path.join(OUT_REVIEW_DIR, "mock-rear-2.jpg")
-OUT_MOCK_SIDE = os.path.join(OUT_REVIEW_DIR, "mock-rear-side-2.jpg")
 
 ATLAS_RES = int(os.environ.get("TURRET_ATLAS_RES", "2048"))
 BAKE_SAMPLES = int(os.environ.get("TURRET_BAKE_SAMPLES", "12"))
-RENDER_SAMPLES = int(os.environ.get("TURRET_RENDER_SAMPLES", "48"))
-RENDER_W = int(os.environ.get("TURRET_RENDER_W", "1688"))
-RENDER_H = int(os.environ.get("TURRET_RENDER_H", "780"))
+RENDER_SAMPLES = int(os.environ.get("TURRET_RENDER_SAMPLES", "32"))
+RENDER_W = int(os.environ.get("TURRET_RENDER_W", "844"))
+RENDER_H = int(os.environ.get("TURRET_RENDER_H", "390"))
 SKIP_RENDER = os.environ.get("TURRET_SKIP_RENDER", "0") == "1"
 
-# Turret center in Three.js coordinates (+X starboard, +Y up, +Z aft)
+# Turret centre / vertical turning axis in Three.js coordinates (+X starboard, +Y up, +Z aft)
 TX, TY, TZ = 0.0, 1.02, 10.68
-EYE = (0.0, 1.14, 10.64)
+TURRET_ORIGIN = (TX, 0.45, TZ)  # centre of the turret base ring
+EYE = (0.0, 1.17, 10.64)
 
 
 # ---------------------------------------------------------------------------
@@ -423,60 +419,104 @@ def build_tail_fin(bm, side):
     add_cylinder(bm, (fx - side * 0.048, 1.04, 10.22), (fx - side * 0.026, 1.04, 10.46), 0.008, 0.006, segs=6, mat_idx=2)
 
 
-def build_opaque_turret():
+def set_object_origin(bm, name, origin_3js=None):
+    """Finalize bmesh into a Blender object; if origin_3js is set, shift mesh verts
+    into local space around that origin and place obj.location there."""
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    origin_bl = T(*origin_3js) if origin_3js is not None else Vector((0.0, 0.0, 0.0))
+    if origin_3js is not None:
+        bmesh.ops.translate(bm, verts=bm.verts, vec=-origin_bl)
+
+    mesh = bpy.data.meshes.new(name)
+    bm.to_mesh(mesh)
+    bm.free()
+
+    obj = bpy.data.objects.new(name, mesh)
+    obj.location = origin_bl
+    bpy.context.collection.objects.link(obj)
+    return obj
+
+
+def build_turret_opaque():
+    """Everything opaque that turns with the FN20 rear turret.
+    Origin = TURRET_ORIGIN (centre of the turret ring, vertical turning axis)."""
     bm = bmesh.new()
 
     # =========================================================================
-    # 1. FN20 TURRET BASE RING, FLOOR & LOWER DRUM (y = 0.42 .. 0.63)
+    # 1. FN20 TURRET BASE RING, FLOOR & FULL 360-DEG LOWER DRUM (y = 0.41..0.63)
     # =========================================================================
-    add_cylinder(bm, (TX, 0.41, TZ), (TX, 0.45, TZ), 0.53, 0.53, segs=36, cap=True, mat_idx=0, smooth=False)
-    ring_pts = [cupola_pt(2.0 * math.pi * i / 36, 0.47, 0.005) for i in range(36)]
-    add_tube_path(bm, ring_pts, 0.024, segs=10, closed=True, mat_idx=2)
+    add_cylinder(bm, (TX, 0.41, TZ), (TX, 0.45, TZ), 0.53, 0.53, segs=28, cap=True, mat_idx=0, smooth=False)
+    ring_pts = [cupola_pt(2.0 * math.pi * i / 28, 0.47, 0.005) for i in range(28)]
+    add_tube_path(bm, ring_pts, 0.024, segs=8, closed=True, mat_idx=2)
 
-    skirt_segs = 32
-    s_bot, s_top = [], []
-    for i in range(skirt_segs + 1):
-        th = -math.radians(118) + math.radians(236) * i / skirt_segs
-        s_bot.append(bm.verts.new(T(*cupola_pt(th, 0.45, 0.008))))
-        s_top.append(bm.verts.new(T(*cupola_pt(th, 0.63, 0.008))))
+    # Full 360-degree lower metal skirt drum so swinging ±90 deg never exposes an open gap
+    skirt_segs = 28
+    s_bot = [bm.verts.new(T(*cupola_pt(2.0 * math.pi * i / skirt_segs, 0.45, 0.008))) for i in range(skirt_segs)]
+    s_top = [bm.verts.new(T(*cupola_pt(2.0 * math.pi * i / skirt_segs, 0.63, 0.008))) for i in range(skirt_segs)]
     for i in range(skirt_segs):
-        f = bm.faces.new((s_bot[i], s_bot[i + 1], s_top[i + 1], s_top[i]))
+        inext = (i + 1) % skirt_segs
+        f = bm.faces.new((s_bot[i], s_bot[inext], s_top[inext], s_top[i]))
         f.material_index = 0
         f.smooth = True
 
     # =========================================================================
-    # 2. ROUNDED CUPOLA SLIM METAL STRIPS (<= 1.8 cm wide, following cupola curve!)
+    # 2. CURVED METAL REAR FAIRING / SLIDING ENTRY DOORS (theta = 110..250 deg)
+    #    Closes the forward side of the rotating cupola behind the gunner's back
+    #    so swinging ±70..±90 deg never opens a hole into the turret or fuselage.
     # =========================================================================
-    # Curved horizontal sill ring at y = 0.63
-    sill_pts = [cupola_pt(math.radians(a), 0.63, -0.002) for a in range(-112, 114, 6)]
+    n_back_t = 12
+    n_back_y = 6
+    back_grid = []
+    for j in range(n_back_y + 1):
+        v = j / n_back_y
+        yy = 0.63 + (1.572 - 0.63) * v
+        row = []
+        for i in range(n_back_t + 1):
+            u = i / n_back_t
+            th = math.radians(110.0 + 140.0 * u)
+            row.append(bm.verts.new(T(*cupola_pt(th, yy, 0.004))))
+        back_grid.append(row)
+    for j in range(n_back_y):
+        for i in range(n_back_t):
+            f = bm.faces.new((back_grid[j][i], back_grid[j][i + 1], back_grid[j + 1][i + 1], back_grid[j + 1][i]))
+            f.material_index = 0
+            f.smooth = True
+
+    # Vertical sliding-door seam & twin steel door handles on the inside of the curved rear doors
+    seam_pts = [cupola_pt(math.pi, 0.64 + (1.42 - 0.64) * (k / 6.0), -0.008) for k in range(7)]
+    add_rect_tube_path(bm, seam_pts, 0.014, 0.014, mat_idx=2)
+    for side in (-1, 1):
+        hx, hy, hz = cupola_pt(math.pi + side * math.radians(9.0), 0.96, -0.022)
+        add_box(bm, hx, hy, hz, 0.018, 0.11, 0.018, mat_idx=3)
+
+    # =========================================================================
+    # 3. ROUNDED CUPOLA SLIM METAL STRIPS (<= 1.8 cm wide, following cupola curve!)
+    # =========================================================================
+    sill_pts = [cupola_pt(math.radians(a), 0.63, -0.002) for a in range(-112, 114, 8)]
     add_rect_tube_path(bm, sill_pts, 0.018, 0.020, mat_idx=0)
 
-    # Curved upper crown ring at y = 1.35 (top edge of 30x40 cm cut-out!)
-    crown_pts = [cupola_pt(math.radians(a), 1.35, -0.002) for a in range(-112, 114, 6)]
+    crown_pts = [cupola_pt(math.radians(a), 1.35, -0.002) for a in range(-112, 114, 8)]
     add_rect_tube_path(bm, crown_pts, 0.015, 0.017, mat_idx=0)
 
-    # Thin curved metal edge around the 30x40 cm open cut-out (y = 0.95..1.35, theta = -16.5..+16.5)
-    cut_bot = [cupola_pt(math.radians(a), 0.95, -0.002) for a in range(-17, 18, 3)]
+    cut_bot = [cupola_pt(math.radians(a), 0.95, -0.002) for a in range(-17, 18, 4)]
     add_rect_tube_path(bm, cut_bot, 0.012, 0.014, mat_idx=2)
-    cut_top = [cupola_pt(math.radians(a), 1.35, -0.002) for a in range(-17, 18, 3)]
+    cut_top = [cupola_pt(math.radians(a), 1.35, -0.002) for a in range(-17, 18, 4)]
     add_rect_tube_path(bm, cut_top, 0.012, 0.014, mat_idx=2)
 
-    # Side curved horizontal strip (y = 0.96, theta = 56..112 deg)
     for side in (-1, 1):
-        side_rail = [cupola_pt(side * math.radians(a), 0.96, -0.002) for a in range(56, 113, 6)]
+        side_rail = [cupola_pt(side * math.radians(a), 0.96, -0.002) for a in range(56, 113, 8)]
         add_rect_tube_path(bm, side_rail, 0.014, 0.016, mat_idx=0)
 
-    # Slim curved meridian strips (<= 1.8 cm) following the rounded cupola all the way to the apex!
     for side in (-1, 1):
         for deg, thick in ((16.5, 0.014), (56.0, 0.016), (84.0, 0.015), (110.0, 0.018)):
             th = side * math.radians(deg)
-            rib_pts = [cupola_pt(th, 0.62 + (1.575 - 0.62) * (k / 16.0), -0.003) for k in range(17)]
+            rib_pts = [cupola_pt(th, 0.62 + (1.575 - 0.62) * (k / 11.0), -0.003) for k in range(12)]
             add_rect_tube_path(bm, rib_pts, thick, thick * 1.1, mat_idx=0)
 
     # Central roof dome hub (y = 1.575)
     add_cylinder(bm, (TX, 1.565, TZ), (TX, 1.588, TZ), 0.055, 0.046, segs=16, mat_idx=0, smooth=False)
 
-    # Slim curved rubber draught seals hugging ONLY the vertical gun-barrel slots (no boxy square frame!)
+    # Slim curved rubber draught seals hugging ONLY the vertical gun-barrel slots
     for side in (-1, 1):
         for deg in (23.0, 41.5):
             th = side * math.radians(deg)
@@ -484,7 +524,7 @@ def build_opaque_turret():
             add_tube_path(bm, slot_pts, 0.005, segs=6, mat_idx=10)
 
     # =========================================================================
-    # 3. FOUR SLIM .303 BROWNINGS PUSHED CLEANLY FORWARD OF EYE (z_breech = 10.88)
+    # 4. FOUR SLIM .303 BROWNINGS PUSHED CLEANLY FORWARD OF EYE (z_breech = 10.88)
     # =========================================================================
     gun_pitch = -0.06
     for side in (-1, 1):
@@ -510,11 +550,10 @@ def build_opaque_turret():
             ]
             add_rect_tube_path(bm, chute_pts, 0.034, 0.012, mat_idx=3)
 
-    # Low cross-bar linking left and right gun cradles
     add_cylinder(bm, (-0.25, 0.880, 11.06), (0.25, 0.880, 11.06), 0.010, 0.010, segs=10, mat_idx=2)
 
     # =========================================================================
-    # 4. COMPACT LOW GM2 REFLECTOR SIGHT & TWIN SPADE-GRIP CONTROL HANDLES
+    # 5. COMPACT LOW GM2 REFLECTOR SIGHT & TWIN SPADE-GRIP CONTROL HANDLES
     # =========================================================================
     add_cylinder(bm, (0.0, 0.880, 11.06), (0.0, 0.920, 11.09), 0.007, 0.007, segs=8, mat_idx=2)
     add_box(bm, 0.0, 0.925, 11.10, 0.040, 0.036, 0.052, mat_idx=2)
@@ -522,7 +561,6 @@ def build_opaque_turret():
         add_cylinder(bm, (side * 0.020, 0.944, 11.085), (side * 0.020, 0.978, 11.118), 0.0028, 0.0028, segs=6, mat_idx=2)
     add_cylinder(bm, (-0.020, 0.978, 11.118), (0.020, 0.978, 11.118), 0.0028, 0.0028, segs=6, mat_idx=2)
 
-    # Frazer-Nash twin spade-grip control column
     add_cylinder(bm, (0.0, 0.45, 10.98), (0.0, 0.78, 10.99), 0.017, 0.015, segs=10, mat_idx=2)
     add_box(bm, 0.0, 0.80, 11.00, 0.090, 0.072, 0.062, mat_idx=2)
     for side in (-1, 1):
@@ -534,7 +572,7 @@ def build_opaque_turret():
         add_box(bm, side * 0.15, 0.47, 10.90, 0.09, 0.016, 0.13, rx=-0.25, mat_idx=2)
 
     # =========================================================================
-    # 5. GUNNER'S SEAT, WALL FITTINGS & REAR BULKHEAD
+    # 6. GUNNER'S SEAT & SIDE WALL FITTINGS
     # =========================================================================
     add_box(bm, 0.0, 0.50, 10.50, 0.34, 0.055, 0.32, mat_idx=5)
     add_box(bm, 0.0, 0.72, 10.33, 0.32, 0.38, 0.050, rx=0.14, mat_idx=5)
@@ -546,14 +584,16 @@ def build_opaque_turret():
     add_box(bm, 0.43, 0.74, 10.66, 0.045, 0.09, 0.09, ry=-0.25, mat_idx=2)
     add_tube_path(bm, [(-0.41, 0.69, 10.64), (-0.39, 0.58, 10.70), (-0.29, 0.52, 10.66)], 0.011, segs=8, mat_idx=10)
 
-    # Rear bulkhead & sliding doors (z = 10.05)
-    add_box(bm, 0.0, 1.00, 10.05, 1.12, 1.18, 0.06, mat_idx=0)
-    add_box(bm, 0.0, 1.00, 10.085, 0.016, 1.08, 0.016, mat_idx=2)
-    for side in (-1, 1):
-        add_box(bm, side * 0.08, 0.96, 10.09, 0.020, 0.11, 0.020, mat_idx=3)
+    return set_object_origin(bm, "Turret_Opaque", origin_3js=TURRET_ORIGIN)
+
+
+def build_tail_opaque():
+    """Everything fixed to the Lancaster tail: aft fuselage, closed rear bulkhead &
+    turret-ring fairing collar, horizontal tailplane, twin oval fins & hinged rudders."""
+    bm = bmesh.new()
 
     # =========================================================================
-    # 6. AFT FUSELAGE, HORIZONTAL TAILPLANE & 3D OVAL LANCASTER FINS + RUDDERS
+    # 1. AFT FUSELAGE (z = 5.4 .. 10.12)
     # =========================================================================
     f_rings = []
     z_stations = [5.4, 6.6, 7.8, 8.9, 9.72, 10.12]
@@ -579,7 +619,56 @@ def build_opaque_turret():
             f.material_index = 7 if math.sin(ang) > 0.15 else 6
             f.smooth = True
 
-    # Horizontal tailplane (dark matt camo upper, night black lower)
+    # Cap forward fuselage opening (z = 5.4) so no light leaks through the tube
+    try:
+        f_fwd = bm.faces.new(list(reversed(f_rings[0])))
+        f_fwd.material_index = 2
+        f_fwd.smooth = False
+    except ValueError:
+        pass
+
+    # =========================================================================
+    # 2. CLOSED FUSELAGE-END BULKHEAD & DARK TURRET-RING FAIRING COLLAR
+    #    Completely seals the aft fuselage at z = 10.12 so swinging the turret
+    #    ±90 deg never reveals a hole or empty space behind the turret.
+    # =========================================================================
+    # Outer dark bezel ring extending slightly aft (z = 10.145) + recessed bulkhead (z = 10.09)
+    rim_ring = []
+    inner_ring = []
+    for s in range(n_f):
+        a = 2.0 * math.pi * s / n_f
+        ca, sa = math.cos(a), math.sin(a)
+        px = math.copysign(abs(ca) ** 0.85, ca) * 0.515
+        py = 1.00 + math.copysign(abs(sa) ** 0.90, sa) * 0.555
+        rim_ring.append(bm.verts.new(T(px, py, 10.145)))
+        inner_ring.append(bm.verts.new(T(px * 0.86, 1.00 + (py - 1.00) * 0.86, 10.09)))
+
+    for s in range(n_f):
+        sn = (s + 1) % n_f
+        f1 = bm.faces.new((f_rings[-1][s], f_rings[-1][sn], rim_ring[sn], rim_ring[s]))
+        f1.material_index = 6
+        f1.smooth = False
+        f2 = bm.faces.new((rim_ring[s], rim_ring[sn], inner_ring[sn], inner_ring[s]))
+        f2.material_index = 2
+        f2.smooth = False
+
+    # Solid dark bulkhead disc closing the recessed opening
+    center_v = bm.verts.new(T(0.0, 1.00, 10.085))
+    for s in range(n_f):
+        sn = (s + 1) % n_f
+        fb = bm.faces.new((inner_ring[s], inner_ring[sn], center_v))
+        fb.material_index = 2
+        fb.smooth = False
+
+    # Fixed lower turret-ring plinth under the rotating floor (y = 0.36..0.408, r = 0.545)
+    # anchors the turret cleanly to the fuselage tail underside with zero gap.
+    add_cylinder(bm, (TX, 0.36, TZ), (TX, 0.408, TZ), 0.50, 0.545, segs=32, cap=True, mat_idx=6, smooth=True)
+    # Fixed fairing bridge tying the lower plinth smoothly forward into the fuselage belly
+    add_box(bm, 0.0, 0.42, 10.22, 0.44, 0.08, 0.36, mat_idx=6)
+
+    # =========================================================================
+    # 3. HORIZONTAL TAILPLANE & 3D OVAL LANCASTER FINS + HINGED RUDDERS
+    # =========================================================================
     airfoil_profile = [
         (0.00, 0.000), (0.08, 0.048), (0.25, 0.072), (0.50, 0.062),
         (0.78, 0.032), (1.00, 0.006), (0.78, -0.032), (0.50, -0.062),
@@ -604,15 +693,7 @@ def build_opaque_turret():
     build_tail_fin(bm, -1)
     build_tail_fin(bm, 1)
 
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-
-    mesh = bpy.data.meshes.new("RearTurret_Opaque")
-    bm.to_mesh(mesh)
-    bm.free()
-
-    obj = bpy.data.objects.new("RearTurret_Opaque", mesh)
-    bpy.context.collection.objects.link(obj)
-    return obj
+    return set_object_origin(bm, "Tail_Opaque", origin_3js=None)
 
 
 # ---------------------------------------------------------------------------
@@ -695,14 +776,13 @@ def add_cutout_ice_rim(bm, uv_layer):
 
 
 def build_perspex_cupola():
+    """Rounded perspex cupola + GM2 reflector sight combiner glass.
+    Origin = TURRET_ORIGIN (same turning axis as Turret_Opaque)."""
     bm = bmesh.new()
     uv_layer = bm.loops.layers.uv.new("UVMap")
 
     # 1. Lower centre pane BELOW the open 30x40 cm cut-out (y = 0.635..0.945, theta = -16.5..+16.5)
     add_cupola_pane(bm, uv_layer, math.radians(-16.2), math.radians(16.2), 0.635, 0.945, 6, 4)
-
-    # Open 30x40 cm clear-vision cut-out (y = 0.95..1.35, theta = -16.5..+16.5): NO perspex, ice rim!
-    add_cutout_ice_rim(bm, uv_layer)
 
     # 2. Gun-slot bays (theta = +-16.5..+-56 deg), split cleanly around slim gun slots (+-23..+-41.5, y = 0.80..1.04)
     for side in (-1, 1):
@@ -734,15 +814,7 @@ def build_perspex_cupola():
     for loop, uv in zip(f.loops, ((0.46, 0.46), (0.54, 0.46), (0.54, 0.54), (0.46, 0.54))):
         loop[uv_layer].uv = uv
 
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-
-    mesh = bpy.data.meshes.new("RearTurret_Perspex")
-    bm.to_mesh(mesh)
-    bm.free()
-
-    obj = bpy.data.objects.new("RearTurret_Perspex", mesh)
-    bpy.context.collection.objects.link(obj)
-    return obj
+    return set_object_origin(bm, "Turret_Perspex", origin_3js=TURRET_ORIGIN)
 
 
 # ---------------------------------------------------------------------------
@@ -823,7 +895,7 @@ def generate_frost_texture(filepath, size=512):
 
 
 # ---------------------------------------------------------------------------
-# Cycles Setup & 2K Colour Atlas Baking
+# Cycles Setup & Shared 2K Colour Atlas Baking (Turret_Opaque + Tail_Opaque)
 # ---------------------------------------------------------------------------
 def setup_cycles_cpu(samples, is_final_render=False):
     sc = bpy.context.scene
@@ -847,10 +919,12 @@ def setup_cycles_cpu(samples, is_final_render=False):
         sc.cycles.glossy_bounces = 1
 
 
-def bake_colour_atlas(opaque_obj):
+def bake_colour_atlas(turret_obj, tail_obj, perspex_obj):
+    # Multi-object smart UV unwrap so Turret_Opaque and Tail_Opaque share one non-overlapping atlas
     bpy.ops.object.select_all(action="DESELECT")
-    opaque_obj.select_set(True)
-    bpy.context.view_layer.objects.active = opaque_obj
+    turret_obj.select_set(True)
+    tail_obj.select_set(True)
+    bpy.context.view_layer.objects.active = turret_obj
 
     bpy.ops.object.mode_set(mode="EDIT")
     bpy.ops.mesh.select_all(action="SELECT")
@@ -860,12 +934,17 @@ def bake_colour_atlas(opaque_obj):
     atlas_img = bpy.data.images.new("RearTurretAtlas", width=ATLAS_RES, height=ATLAS_RES, alpha=False)
     atlas_img.colorspace_settings.name = "sRGB"
 
-    for mat in opaque_obj.data.materials:
-        nt = mat.node_tree
-        tex_node = nt.nodes.new("ShaderNodeTexImage")
-        tex_node.image = atlas_img
-        tex_node.select = True
-        nt.nodes.active = tex_node
+    seen_mats = set()
+    for obj in (turret_obj, tail_obj):
+        for mat in obj.data.materials:
+            if mat in seen_mats:
+                continue
+            seen_mats.add(mat)
+            nt = mat.node_tree
+            tex_node = nt.nodes.new("ShaderNodeTexImage")
+            tex_node.image = atlas_img
+            tex_node.select = True
+            nt.nodes.active = tex_node
 
     world = bpy.data.worlds.new("BakeWorld")
     world.use_nodes = True
@@ -885,7 +964,30 @@ def bake_colour_atlas(opaque_obj):
     bpy.context.scene.render.bake.use_pass_direct = True
     bpy.context.scene.render.bake.use_pass_indirect = True
     bpy.context.scene.render.bake.use_pass_color = True
+
+    # Bake each opaque object with the other hidden so the turret/tail seam doesn't cast
+    # black AO stains onto surfaces that become exposed when the turret swings +-90 deg.
+    perspex_obj.hide_render = True
+
+    tail_obj.hide_render = True
+    turret_obj.hide_render = False
+    bpy.ops.object.select_all(action="DESELECT")
+    turret_obj.select_set(True)
+    bpy.context.view_layer.objects.active = turret_obj
+    bpy.context.scene.render.bake.use_clear = True
     bpy.ops.object.bake(type="DIFFUSE")
+
+    turret_obj.hide_render = True
+    tail_obj.hide_render = False
+    bpy.ops.object.select_all(action="DESELECT")
+    tail_obj.select_set(True)
+    bpy.context.view_layer.objects.active = tail_obj
+    bpy.context.scene.render.bake.use_clear = False
+    bpy.ops.object.bake(type="DIFFUSE")
+
+    turret_obj.hide_render = False
+    tail_obj.hide_render = False
+    perspex_obj.hide_render = False
 
     bpy.context.scene.render.image_settings.file_format = "JPEG"
     bpy.context.scene.render.image_settings.quality = 90
@@ -900,7 +1002,7 @@ def bake_colour_atlas(opaque_obj):
     return baked
 
 
-def assign_final_materials(opaque_obj, perspex_obj, baked_atlas, frost_img):
+def assign_final_materials(turret_obj, tail_obj, perspex_obj, baked_atlas, frost_img):
     mat_opaque = bpy.data.materials.new("FN20_Opaque_Baked")
     mat_opaque.use_nodes = True
     nt = mat_opaque.node_tree
@@ -915,10 +1017,11 @@ def assign_final_materials(opaque_obj, perspex_obj, baked_atlas, frost_img):
     nt.links.new(tex.outputs["Color"], bsdf.inputs["Base Color"])
     nt.links.new(bsdf.outputs["BSDF"], out.inputs["Surface"])
 
-    opaque_obj.data.materials.clear()
-    opaque_obj.data.materials.append(mat_opaque)
-    for poly in opaque_obj.data.polygons:
-        poly.material_index = 0
+    for obj in (turret_obj, tail_obj):
+        obj.data.materials.clear()
+        obj.data.materials.append(mat_opaque)
+        for poly in obj.data.polygons:
+            poly.material_index = 0
 
     mat_glass = bpy.data.materials.new("FN20_Perspex_Frosted")
     mat_glass.use_nodes = True
@@ -942,11 +1045,16 @@ def assign_final_materials(opaque_obj, perspex_obj, baked_atlas, frost_img):
     perspex_obj.data.materials.append(mat_glass)
 
 
-def export_glb(opaque_obj, perspex_obj):
+def export_glb(turret_obj, tail_obj, perspex_obj):
     os.makedirs(OUT_MODELS_DIR, exist_ok=True)
+    # Ensure neutral yaw=0 before exporting
+    turret_obj.rotation_euler = (0.0, 0.0, 0.0)
+    perspex_obj.rotation_euler = (0.0, 0.0, 0.0)
+
     bpy.ops.object.select_all(action="DESELECT")
-    opaque_obj.select_set(True)
+    turret_obj.select_set(True)
     perspex_obj.select_set(True)
+    tail_obj.select_set(True)
 
     try:
         bpy.ops.export_scene.gltf(
@@ -973,7 +1081,103 @@ def export_glb(opaque_obj, perspex_obj):
         )
 
     size_kb = os.path.getsize(OUT_GLB) / 1024.0
-    print(f"[NEON-006] Exported {OUT_GLB} ({size_kb:.1f} KB)")
+    print(f"[NEON-014] Exported {OUT_GLB} ({size_kb:.1f} KB)")
+
+
+def _aim_camera(cam_obj, pos_3js, target_3js, lens_mm=28.0):
+    cam_obj.data.lens = lens_mm
+    cam_obj.location = T(*pos_3js)
+    direction = T(*target_3js) - cam_obj.location
+    cam_obj.rotation_euler = direction.to_track_quat("-Z", "Y").to_euler()
+
+
+def render_review_stills(turret_obj, perspex_obj, tail_obj):
+    """Render NEON-014 push-1 review stills:
+      - swing-0.jpg, swing-left.jpg (+70 deg), swing-right.jpg (-70 deg) from outside
+      - inside-70.jpg from gunner's seat with turret at +70 deg looking out past the tailplane
+    """
+    os.makedirs(OUT_REVIEW_DIR, exist_ok=True)
+    sc = bpy.context.scene
+    setup_cycles_cpu(RENDER_SAMPLES, is_final_render=True)
+    sc.render.resolution_x = RENDER_W
+    sc.render.resolution_y = RENDER_H
+    sc.render.resolution_percentage = 100
+    sc.render.image_settings.file_format = "JPEG"
+    sc.render.image_settings.quality = 88
+
+    # Dusk-moonlit inspection world so dark camo, bulkhead, and split are clearly readable
+    world = bpy.data.worlds.new("ReviewWorld")
+    world.use_nodes = True
+    bg = world.node_tree.nodes.get("Background")
+    bg.inputs["Color"].default_value = (0.14, 0.18, 0.28, 1.0)
+    bg.inputs["Strength"].default_value = 0.85
+    sc.world = world
+
+    # Soft directional moonlight from above-aft + gentle fill from opposite quarter
+    sun1_d = bpy.data.lights.new("MoonKey", type="SUN")
+    sun1_d.energy = 3.2
+    sun1_d.color = (0.82, 0.90, 1.0)
+    sun1 = bpy.data.objects.new("MoonKey", sun1_d)
+    sun1.rotation_euler = Euler((math.radians(52), math.radians(-18), math.radians(-35)), "XYZ")
+    bpy.context.collection.objects.link(sun1)
+
+    sun2_d = bpy.data.lights.new("RimFill", type="SUN")
+    sun2_d.energy = 1.4
+    sun2_d.color = (1.0, 0.84, 0.68)
+    sun2 = bpy.data.objects.new("RimFill", sun2_d)
+    sun2.rotation_euler = Euler((math.radians(38), math.radians(24), math.radians(145)), "XYZ")
+    bpy.context.collection.objects.link(sun2)
+
+    # Subtle interior fill lamp for the inside-70 shot
+    pt_d = bpy.data.lights.new("TurretLamp", type="POINT")
+    pt_d.energy = 12.0
+    pt_d.color = (1.0, 0.72, 0.45)
+    pt_d.shadow_soft_size = 0.25
+    pt = bpy.data.objects.new("TurretLamp", pt_d)
+    pt.location = T(TX, 1.25, TZ - 0.12)
+    bpy.context.collection.objects.link(pt)
+
+    cam_d = bpy.data.cameras.new("ReviewCam")
+    cam_d.clip_start = 0.05
+    cam_d.clip_end = 100.0
+    cam = bpy.data.objects.new("ReviewCam", cam_d)
+    bpy.context.collection.objects.link(cam)
+    sc.camera = cam
+
+    def set_turret_yaw(yaw_rad):
+        turret_obj.rotation_euler = (0.0, 0.0, yaw_rad)
+        perspex_obj.rotation_euler = (0.0, 0.0, yaw_rad)
+
+    shots = [
+        ("swing-0.jpg", 0.0, (-2.1, 2.25, 13.3), (0.0, 0.98, 10.35), 32.0),
+        ("swing-left.jpg", math.radians(70.0), (-2.2, 2.20, 13.0), (0.0, 0.98, 10.42), 34.0),
+        ("swing-right.jpg", math.radians(-70.0), (2.2, 2.20, 13.0), (0.0, 0.98, 10.42), 34.0),
+    ]
+    for fname, yaw, cpos, ctgt, lens in shots:
+        set_turret_yaw(yaw)
+        _aim_camera(cam, cpos, ctgt, lens_mm=lens)
+        out_path = os.path.join(OUT_REVIEW_DIR, fname)
+        sc.render.filepath = out_path
+        bpy.ops.render.render(write_still=True)
+        print(f"[NEON-014] Rendered {out_path} ({os.path.getsize(out_path) / 1024.0:.1f} KB)")
+
+    # Inside shot at +70 deg: gunner's eye rotated around (TX, TZ) looking out sideways past tailplane
+    yaw70 = math.radians(70.0)
+    set_turret_yaw(yaw70)
+    dz_eye = EYE[2] - TZ  # -0.04
+    eye_x = TX + dz_eye * math.sin(yaw70)
+    eye_z = TZ + dz_eye * math.cos(yaw70)
+    eye_y = EYE[1]
+    tgt_x = eye_x + 6.0 * math.sin(yaw70)
+    tgt_z = eye_z + 6.0 * math.cos(yaw70)
+    tgt_y = eye_y - 0.55
+    _aim_camera(cam, (eye_x, eye_y, eye_z), (tgt_x, tgt_y, tgt_z), lens_mm=18.0)
+    out_in = os.path.join(OUT_REVIEW_DIR, "inside-70.jpg")
+    sc.render.filepath = out_in
+    bpy.ops.render.render(write_still=True)
+    print(f"[NEON-014] Rendered {out_in} ({os.path.getsize(out_in) / 1024.0:.1f} KB)")
+
+    set_turret_yaw(0.0)
 
 
 def main():
@@ -983,21 +1187,32 @@ def main():
     clear_scene()
     bake_mats = create_bake_materials()
 
-    opaque_obj = build_opaque_turret()
-    for m in bake_mats:
-        opaque_obj.data.materials.append(m)
+    turret_obj = build_turret_opaque()
+    tail_obj = build_tail_opaque()
+    for obj in (turret_obj, tail_obj):
+        for m in bake_mats:
+            obj.data.materials.append(m)
 
     perspex_obj = build_perspex_cupola()
 
-    opaque_tris = sum(len(p.vertices) - 2 for p in opaque_obj.data.polygons)
+    turret_tris = sum(len(p.vertices) - 2 for p in turret_obj.data.polygons)
+    tail_tris = sum(len(p.vertices) - 2 for p in tail_obj.data.polygons)
     perspex_tris = sum(len(p.vertices) - 2 for p in perspex_obj.data.polygons)
-    print(f"[NEON-006] Geometry: opaque={opaque_tris} tris, perspex={perspex_tris} tris, total={opaque_tris + perspex_tris} tris")
+    total_tris = turret_tris + tail_tris + perspex_tris
+    print(
+        f"[NEON-014] Geometry: Turret_Opaque={turret_tris} tris, "
+        f"Tail_Opaque={tail_tris} tris, Turret_Perspex={perspex_tris} tris, "
+        f"total={total_tris} tris"
+    )
 
     frost_img = generate_frost_texture(OUT_FROST, size=512)
-    baked_atlas = bake_colour_atlas(opaque_obj)
-    assign_final_materials(opaque_obj, perspex_obj, baked_atlas, frost_img)
+    baked_atlas = bake_colour_atlas(turret_obj, tail_obj, perspex_obj)
+    assign_final_materials(turret_obj, tail_obj, perspex_obj, baked_atlas, frost_img)
 
-    export_glb(opaque_obj, perspex_obj)
+    export_glb(turret_obj, tail_obj, perspex_obj)
+
+    if not SKIP_RENDER:
+        render_review_stills(turret_obj, perspex_obj, tail_obj)
 
 
 if __name__ == "__main__":
