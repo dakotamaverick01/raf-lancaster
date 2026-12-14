@@ -46,7 +46,6 @@ export function create(ctx) {
   ];
   let slotIdx = 0;
   let lastBumpId = ctx.motion?.bumpId ?? 0;
-  let prevOx = 0, prevOy = 0, prevOz = 0;
 
   ctx.shake = { disabled };
   if (disabled) return { update() {} };
@@ -94,10 +93,11 @@ export function create(ctx) {
       cam.rotation.x += rx;
       cam.rotation.y += ry;
       cam.rotation.z += rz;
-      cam.position.x = cam.position.x - prevOx + ox;
-      cam.position.y = cam.position.y - prevOy + oy;
-      cam.position.z = cam.position.z - prevOz + oz;
-      prevOx = ox; prevOy = oy; prevOz = oz;
+      // main.js sets the camera position fresh every frame, so the offset is simply added (review 14 Dec: the
+      // old undo of last frame's offset made the flak shudder ping-pong).
+      cam.position.x += ox;
+      cam.position.y += oy;
+      cam.position.z += oz;
     },
   };
 }

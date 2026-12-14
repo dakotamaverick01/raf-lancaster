@@ -100,13 +100,13 @@ function buildForwardSection(mats) {
 
   // 1. Aft fuselage shell & roof (z = -1.25 to +2.4) + nose tunnel (z = -5.1 to -3.5).
   // Cockpit section (z = -3.6 to -1.25) is now provided by assets/models/cockpit.glb (lanc-cockpit.js).
-  const aftHull = new THREE.CylinderGeometry(0.98, 0.98, 3.65, 84, 68, true, -Math.PI * 0.50, Math.PI * 1.00);
+  const aftHull = new THREE.CylinderGeometry(0.98, 0.98, 3.65, 48, 6, true, -Math.PI * 0.50, Math.PI * 1.00);
   aftHull.scale(1.0, 1.0, 1.08);
   aftHull.rotateX(Math.PI / 2);
   aftHull.translate(0, 1.02, 0.575);
   fuseGeos.push(prep(aftHull));
 
-  const aftRoof = new THREE.CylinderGeometry(0.98, 0.98, 3.65, 84, 68, true, Math.PI * 0.50, Math.PI * 1.00);
+  const aftRoof = new THREE.CylinderGeometry(0.98, 0.98, 3.65, 48, 6, true, Math.PI * 0.50, Math.PI * 1.00);
   aftRoof.scale(1.0, 1.0, 1.08);
   aftRoof.rotateX(Math.PI / 2);
   aftRoof.translate(0, 1.02, 0.575);
@@ -121,7 +121,7 @@ function buildForwardSection(mats) {
   for (let i = 0; i < 10; i++) {
     const z = -3.4 + i * 0.62;
     if (z <= -1.30) continue; // cockpit ribs live in cockpit.glb
-    const rib = new THREE.TorusGeometry(0.95, 0.032, 12, 68, Math.PI * 1.9);
+    const rib = new THREE.TorusGeometry(0.95, 0.032, 6, 40, Math.PI * 1.9)   // review 14 Dec: was 12 x 68, mostly hidden by aft-fuselage.glb;
     rib.rotateZ(-Math.PI * 0.95);
     rib.translate(0, 1.02, z);
     structGeos.push(prep(rib));
