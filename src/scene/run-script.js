@@ -82,7 +82,7 @@ export const TURN = [[0, 0], [127, 0], [131, 0.04], [134, -0.1], [140, -0.12], [
 // Look-around per seat (14 Dec, owner: "let us enjoy the parts of the plane we built"). How far a drag can turn
 // from where the shot points, in radians: yaw left/right, pitch up/down. The rear turret gets its own swing later.
 export const LOOK = {
-  cockpit: { yaw: 2.15, up: 0.6, down: 0.6 },
+  cockpit: { yaw: 2.6,  up: 0.6, down: 0.6 },   // 14 Dec: wider, to see the whole cabin back to the door
   aft:     { yaw: 2.6,  up: 0.6, down: 0.6 },
   nose:    { yaw: 1.2,  up: 0.9, down: 0.5 },
   rear:    { yaw: 1.4,  up: 0.6, down: 0.6 },
