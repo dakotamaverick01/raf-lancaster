@@ -11,7 +11,7 @@ const _e = new THREE.Euler();
 const ID = new THREE.Quaternion();
 
 // Rotate `bone` (in world space) by the rotation taking direction `cur` to `want`, scaled by frac.
-function turnBone(bone, cur, want, frac = 1) {
+export function turnBone(bone, cur, want, frac = 1) {
   _q0.setFromUnitVectors(_v2.copy(cur).normalize(), _v3.copy(want).normalize());
   if (frac < 1) _q0.copy(ID).slerp(_q0, frac);
   bone.parent.getWorldQuaternion(_q1);
@@ -23,7 +23,7 @@ function turnBone(bone, cur, want, frac = 1) {
 function wpos(o, out) { return o.getWorldPosition(out); }
 
 // Two-bone IK: upper -> lower -> hand reaches `target` (world), elbow bends toward `pole` (world direction).
-function reach(upper, lower, hand, target, pole) {
+export function reach(upper, lower, hand, target, pole) {
   const S = wpos(upper, new THREE.Vector3()), E = wpos(lower, new THREE.Vector3()), H = wpos(hand, new THREE.Vector3());
   const a = S.distanceTo(E), b = E.distanceTo(H);
   const toT = target.clone().sub(S);
@@ -37,16 +37,17 @@ function reach(upper, lower, hand, target, pole) {
   turnBone(lower, H2.sub(E2), S.clone().addScaledVector(dir, d).sub(E2));
 }
 
-function addLocal(bone, x, y, z) {
+export function addLocal(bone, x, y, z) {
   if (!bone) return;
   bone.quaternion.multiply(_q0.setFromEuler(_e.set(x, y, z, 'XYZ')));
 }
 
 function solveHands(bones, holder, plane, pose, ph) {
   const w1 = Math.sin(ph), w2 = Math.sin(ph * 2 + 1.3);
+  if (!pose.hands) return;
   const hq = holder.getWorldQuaternion(new THREE.Quaternion());
   for (const s of ['l', 'r']) {
-    const tgt = pose.hands?.[s];
+    const tgt = pose.hands[s]?.at || pose.hands[s];
     if (!tgt) continue;
     const dr = pose.drift?.[s] || [0, 0, 0];
     const p = plane.localToWorld(new THREE.Vector3(tgt[0] + dr[0] * w1, tgt[1] + dr[1] * w2, tgt[2] + dr[2] * w1));
@@ -55,36 +56,6 @@ function solveHands(bones, holder, plane, pose, ph) {
     reach(bones['upperarm_' + s], bones['lowerarm_' + s], bones['hand_' + s], p, pole);
     if (pose.wrist?.[s]) addLocal(bones['hand_' + s], ...pose.wrist[s]);
   }
-}
-
-// Working men skip Whiskey 7's crew-layer (its bench sway and flinches threw these poses around, owner 14 Dec):
-// just slow breathing and a slight settle, then the hands are pinned back on what they hold.
-// three's mixer only rewrites a bone when its clip value changes, and these poses hold the spine still, so the
-// life offsets are taken off again (undoLife) before each mixer update instead of piling up frame after frame.
-const LIFE = ['spine_02', 'spine_03', 'Head'];
-export function undoLife(man) {
-  if (!man.lifeQ) return;
-  LIFE.forEach((n, i) => man.bones[n].quaternion.multiply(man.lifeQ[i].clone().invert()));
-}
-export function calmLife(man, t) {
-  const b = man.bones, ph = man.lifePhase ?? (man.lifePhase = Math.random() * 6.28);
-  const br = 0.5 - 0.5 * Math.cos(t * 1.25 + ph);
-  const s = Math.sin(t * 0.21 + ph) * 0.6 + Math.sin(t * 0.13 + ph * 2) * 0.4;
-  const rot = [[-0.018 * br, 0, 0], [-0.012 * br, 0, 0], [0.01 * s, 0.025 * s, 0]];
-  man.lifeQ = man.lifeQ || LIFE.map(() => new THREE.Quaternion());
-  LIFE.forEach((n, i) => {
-    man.lifeQ[i].setFromEuler(_e.set(...rot[i], 'XYZ'));
-    b[n].quaternion.multiply(man.lifeQ[i]);
-  });
-}
-
-// After the life layer has added breathing, sway and flinches, put the hands back on what they hold.
-export function pinHands(man, plane) {
-  const pose = man.pose;
-  if (!pose?.hands) return;
-  const ph = ((man.action.time % pose.period) / pose.period) * Math.PI * 2;
-  man.root.updateMatrixWorld(true);
-  solveHands(man.bones, man.holder, plane, pose, ph);
 }
 
 // Bake one looping clip for this man. `pose` (plane coords, metres):
@@ -107,6 +78,7 @@ export function bakeStationClip(root, holder, plane, baseClip, pose, name) {
   holder.updateMatrixWorld(true);
   const fwdW = new THREE.Vector3(0, 0, 1).applyQuaternion(holder.getWorldQuaternion(new THREE.Quaternion()));
   const headFwd = fwdW.clone().applyQuaternion(bones.Head.getWorldQuaternion(new THREE.Quaternion()).invert());
+  root.userData.headFwd = headFwd;
   const toWorld = (p) => plane.localToWorld(new THREE.Vector3(...p));
   pose.period = pose.period || 6;
   const period = pose.period;
