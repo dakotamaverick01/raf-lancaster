@@ -79,6 +79,17 @@ export const LEVEL = [[0, 0.15], [55, 0.2], [66, 0.7], [90, 1], [LENGTH, 1]];
 export const TURN = [[0, 0], [178, 0], [190, -0.45], [LENGTH, -0.5]];
 
 // Cues: [time, what]. The director calls these on ctx.raid / ctx.sound.fx / ctx.drop if they exist yet.
+// Look-around per seat (14 Dec, owner: "let us enjoy the parts of the plane we built"). How far a drag can turn
+// from where the shot points, in radians: yaw left/right, pitch up/down. The rear turret gets its own swing later.
+export const LOOK = {
+  cockpit: { yaw: 2.15, up: 0.6, down: 0.6 },
+  aft:     { yaw: 2.6,  up: 0.6, down: 0.6 },
+  nose:    { yaw: 1.2,  up: 0.9, down: 0.5 },
+  rear:    { yaw: 1.4,  up: 0.6, down: 0.6 },
+};
+// Moments the camera takes your eye back to the shot, so the big beats are never missed: [from, to] seconds.
+export const PULL = [[63.5, 66.5], [87, 90.5], [108.5, 111], [136.5, 138.5], [153, 156.5], [173.5, 176], [188, 191]];
+
 export const CUES = [
   [44, 'fx.loop.wind.on'], [65, 'fx.loop.wind.off'],
   [66, 'raid.markers.red'], [70, 'raid.markers.green'], [84, 'raid.markers.green'],

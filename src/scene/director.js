@@ -4,7 +4,7 @@
 // / ctx.drop when those exist (NEON-011/012/013); until then it just skips them. Active only with ?run.
 // Cost: a few DOM writes per second and a handful of numbers per frame; no draws.
 import { VIEWS, applyView } from './lanc-inside.js';
-import { LENGTH, SHOTS, BLACK, CARDS, LINES, VOICED, TRAVEL, LEVEL, TURN, CUES } from './run-script.js';
+import { LENGTH, SHOTS, BLACK, CARDS, LINES, VOICED, TRAVEL, LEVEL, TURN, CUES, LOOK, PULL } from './run-script.js';
 
 const voiceUrl = (id) => `assets/voices/${id}.mp3`;
 
@@ -44,7 +44,7 @@ export function create(ctx) {
     'font:11px system-ui,sans-serif;opacity:0;transition:opacity 1.2s;');
   credit.textContent = 'Voices: elevenlabs.io';
 
-  ctx.shot = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
+  ctx.shot = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0, look: LOOK.cockpit, pull: false, cut: 0 };
   let t = startAt, shotI = -1, cueI = 0, lineI = -1, cardI = -1, warmed = 0, done = false, loadT = 0;
   const toLoad = [...new Set(LINES.filter((l) => VOICED.has(l[4]) && l[0] >= startAt).map((l) => l[4]))];
   const subsOn = q.get('subs') !== '0';
@@ -52,6 +52,8 @@ export function create(ctx) {
 
   function cut(i) {
     shotI = i;
+    ctx.shot.cut++;   // main.js re-centres the look at every cut
+    ctx.shot.look = LOOK[SHOTS[i].view] || LOOK.cockpit;
     if (ctx.view !== SHOTS[i].view) applyView(ctx, SHOTS[i].view);
   }
 
@@ -111,6 +113,8 @@ export function create(ctx) {
       let lift = 0;
       if (shot.lift && t > shot.lift) { const u = t - shot.lift; lift = 0.22 * Math.min(1, u / 0.5) * Math.exp(-Math.max(0, u - 0.5) / 2.5); }
       Object.assign(ctx.shot, { x: seat.x, y: seat.y + lift, z: seat.z, yaw: seat.yaw + dy, pitch: seat.pitch + dp });
+
+      ctx.shot.pull = PULL.some(([a, b]) => t >= a && t < b);
 
       black.style.opacity = keys(BLACK, t).toFixed(3);
       const ci = CARDS.findIndex(([a, b]) => t >= a && t < b);
