@@ -10,14 +10,14 @@ export const SHOTS = [
   { at: 0,   view: 'cockpit', cam: [[0, 0, 0]] },                                    // 1 black: engines come up
   { at: 10,  view: 'aft',     cam: [[10, -0.05, -0.05], [21, 0.06, -0.02]] },        // 2a the navigator at his table
   { at: 21,  view: 'cockpit', cam: [[21, 0.05, 0.02], [45, -0.03, 0.04]] },          // 2 the glow ahead
-  { at: 45,  view: 'rear',    cam: [[45, 0.35, 0.02], [55, -0.35, 0.0], [65, 0.25, 0.02]] }, // 3 tail-end Charlie, searching
+  { at: 45,  view: 'rear',    cam: [[45, 0.1, 0.02]] },   // 3 tail-end Charlie: you swing the turret (no scripted sweep, 14 Dec)
   { at: 65,  view: 'cockpit', cam: [[65, -0.02, -0.04], [90, 0.02, -0.08]] },        // 4 markers going down
   { at: 90,  view: 'cockpit', cam: [[90, 0.10, 0.0], [96, 0.24, 0.05], [110, 0.18, -0.04]] }, // 5 somebody's coned (ahead-left)
   { at: 110, view: 'nose',    cam: [[110, 0, -0.04], [125, 0, -0.1]] },              // 6 bomb doors open
   { at: 125, view: 'nose',    cam: [[125, 0, -0.1], [155, 0.02, -0.16]] },          // 7 left, left... steady
   { at: 155, view: 'nose',    cam: [[155, 0.02, -0.16], [160, 0.0, -0.26]], lift: 155.4 }, // 8 bombs gone
   { at: 160, view: 'cockpit', cam: [[160, 0, -0.03], [176, 0.02, -0.05], [180, -0.25, -0.02]] }, // 9 hold her for the photo
-  { at: 180, view: 'rear',    cam: [[180, -0.05, -0.16], [215, 0.05, -0.3]] },       // 10 the city burns behind
+  { at: 180, view: 'rear',    cam: [[180, 0, -0.16], [215, 0, -0.3]] },       // 10 the city burns behind
 ];
 
 // Black overlay: [time, opacity] keys (eased). Titles: [from, to, text, kind].
