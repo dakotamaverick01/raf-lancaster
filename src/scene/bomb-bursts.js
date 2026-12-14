@@ -62,8 +62,8 @@ function makePuffAtlas() {
 }
 
 const SMOKE_VS = /* glsl */ `attribute vec4 aP,aS,aE;varying vec2 vU,vL;varying vec4 vS,vE;varying float vD;
-void main(){vL=uv;float ti=floor(aE.x+0.5);vU=vec2(mod(ti,2.0),floor(ti*0.5))*0.5+uv*0.5;vS=aS;vE=aE;vD=length(aP.xyz);
-float c=cos(aS.x),s=sin(aS.x);vec4 m=modelViewMatrix*vec4(aP.xyz,1.0);
+void main(){vL=uv;float ti=floor(aE.x+0.5);vU=vec2(mod(ti,2.0),floor(ti*0.5))*0.5+uv*0.5;vS=aS;vE=aE;
+float c=cos(aS.x),s=sin(aS.x);vec4 m=modelViewMatrix*vec4(aP.xyz,1.0);vD=length(m.xyz);
 m.xy+=vec2(position.x*c-position.y*s,position.x*s+position.y*c)*aP.w;gl_Position=projectionMatrix*m;}`;
 
 const SMOKE_FS = /* glsl */ `uniform sampler2D uT;varying vec2 vU,vL;varying vec4 vS,vE;varying float vD;
@@ -75,8 +75,8 @@ vec3 fCol=mix(vec3(3.6,1.05,0.12),vec3(1.25,0.14,0.02),vE.z);
 gl_FragColor=vec4(soot+fCol*(vS.z*t.r*(0.45+0.95*t.r)),a);}`;
 
 const FLASH_VS = /* glsl */ `attribute vec4 aP,aC,aQ;varying vec2 vU,vL;varying vec4 vC;varying float vM,vD;
-void main(){vL=uv;float ti=floor(aQ.y+0.5);vU=vec2(mod(ti,2.0),floor(ti*0.5))*0.5+uv*0.5;vC=aC;vM=aQ.z;vD=length(aP.xyz);
-float c=cos(aQ.x),s=sin(aQ.x);vec4 m=modelViewMatrix*vec4(aP.xyz,1.0);
+void main(){vL=uv;float ti=floor(aQ.y+0.5);vU=vec2(mod(ti,2.0),floor(ti*0.5))*0.5+uv*0.5;vC=aC;vM=aQ.z;
+float c=cos(aQ.x),s=sin(aQ.x);vec4 m=modelViewMatrix*vec4(aP.xyz,1.0);vD=length(m.xyz);
 m.xy+=vec2(position.x*c-position.y*s,position.x*s+position.y*c)*aP.w;gl_Position=projectionMatrix*m;}`;
 
 const FLASH_FS = /* glsl */ `uniform sampler2D uT;varying vec2 vU,vL;varying vec4 vC;varying float vM,vD;
@@ -88,7 +88,7 @@ else{float s=1.0-r2;mask=s*s*s*0.65;}
 vec3 col=vC.rgb*(vC.a*mask*sk);if(col.r+col.g+col.b<0.002)discard;gl_FragColor=vec4(col,1.0);}`;
 
 const SPARK_VS = /* glsl */ `attribute vec4 aP,aV,aC;varying vec2 vU;varying vec4 vC;varying float vD;
-void main(){vU=uv;vC=aC;vD=length(aP.xyz);vec4 m=modelViewMatrix*vec4(aP.xyz,1.0);
+void main(){vU=uv;vC=aC;vec4 m=modelViewMatrix*vec4(aP.xyz,1.0);vD=length(m.xyz);
 vec3 v=(modelViewMatrix*vec4(aV.xyz,0.0)).xyz;float l=length(v.xy);
 vec2 aL=l>0.001?v.xy/l:vec2(0.0,1.0),aW=vec2(aL.y,-aL.x);
 float w=aP.w,h=max(w*1.4,aV.w*clamp(l/(length(v)+0.001),0.22,1.0));
@@ -127,7 +127,7 @@ function makeLayer(attrs, maxN, vs, fs, uniforms, order, additive, layer) {
   return { mesh, geo: g, mat, a };
 }
 
-export function createBursts(root, load, onCloseBurst) {
+export function createBursts(root, load, onCloseBurst, ctx) {
   const maxB = Math.max(20, Math.round(64 * load));
   const maxP = maxB * PUFFS;
   const maxF = maxB * 3;
@@ -148,6 +148,13 @@ export function createBursts(root, load, onCloseBurst) {
   let nextB = 0.08;
   const flush = (l, n) => { l.geo.instanceCount = n; if (n > 0) for (const k in l.a) l.a[k].needsUpdate = true; };
 
+  const raidRate = () => {
+    const rd = ctx?.raid;
+    if (!rd) return 1;
+    if (rd.level <= 0.01) return 0;
+    return rd.level * (0.06 + 0.94 * (1 - sstep(2500, 10500, Math.abs(rd.travel))));
+  };
+
   function spawnSparks(x, y, z, s, dist) {
     if (dist > 480) return;
     const count = dist < 160 ? 10 : 6;
@@ -163,62 +170,81 @@ export function createBursts(root, load, onCloseBurst) {
     }
   }
 
-  function spawn(isCloseForced = false) {
+  function spawnAt(wx, wy, wz, s, far) {
     let b = bursts[0], old = -1;
     for (const c of bursts) { if (!c.on) { b = c; break; } if (c.a > old) { old = c.a; b = c; } }
-    const isClose = isCloseForced || random() < 0.24;
-    const s = isClose ? rand(1.0, 1.55) : rand(0.55, 1.2);
-    const far = !isClose && random() < 0.32;
-
-    // Spread around front (cockpit/nose) and aft (rear) views.
-    const behind = random() < 0.26;
-    let x, y, z;
-    if (isClose) {
-      x = (random() < 0.5 ? -1 : 1) * rand(28, 118);
-      y = rand(-34, 48);
-      z = behind ? rand(35, 130) : -rand(42, 135);
-    } else if (far) {
-      x = (random() < 0.5 ? -1 : 1) * rand(120, 460);
-      y = rand(-180, 160);
-      z = behind ? rand(160, 520) : -rand(220, 640);
-    } else {
-      x = (random() < 0.5 ? -1 : 1) * rand(45, 290);
-      y = rand(-110, 115);
-      z = behind ? rand(75, 340) : -rand(85, 390);
-    }
-    const dist = hypot(x, y, z);
+    const dist = hypot(wx, wy, wz);
+    const rd = ctx?.raid, tr = rd ? rd.travel : 0, tn = rd ? rd.turn : 0, ct = cos(tn), st = sin(tn);
+    const lx = wx * ct + wz * st, lz = -wx * st + wz * ct + tr;
     b.on = 1; b.a = 0; b.l = far ? rand(2.2, 3.6) : rand(3.2, 5.2);
-    b.x = x; b.y = y; b.z = z; b.s = s; b.far = far ? 1 : 0;
+    b.x = lx; b.y = wy; b.z = lz; b.s = s; b.far = far ? 1 : 0;
     b.r = far ? rand(7, 13) : lerp(10, 22, clamp((s - 0.5) / 1.1, 0, 1)) * rand(0.85, 1.18);
     b.r0 = rand(0, TAU); b.yw = rand(0, TAU); b.tile = floor(random() * 4);
-    spawnSparks(x, y, z, s, dist);
-    if (dist < 165 && onCloseBurst) onCloseBurst(x, y, z, s, dist);
+    spawnSparks(lx, wy, lz, s, dist);
+    if (dist < 165 && onCloseBurst) onCloseBurst(wx, wy, wz, s, dist);
   }
 
-  // Prewarm so frame 1 already looks like a raging flak barrage.
-  const initCount = Math.min(maxB, Math.round(18 * load));
+  function spawn(isCloseForced = false) {
+    const rd = ctx?.raid;
+    const farOnly = !isCloseForced && rd?.scripted && (rd.level < 0.35 || Math.abs(rd.travel) > 6000);
+    const isClose = isCloseForced || (!farOnly && random() < 0.24);
+    const s = isClose ? rand(1.0, 1.55) : rand(0.55, 1.2);
+    const far = farOnly || (!isClose && random() < 0.32);
+    const behind = random() < 0.26;
+    let wx, wy, wz;
+    if (isClose) {
+      wx = (random() < 0.5 ? -1 : 1) * rand(28, 118); wy = rand(-34, 48); wz = behind ? rand(35, 130) : -rand(42, 135);
+    } else if (far) {
+      wx = (random() < 0.5 ? -1 : 1) * rand(120, 460); wy = rand(-180, 160); wz = behind ? rand(160, 520) : -rand(220, 640);
+    } else {
+      wx = (random() < 0.5 ? -1 : 1) * rand(45, 290); wy = rand(-110, 115); wz = behind ? rand(75, 340) : -rand(85, 390);
+    }
+    spawnAt(wx, wy, wz, s, far);
+  }
+
+  if (ctx?.raid?._hooks) {
+    ctx.raid._hooks.closeBurst = (side) => {
+      const wx = side === 'right' ? 52 : side === 'below' ? 6 : -52;
+      const wy = side === 'below' ? -52 : 6;
+      spawnAt(wx, wy, -28, 1.55, false);
+    };
+  }
+
+  const initCount = Math.min(maxB, Math.round(18 * load * raidRate()));
   for (let i = 0; i < initCount; i++) {
     spawn(false);
     bursts[i].a = rand(0.02, 2.2);
   }
+  let coneFlakCd = 0.4;
 
   function update(dt) {
-    // 3x Whiskey 7's peak rate (W7 was ~0.16..1.4 s between bursts; here ~0.05..0.42 s divided by load).
-    if ((nextB -= dt) <= 0) {
+    const rate = raidRate();
+    if (rate > 0.005 && (nextB -= dt * rate) <= 0) {
       spawn(false);
       nextB = (random() < 0.42 ? rand(0.05, 0.14) : rand(0.16, 0.42)) / Math.max(0.4, load);
+    }
+    const cn = ctx?.raid?._cone, cb = ctx?.conedBomber;
+    if (cn?.active && cb) {
+      if (cn.hitPending && cn.t >= 12.0) {
+        cn.hitPending = false;
+        spawnAt(cb.x + 6, cb.y + 2, cb.z + 4, 1.65, false);
+      } else if (cn.t >= 3.5 && cn.t <= 14.5 && (coneFlakCd -= dt) <= 0) {
+        coneFlakCd = rand(0.42, 0.78);
+        spawnAt(cb.x + rand(-34, 34), cb.y + rand(-18, 22), cb.z + rand(-24, 24), rand(0.95, 1.35), false);
+      }
     }
 
     const sP = smoke.a.aP.array, sS = smoke.a.aS.array, sE = smoke.a.aE.array;
     const fP = flash.a.aP.array, fC = flash.a.aC.array, fQ = flash.a.aQ.array;
+    const tr = ctx?.raid ? ctx.raid.travel : 0;
     let sN = 0, fN = 0;
 
     for (let i = 0; i < maxB; i++) {
       const b = bursts[i];
       if (!b.on) continue;
-      if ((b.a += dt) >= b.l || (b.z += AIR * dt) > 760) { b.on = 0; continue; }
+      if ((b.a += dt) >= b.l || hypot(b.x, b.y, (b.z += AIR * dt) - tr) > 840) { b.on = 0; continue; }
       const { x, y, z, r, a, l } = b, u = a / l;
-      const cl = sstep(160, 40, hypot(x, y, z));
+      const cl = sstep(160, 40, hypot(x, y, z - tr));
 
       if (a < 0.78) {
         const atk = sstep(0, 0.015, a), pw = (0.95 + b.s * 0.75) * (1 + cl * 0.9);

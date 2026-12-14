@@ -47,7 +47,7 @@ export function create(ctx) {
   ctx.shot = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
   let t = startAt, shotI = -1, cueI = 0, lineI = -1, cardI = -1, warmed = 0, done = false, preloaded = false;
   const subsOn = q.get('subs') !== '0';
-  while (cueI < CUES.length && CUES[cueI][0] < startAt) cueI++;
+  while (cueI < CUES.length && CUES[cueI][0] < startAt - 12) cueI++;   // ?from: replay the last 12 s of cues at board
 
   function cut(i) {
     shotI = i;

@@ -13,9 +13,9 @@ export const SHOTS = [
   { at: 45,  view: 'rear',    cam: [[45, 0.35, 0.02], [55, -0.35, 0.0], [65, 0.25, 0.02]] }, // 3 tail-end Charlie, searching
   { at: 65,  view: 'cockpit', cam: [[65, -0.02, -0.04], [90, 0.02, -0.08]] },        // 4 markers going down
   { at: 90,  view: 'cockpit', cam: [[90, 0.10, 0.0], [96, 0.24, 0.05], [110, 0.18, -0.04]] }, // 5 somebody's coned (ahead-left)
-  { at: 110, view: 'nose',    cam: [[110, 0, 0.06], [125, 0, -0.02]] },              // 6 bomb doors open
-  { at: 125, view: 'nose',    cam: [[125, 0, -0.02], [155, 0.02, -0.12]] },          // 7 left, left... steady
-  { at: 155, view: 'nose',    cam: [[155, 0.02, -0.12], [160, 0.0, -0.22]], lift: 155.4 }, // 8 bombs gone
+  { at: 110, view: 'nose',    cam: [[110, 0, -0.04], [125, 0, -0.1]] },              // 6 bomb doors open
+  { at: 125, view: 'nose',    cam: [[125, 0, -0.1], [155, 0.02, -0.16]] },          // 7 left, left... steady
+  { at: 155, view: 'nose',    cam: [[155, 0.02, -0.16], [160, 0.0, -0.26]], lift: 155.4 }, // 8 bombs gone
   { at: 160, view: 'cockpit', cam: [[160, 0, -0.03], [176, 0.02, -0.05], [180, -0.25, -0.02]] }, // 9 hold her for the photo
   { at: 180, view: 'rear',    cam: [[180, -0.05, -0.16], [215, 0.05, -0.3]] },       // 10 the city burns behind
 ];
@@ -28,7 +28,7 @@ export const CARDS = [
 ];
 
 // Voices (ElevenLabs, 14 Dec): assets/voices/<id>.mp3. Cut from one long take by Claude by timing and voice
-// likeness (not heard); lines with no file stay subtitles only. Missing: 9c, 9e, 10c.
+// likeness (not heard); lines with no file stay subtitles only. 9c and 9e cut (owner, 14 Dec); the last line reuses 2f.
 export const VOICED = new Set(['2a', '2b', '2c', '2d', '2e', '2f', '3a', '3b', '3c', '3d', '4a', '4b', '4c', '5a', '5b',
   '5c', '5d', '5e', '6a', '6b', '6c', '7a', '7b', '7c', '7d', '8a', '9a', '9b', '9d', '9f', '10a', '10b']);
 
@@ -63,17 +63,16 @@ export const LINES = [
   [155.2, 'Bomb aimer', 'Bombs gone!', 'intercom', '8a'],
   [160.5, 'Bomb aimer', 'Hold her steady, skip. Camera’s running.', 'intercom', '9a'],
   [163.5, 'Skipper', 'Holding.', 'intercom', '9b'],
-  [176, 'Bomb aimer', 'Photo taken.', 'intercom', '9c'],
   [177.5, 'Skipper', 'Bomb doors closed.', 'intercom', '9d'],
-  [180.5, 'Engineer', 'Bay’s clear, skip. No hang-ups.', 'intercom', '9e'],
-  [183.5, 'Skipper', 'Right. Let’s go home.', 'intercom', '9f'],
+  [180.5, 'Skipper', 'Right. Let’s go home.', 'intercom', '9f'],
   [190, 'Rear gunner', 'Rear gunner to skipper. You should see it back here, skip. The whole place is alight.', 'intercom', '10a'],
   [197, 'Skipper', 'Eyes on the sky, rear gunner. It’s not over yet.', 'intercom', '10b'],
-  [203, 'Rear gunner', '...Rear gunner, OK.', 'intercom', '10c'],
+  [203, 'Rear gunner', 'Rear gunner, OK.', 'intercom', '2f'],
 ];
 
-// The approach: the aiming point is 12 km ahead at 0:10 and under us as the bombs go (2:37), at ~82 m/s.
-export const TRAVEL = { from: 12000, t0: 10, tZero: 157 };
+// The approach: the aiming point is 12 km ahead at 0:10, ~1.5 km ahead as the bombs go (2:35: they fly on
+// forward as they fall, and the nose only sees ahead-down), under us at ~2:56, at ~72 m/s.
+export const TRAVEL = { from: 12000, t0: 10, tZero: 176 };
 // Raid heat: [time, level 0..1] (eased). Quiet run-in, building as the markers go down.
 export const LEVEL = [[0, 0.15], [55, 0.2], [66, 0.7], [90, 1], [LENGTH, 1]];
 // The town swings away to our right as we turn for home after the photo (radians).

@@ -8,6 +8,7 @@ import { createTracers } from './bomb-tracers.js';
 
 const GROUND_Y = -950;
 const PHOTOFLASH_PERIOD = 20;
+const sstep = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 
 export function create(ctx) {
   const load = ctx.load || 1;
@@ -15,7 +16,7 @@ export function create(ctx) {
 
   const skyRoot = new THREE.Group();
   skyRoot.name = 'bombSkyGroup';
-  ctx.scene.add(skyRoot);
+  (ctx.raidRoot || ctx.scene).add(skyRoot);
 
   const flakRoot = new THREE.Group();
   flakRoot.name = 'flakGroup';
@@ -32,8 +33,8 @@ export function create(ctx) {
   };
 
   const beams = createBeams(skyRoot, ctx, gY);
-  const bursts = createBursts(flakRoot, load, onCloseBurst);
-  const tracers = createTracers(flakRoot, load, gY);
+  const bursts = createBursts(flakRoot, load, onCloseBurst, ctx);
+  const tracers = createTracers(flakRoot, load, gY, ctx);
 
   ctx.benchTargets.searchlights = beams.group;
   ctx.benchTargets.flak = flakRoot;
@@ -42,18 +43,27 @@ export function create(ctx) {
   let photoClock = 6.0; // first photoflash ~14 s in, then every 20 s
   let photoSpike = 0;
 
+  if (ctx.raid?._hooks) {
+    ctx.raid._hooks.photoflash = () => {
+      photoSpike = 1.9;
+      flashDir.set(0, -1, 0);
+    };
+  }
+
   return {
     update(dt, t) {
       const sweepHit = beams.update(dt, t);
       bursts.update(dt);
       tracers.update(dt);
 
-      // Periodic photoflash burst under the aircraft every ~20 s.
-      photoClock += dt;
-      if (photoClock >= PHOTOFLASH_PERIOD) {
-        photoClock -= PHOTOFLASH_PERIOD;
-        photoSpike = 1.9;
-        flashDir.set(0, -1, 0);
+      // Periodic photoflash burst under the aircraft every ~20 s (paused when scripted).
+      if (!ctx.raid?.scripted) {
+        photoClock += dt;
+        if (photoClock >= PHOTOFLASH_PERIOD) {
+          photoClock -= PHOTOFLASH_PERIOD;
+          photoSpike = 1.9;
+          flashDir.set(0, -1, 0);
+        }
       }
       photoSpike *= Math.exp(-dt * 4.5);
       warmSpike *= Math.exp(-dt * 5.2);
@@ -61,7 +71,10 @@ export function create(ctx) {
       // Drive ctx.flash without adding any live Three.js lights.
       const f = ctx.flash;
       if (f) {
-        const fireBase = 0.28 + 0.08 * Math.sin(t * 2.3) + 0.05 * Math.sin(t * 5.1);
+        const travel = ctx.raid ? Math.abs(ctx.raid.travel) : 0;
+        const level = ctx.raid ? ctx.raid.level : 1;
+        const proxGlow = (0.12 + 0.88 * (1 - sstep(1800, 9000, travel))) * (0.25 + 0.75 * level);
+        const fireBase = (0.28 + 0.08 * Math.sin(t * 2.3) + 0.05 * Math.sin(t * 5.1)) * proxGlow;
         f.warm.setHex(0xff7220);
         f.warmStrength = fireBase + warmSpike;
         f.cold.setHex(photoSpike > 0.25 ? 0xf2f6ff : 0x9ac8ff);
