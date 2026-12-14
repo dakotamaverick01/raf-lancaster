@@ -131,9 +131,9 @@ export function create(ctx) {
     cookieState.x0 = 2.9;
     cookieState.y0 = -2.2;
     cookieState.z0 = -12.5;
-    cookieState.vx = 3.0;
-    cookieState.vy = -3.8;
-    cookieState.vz = -10.0;
+    cookieState.vx = 1.2;
+    cookieState.vy = -1.2;
+    cookieState.vz = -6.0;
     cookieState.rx0 = -0.68;
     cookieState.ry0 = -0.45;
     cookieState.rz0 = 0.22;
@@ -147,9 +147,9 @@ export function create(ctx) {
       p.xOff = 2.6 + (rand() - 0.5) * 0.80;
       p.yOff = -1.9 + (rand() - 0.5) * 0.40;
       p.zOff = -12.0 + (rand() - 0.5) * 0.80;
-      p.vx = 2.8 + (rand() - 0.5) * 0.75;
-      p.vy = -3.5 + (rand() - 0.5) * 0.50;
-      p.vz = -9.6 + (rand() - 0.5) * 0.90;
+      p.vx = 1.1 + (rand() - 0.5) * 0.75;
+      p.vy = -1.1 + (rand() - 0.5) * 0.50;
+      p.vz = -5.8 + (rand() - 0.5) * 0.90;
       p.rx0 = -0.62 + (rand() - 0.5) * 0.6;
       p.ry0 = -0.42 + (rand() - 0.5) * 0.8;
       p.rz0 = (rand() - 0.5) * 1.6;
@@ -243,7 +243,7 @@ export function create(ctx) {
 
       elapsed += dt;
       const g = 7.6;
-      const az = -11.5; // keeps falling stick under & ahead of the tilted nose panel against the fires
+      const az = -5.0; // review 14 Dec: slower, closer fall so the stick stays big and tumbles out of the bottom of the panel
 
       const tc = elapsed;
       const cy = cookieState.y0 + cookieState.vy * tc - 0.5 * g * tc * tc;
@@ -260,7 +260,7 @@ export function create(ctx) {
       if (!inNose) return;
 
       // Update Cookie
-      const cx = cookieState.x0 + cookieState.vx * tc + 0.5 * 2.2 * tc * tc;
+      const cx = cookieState.x0 + cookieState.vx * tc + 0.5 * 0.8 * tc * tc;
       const cz = cookieState.z0 + cookieState.vz * tc + 0.5 * az * tc * tc;
       cookieMesh.position.set(cx, cy, cz);
       cookieMesh.rotation.set(
@@ -277,7 +277,7 @@ export function create(ctx) {
           dummy.position.set(0, -9999, 0);
           dummy.scale.set(0, 0, 0);
         } else {
-          const sx = p.xOff + p.vx * ts + 0.5 * 2.0 * ts * ts;
+          const sx = p.xOff + p.vx * ts + 0.5 * 0.7 * ts * ts;
           const sy = p.yOff + p.vy * ts - 0.5 * (g * 0.92) * ts * ts;
           const sz = p.zOff + p.vz * ts + 0.5 * (az * 0.94) * ts * ts;
           dummy.position.set(sx, sy, sz);
