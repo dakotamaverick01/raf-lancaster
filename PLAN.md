@@ -11,8 +11,10 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 (AAA-trailer look). Smooth on a **warm** iPhone is non-negotiable.
 
 ## Status (overwrite every session; a new chat resumes from here)
-**Where we are (14 Dec):** S1, S2, **S3 crew DONE** (owner: "near perfect"; warm bench cabin 20.6 ms, cockpit 15 ms of 26; crew 2.6 / 2.0 ms of 4). **Next: S4 the run itself.** Only 4 men are ever on screen (pilot, engineer, nav, wireless op); rear-gunner camera is his eyes.
-Frame budget: steady 30 fps, every view <= 26 ms warm. Quick bench 13 Dec 16:30 CT, all props in: cockpit **14.5 ms**, walk-back cabin **21 ms** (crew 5.3 of its 4.0: rebuild the crew lighter in S3).
+**Where we are (14 Dec):** S1–S3 DONE. **S4 (the run itself) started 14 Dec.** Aft bench with cabin smoke + dust: **21.2 ms** of 26 (was 20.6; "! restore drop" = one all-on phase read >25% faster than the median, i.e. noise, median used). Cockpit 15 ms.
+**S4 plan:** Claude: director + animatic (`?run`: the 3:45 from `src/scene/run-script.js`, runtime cuts between seats, directed camera with springy peek, subtitles, title/end cards). Neon in parallel: NEON-011 raid on a script (`ctx.raid`: town approaches from 12 km, cues), NEON-012 sound effects (`ctx.sound.fx`), NEON-013 bombs away (`ctx.drop`). Voices: owner makes them on the **ElevenLabs free plan** from Claude's sheet (credit "elevenlabs.io" on the end card). Gate: whole run warm on the phone, ≤ 26 ms throughout. Not in S4: fighter, corkscrew, flight home, mid-upper view.
+Only 4 men are ever on screen (pilot, engineer, nav, wireless op); rear-gunner camera is his eyes.
+Frame budget: steady 30 fps, every view <= 26 ms warm.
 
 | Piece | State | Still needed |
 | --- | --- | --- |

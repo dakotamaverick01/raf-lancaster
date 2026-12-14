@@ -121,7 +121,6 @@ export function create(ctx) {
 
     for (const spec of CREW) {
       // In the nose view the camera IS the bomb aimer (looking through the Mk XIV sight).
-      if (ctx.view === 'nose' && spec.role === 'Bomb Aimer') continue;
       const rig = rigs[spec.body];
       const cloned = cloneSkinned(rig.scene);
       let nearMesh = null, farMesh = null;
@@ -206,7 +205,8 @@ export function create(ctx) {
         const m = men[i];
         m.holder.getWorldPosition(_sphere.center);
         _sphere.center.y += 0.6;
-        const seen = _frustum.intersectsSphere(_sphere);
+        // In the nose view the camera IS the bomb aimer (looking through the Mk XIV sight): never draw him there.
+        const seen = !(m.seat === 'Bomb Aimer' && ctx.view === 'nose') && _frustum.intersectsSphere(_sphere);
         m.holder.visible = seen;
         m.banked = (m.banked || 0) + dt;
         if (!seen) continue;

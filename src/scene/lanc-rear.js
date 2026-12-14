@@ -7,6 +7,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { cutBoxes } from './lanc-cockpit-props.js';
 import { attachFlashShader } from './flash.js';
+import { nightFill } from './night.js';
 
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 const TURRET_GLB = 'assets/models/rear-turret.glb';
@@ -139,6 +140,7 @@ export function buildRearSection(mats, ctx = null) {
             emissiveIntensity: 0.78 * (ctx?.night?.fill ?? 1),
             side: THREE.DoubleSide,
           });
+          if (ctx) nightFill(ctx, mat, 0.78);
           obj.material = hookFlash(mat, mats, ctx, 'lanc_rear_baked');
           obj.castShadow = false;
           obj.receiveShadow = true;
