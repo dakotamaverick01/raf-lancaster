@@ -57,7 +57,28 @@ function solveHands(bones, holder, plane, pose, ph) {
   }
 }
 
-// After crew-layer.js has added breathing, sway and flinches, put the hands back on what they hold.
+// Working men skip Whiskey 7's crew-layer (its bench sway and flinches threw these poses around, owner 14 Dec):
+// just slow breathing and a slight settle, then the hands are pinned back on what they hold.
+// three's mixer only rewrites a bone when its clip value changes, and these poses hold the spine still, so the
+// life offsets are taken off again (undoLife) before each mixer update instead of piling up frame after frame.
+const LIFE = ['spine_02', 'spine_03', 'Head'];
+export function undoLife(man) {
+  if (!man.lifeQ) return;
+  LIFE.forEach((n, i) => man.bones[n].quaternion.multiply(man.lifeQ[i].clone().invert()));
+}
+export function calmLife(man, t) {
+  const b = man.bones, ph = man.lifePhase ?? (man.lifePhase = Math.random() * 6.28);
+  const br = 0.5 - 0.5 * Math.cos(t * 1.25 + ph);
+  const s = Math.sin(t * 0.21 + ph) * 0.6 + Math.sin(t * 0.13 + ph * 2) * 0.4;
+  const rot = [[-0.018 * br, 0, 0], [-0.012 * br, 0, 0], [0.01 * s, 0.025 * s, 0]];
+  man.lifeQ = man.lifeQ || LIFE.map(() => new THREE.Quaternion());
+  LIFE.forEach((n, i) => {
+    man.lifeQ[i].setFromEuler(_e.set(...rot[i], 'XYZ'));
+    b[n].quaternion.multiply(man.lifeQ[i]);
+  });
+}
+
+// After the life layer has added breathing, sway and flinches, put the hands back on what they hold.
 export function pinHands(man, plane) {
   const pose = man.pose;
   if (!pose?.hands) return;
