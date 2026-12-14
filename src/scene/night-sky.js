@@ -18,12 +18,12 @@ function seeded(seed) {
 
 const STAR_VS = /* glsl */ `
 attribute vec2 aM;   // x = size, y = twinkle phase (negative = steady)
-uniform float uTime, uPr;
+uniform float uTime, uPr, uGain;
 varying float vA;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float tw = aM.y < 0.0 ? 1.0 : 0.7 + 0.3 * sin(uTime * (2.0 + fract(aM.y) * 3.0) + aM.y * 9.0);
-  vA = tw * smoothstep(-0.06, 0.12, normalize(position).y);   // fade into the haze at the horizon
+  vA = uGain * tw * smoothstep(-0.06, 0.12, normalize(position).y);   // fade into the haze at the horizon
   gl_PointSize = aM.x * uPr;
   gl_Position = projectionMatrix * mv;
 }`;
@@ -34,7 +34,7 @@ void main() {
   float r = dot(d, d) * 4.0;
   if (r > 1.0) discard;
   float a = vA * (exp(-r * 5.0) + 0.25 * (1.0 - r));
-  gl_FragColor = vec4(vec3(0.86, 0.9, 1.0) * a * 3.0, 1.0);
+  gl_FragColor = vec4(vec3(0.86, 0.9, 1.0) * a, 1.0);
 }`;
 
 const MOON_FS = /* glsl */ `
@@ -95,7 +95,7 @@ export function create(ctx) {
   const band = new THREE.Vector3(0.35, 0.55, 0.76).normalize();   // Milky Way pole
   const v = new THREE.Vector3();
   for (let i = 0; i < N; i++) {
-    const inBand = i < N * 0.45;
+    const inBand = i < N * 0.3;
     for (let k = 0; k < 20; k++) {
       v.set(rand() * 2 - 1, rand() * 1.05 - 0.05, rand() * 2 - 1).normalize();
       if (!inBand || Math.abs(v.dot(band)) < 0.16) break;
@@ -103,14 +103,15 @@ export function create(ctx) {
     v.multiplyScalar(R);
     pos.set([v.x, v.y, v.z], i * 3);
     const bright = rand() < 0.03;
-    meta[i * 2] = bright ? 4 + rand() * 2.5 : 1.3 + rand() * rand() * 2.4;
+    // Small pin-points (owner 14 Dec: big soft stars looked like space and drowned the bombers and beams).
+    meta[i * 2] = bright ? 2.2 + rand() * 1.0 : 0.9 + rand() * rand() * 1.1;
     meta[i * 2 + 1] = bright || rand() < 0.3 ? rand() * 6 : -1;
   }
   const sGeo = new THREE.BufferGeometry();
   sGeo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   sGeo.setAttribute('aM', new THREE.BufferAttribute(meta, 2));
   const sMat = new THREE.ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uPr: { value: ctx.renderer.getPixelRatio() } },
+    uniforms: { uTime: { value: 0 }, uPr: { value: ctx.renderer.getPixelRatio() }, uGain: { value: 1 } },
     vertexShader: STAR_VS, fragmentShader: STAR_FS,
     transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false,
   });
@@ -150,6 +151,8 @@ export function create(ctx) {
       moon.position.copy(c).addScaledVector(moonDir, R * 0.95);
       moon.quaternion.copy(ctx.camera.quaternion);
       sMat.uniforms.uTime.value = t;
+      // Faint behind the canopy glass up front; a little more from the open rear turret.
+      sMat.uniforms.uGain.value = ctx.view === 'rear' ? 1.4 : 0.6;
       // The deck is there on the way in, and gone before the run-up (travel = metres to the aiming point).
       const travel = ctx.raid ? ctx.raid.travel : 6000;
       const k = sstep(3800, 6500, travel);
