@@ -27,6 +27,11 @@ export const CARDS = [
   [216, 224, 'Bomber Command lost 55,573 aircrew.\nTheir average age was 22.', 'end'],
 ];
 
+// Voices (ElevenLabs, 14 Dec): assets/voices/<id>.mp3. Cut from one long take by Claude by timing and voice
+// likeness (not heard); lines with no file stay subtitles only. Missing: 9c, 9e, 10c.
+export const VOICED = new Set(['2a', '2b', '2c', '2d', '2e', '2f', '3a', '3b', '3c', '3d', '4a', '4b', '4c', '5a', '5b',
+  '5c', '5d', '5e', '6a', '6b', '6c', '7a', '7b', '7c', '7d', '8a', '9a', '9b', '9d', '9f', '10a', '10b']);
+
 // Lines: [time, who, words, kind]. kind 'rt' = the Master Bomber on the radio, else intercom.
 // id = the voice file name later: assets/voices/<beat><letter>.mp3 (voice sheet).
 export const LINES = [
@@ -47,10 +52,10 @@ export const LINES = [
   [96, 'Skipper', 'Don’t look at the lights, you’ll lose your night eyes.', 'intercom', '5b'],
   [100.5, 'Mid-upper', 'He’s hit... he’s going down. Come on, get out. Get out.', 'intercom', '5c'],
   [105.5, 'Mid-upper', 'One chute... two...', 'intercom', '5d'],
-  [108.5, 'Nav', 'Nav. Logging it. Lancaster down over the target.', 'intercom', '5e'],
-  [111.5, 'Bomb aimer', 'Bomb aimer to skipper. I’ve got the greens. Bomb doors open.', 'intercom', '6a'],
-  [116, 'Skipper', 'Bomb doors open.', 'intercom', '6b'],
-  [119.5, 'Bomb aimer', 'Selector switches on. Running up.', 'intercom', '6c'],
+  [108.3, 'Nav', 'Nav. Logging it. Lancaster down over the target.', 'intercom', '5e'],
+  [113.3, 'Bomb aimer', 'Bomb aimer to skipper. I’ve got the greens. Bomb doors open.', 'intercom', '6a'],
+  [118, 'Skipper', 'Bomb doors open.', 'intercom', '6b'],
+  [121, 'Bomb aimer', 'Selector switches on. Running up.', 'intercom', '6c'],
   [126, 'Bomb aimer', 'Left, left... steady. Left, left... steady.', 'intercom', '7a'],
   [132.5, 'Bomb aimer', 'Right... steady... steady.', 'intercom', '7b'],
   [140, 'Skipper', 'Come on. Come on.', 'intercom', '7c'],
@@ -79,7 +84,7 @@ export const CUES = [
   [44, 'fx.loop.wind.on'], [65, 'fx.loop.wind.off'],
   [66, 'raid.markers.red'], [70, 'raid.markers.green'], [84, 'raid.markers.green'],
   [88, 'raid.cone'],
-  [114.5, 'fx.doorsOpen'], [120, 'fx.loop.sight.on'],
+  [119.7, 'fx.doorsOpen'], [122, 'fx.loop.sight.on'],
   [137.5, 'raid.closeBurst.left'], [137.6, 'fx.rattle.left'],
   [155.3, 'fx.release'], [155.3, 'drop.release'], [156, 'fx.loop.sight.off'],
   [166, 'fx.photo'], [175, 'raid.photoflash'],

@@ -4,7 +4,9 @@
 // / ctx.drop when those exist (NEON-011/012/013); until then it just skips them. Active only with ?run.
 // Cost: a few DOM writes per second and a handful of numbers per frame; no draws.
 import { VIEWS, applyView } from './lanc-inside.js';
-import { LENGTH, SHOTS, BLACK, CARDS, LINES, TRAVEL, LEVEL, TURN, CUES } from './run-script.js';
+import { LENGTH, SHOTS, BLACK, CARDS, LINES, VOICED, TRAVEL, LEVEL, TURN, CUES } from './run-script.js';
+
+const voiceUrl = (id) => `assets/voices/${id}.mp3`;
 
 const ease = (x) => x * x * (3 - 2 * x);
 function keys(list, t) {               // eased value from [[t, v], ...]
@@ -43,7 +45,8 @@ export function create(ctx) {
   credit.textContent = 'Voices: elevenlabs.io';
 
   ctx.shot = { x: 0, y: 0, z: 0, yaw: 0, pitch: 0 };
-  let t = startAt, shotI = -1, cueI = 0, lineI = -1, cardI = -1, warmed = 0, done = false;
+  let t = startAt, shotI = -1, cueI = 0, lineI = -1, cardI = -1, warmed = 0, done = false, preloaded = false;
+  const subsOn = q.get('subs') !== '0';
   while (cueI < CUES.length && CUES[cueI][0] < startAt) cueI++;
 
   function cut(i) {
@@ -91,6 +94,10 @@ export function create(ctx) {
       if (!ctx.started) return;
       if (warmed === 0 || (warmed === 1 && t > 6)) { warm(); warmed++; }
       t += dt;
+      if (!preloaded && ctx.sound?.radio?.preload && ctx.sound.context) {   // decode every voice line up front
+        preloaded = true;
+        for (const l of LINES) if (VOICED.has(l[4]) && l[0] >= startAt) ctx.sound.radio.preload(voiceUrl(l[4]));
+      }
 
       let i = shotI < 0 ? 0 : shotI;
       while (i + 1 < SHOTS.length && t >= SHOTS[i + 1].at) i++;
@@ -114,8 +121,11 @@ export function create(ctx) {
       let li = -1;
       for (let k = 0; k < LINES.length && LINES[k][0] <= t; k++) li = k;
       const show = li >= 0 && t < LINES[li][0] + Math.max(2.0, LINES[li][2].length * 0.068);
+      if (li !== lineI && li >= 0 && t - LINES[li][0] < 0.5 && VOICED.has(LINES[li][4])) {
+        ctx.sound?.radio?.say(voiceUrl(LINES[li][4]), { kind: LINES[li][3] });
+      }
       if (li !== lineI) { lineI = li; if (li >= 0) sub.innerHTML = `<b style="font-size:13px;letter-spacing:.08em;color:#c9b98f">${LINES[li][1].toUpperCase()}${LINES[li][3] === 'rt' ? ' (RADIO)' : ''}</b><br>${LINES[li][2]}`; }
-      sub.style.opacity = show ? '1' : '0';
+      sub.style.opacity = show && subsOn ? '1' : '0';
 
       if (ctx.raid) {
         ctx.raid.scripted = true;
