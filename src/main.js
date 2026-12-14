@@ -167,6 +167,8 @@ function frame(now) {
       yaw = ty; pitch = tp; vy = vp = 0; ctx.look.moving = 0;
     }
     ctx.look.yaw = yaw; ctx.look.pitch = pitch; ctx.look.turret = turret;
+    // The turret model (NEON-014) swings with the gunner's view: same angle, measured from straight back.
+    if (turret) ctx.rearTurret?.setYaw?.(s.yaw - lancInside.VIEWS.rear.yaw + yaw);
     ctx.camera.position.set(s.x, s.y, s.z);
     ctx.camera.rotation.set(s.pitch + pitch + shake * Math.sin(t * 71), s.yaw + yaw + shake * Math.sin(t * 53 + 1), 0);
   } else {
