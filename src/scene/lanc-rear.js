@@ -1,7 +1,7 @@
 // Real Frazer-Nash FN20 rear turret + aft fuselage + twin oval Lancaster fins & rudders
 // loaded from assets/models/rear-turret.glb (built & baked by tools/blender/rear_turret.py).
-// Uses 1 baked-AO MeshLambertMaterial + 1 see-through edge-frosted perspex material (no refraction),
-// both hooked into ctx.flash (2 draw calls total, <= 12k tris, no new lights).
+// Turret_Opaque, Turret_Perspex, and the four Browning .303 guns turn around the turret ring
+// centre (ctx.rearTurret = { pivot, setYaw(rad) }); Tail_Opaque stays fixed to the fuselage.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
@@ -12,11 +12,11 @@ import { nightFill } from './night.js';
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 const TURRET_GLB = 'assets/models/rear-turret.glb';
 const FROST_TEX = 'assets/models/rear-turret-frost.png';
+const RING = [0, 0.45, 10.68]; // turret base-ring centre (matches TURRET_ORIGIN in rear_turret.py)
+const MAX_YAW = 1.55;
 
 function hookFlash(mat, mats, ctx, tag) {
   if (ctx) return attachFlashShader(mat, ctx, tag);
-  // lanc-inside.js currently calls buildRearSection(mats) without ctx; reuse the live flash
-  // onBeforeCompile closure already attached to mats.fuselage so ctx.flash works immediately.
   if (mats?.fuselage?.onBeforeCompile) {
     mat.onBeforeCompile = mats.fuselage.onBeforeCompile;
     mat.customProgramCacheKey = () => tag;
@@ -24,31 +24,17 @@ function hookFlash(mat, mats, ctx, tag) {
   return mat;
 }
 
-// Claude: the saw-tooth ice strip round the clear-vision cut-out read as crude. Drop its triangles at load
-// (they are the only perspex faces mapped to the frost border v 0.934..0.9985 inside the cut-out box).
-function dropIceRim(geo) {
-  const idx = geo.index, uv = geo.attributes.uv, pos = geo.attributes.position;
-  if (!idx || !uv) return;
-  const keep = [];
-  for (let t = 0; t < idx.count; t += 3) {
-    let rim = true;
-    for (let k = 0; k < 3; k++) {
-      const i = idx.getX(t + k), v = uv.getY(i), x = pos.getX(i), y = pos.getY(i), z = pos.getZ(i);
-      if (!(v > 0.934 && v < 0.9985 && Math.abs(x) < 0.16 && y > 0.93 && y < 1.37 && z > 11.0 && z < 11.2)) { rim = false; break; }
-    }
-    if (!rim) keep.push(idx.getX(t), idx.getX(t + 1), idx.getX(t + 2));
-  }
-  geo.setIndex(keep);
-}
-
 // Claude (14 Dec): the owner's Meshy Browning .303 replaces Neon's four baked guns (cut at load).
 // Meshy gun lies along X, muzzle at -X, feed chute on +Z; 1.9 m long in the file -> 0.55 scale = 1.05 m.
 const GUN_GLB = 'assets/models/meshy-browning.glb';
 const GUNS = [[0.215, 0.965], [0.295, 0.940]]; // [x, y] per side (inboard, outboard); breech z 10.88
+// Local to Turret_Opaque (whose origin is at RING).
 const GUN_CUTS = [-1, 1].map((s) => ({
-  min: [s > 0 ? 0.165 : -0.345, 0.86, 10.83], max: [s > 0 ? 0.345 : -0.165, 1.03, 11.92] }));
+  min: [s > 0 ? 0.165 : -0.345, 0.86 - RING[1], 10.83 - RING[2]],
+  max: [s > 0 ? 0.345 : -0.165, 1.03 - RING[1], 11.92 - RING[2]],
+}));
 
-function addGuns(group, loader, ctx) {
+function addGuns(pivot, loader, ctx) {
   return loader.loadAsync(GUN_GLB).then((gltf) => {
     const src = gltf.scene;
     src.traverse((o) => {
@@ -65,13 +51,13 @@ function addGuns(group, loader, ctx) {
     });
     for (const side of [-1, 1]) for (const [x, y] of GUNS) {
       const pitch = new THREE.Group();
-      pitch.position.set(side * x, y, 10.845 + 0.523);
+      pitch.position.set(side * x - RING[0], y - RING[1], 10.845 + 0.523 - RING[2]);
       pitch.rotation.x = 0.06;
       const gun = src.clone();
       gun.scale.set(0.55, 0.55, 0.55 * side); // chute outboard on both sides (mirror for port)
       gun.rotation.y = Math.PI / 2;
       pitch.add(gun);
-      group.add(pitch);
+      pivot.add(pitch);
     }
   }).catch((err) => console.error('[lanc-rear] Browning:', err));
 }
@@ -102,6 +88,20 @@ export function buildRearSection(mats, ctx = null) {
   const group = new THREE.Group();
   group.name = 'lancRear';
 
+  const pivot = new THREE.Group();
+  pivot.name = 'rearTurretPivot';
+  pivot.position.set(RING[0], RING[1], RING[2]);
+  group.add(pivot);
+
+  const setYaw = (rad) => {
+    const v = Number.isFinite(rad) ? rad : 0;
+    pivot.rotation.y = Math.max(-MAX_YAW, Math.min(MAX_YAW, v));
+  };
+  if (ctx) ctx.rearTurret = { pivot, setYaw };
+
+  const qTurret = parseFloat(new URLSearchParams(location.search).get('turret'));
+  if (Number.isFinite(qTurret)) setYaw(qTurret);
+
   const perspexMat = createRearPerspexMaterial(mats, ctx);
 
   const draco = new DRACOLoader();
@@ -114,43 +114,54 @@ export function buildRearSection(mats, ctx = null) {
       const root = gltf.scene;
       root.name = 'rearTurretGlbRoot';
 
+      let bakedMat = null;
+      const toPivot = [];
+
       root.traverse((obj) => {
         if (!obj.isMesh) return;
         const name = obj.name || '';
         const srcMat = obj.material;
 
         if (name.includes('Perspex')) {
-          dropIceRim(obj.geometry);
           obj.material = perspexMat;
           obj.castShadow = false;
           obj.receiveShadow = false;
           obj.renderOrder = 2;
         } else {
-          const bakedMap = srcMat?.map || null;
-          if (bakedMap) {
-            bakedMap.colorSpace = THREE.SRGBColorSpace;
-            bakedMap.anisotropy = 4;
+          if (!bakedMat) {
+            const bakedMap = srcMat?.map || null;
+            if (bakedMap) {
+              bakedMap.colorSpace = THREE.SRGBColorSpace;
+              bakedMap.anisotropy = 4;
+            }
+            // Single shared MeshLambertMaterial for Turret_Opaque + Tail_Opaque.
+            bakedMat = new THREE.MeshLambertMaterial({
+              color: 0xffffff,
+              map: bakedMap,
+              emissive: 0xffffff,
+              emissiveMap: bakedMap,
+              emissiveIntensity: 0.78 * (ctx?.night?.fill ?? 1),
+              side: THREE.DoubleSide,
+            });
+            if (ctx) nightFill(ctx, bakedMat, 0.78);
+            hookFlash(bakedMat, mats, ctx, 'lanc_rear_baked');
           }
-          // Lightweight MeshLambertMaterial with baked AO + soft fill + live ctx.flash.
-          const mat = new THREE.MeshLambertMaterial({
-            color: 0xffffff,
-            map: bakedMap,
-            emissive: 0xffffff,
-            emissiveMap: bakedMap,
-            emissiveIntensity: 0.78 * (ctx?.night?.fill ?? 1),
-            side: THREE.DoubleSide,
-          });
-          if (ctx) nightFill(ctx, mat, 0.78);
-          obj.material = hookFlash(mat, mats, ctx, 'lanc_rear_baked');
+          obj.material = bakedMat;
           obj.castShadow = false;
           obj.receiveShadow = true;
-          cutBoxes(obj, GUN_CUTS);
+          if (name.startsWith('Turret_')) cutBoxes(obj, GUN_CUTS);
         }
         if (srcMat && srcMat !== obj.material && srcMat.dispose) srcMat.dispose();
+        if (name.startsWith('Turret_')) toPivot.push(obj);
       });
 
+      for (const obj of toPivot) {
+        obj.position.set(0, 0, 0);
+        pivot.add(obj);
+      }
+
       group.add(root);
-      return addGuns(group, loader, ctx);
+      return addGuns(pivot, loader, ctx);
     })
     .catch((err) => console.error('[lanc-rear] Failed to load rear-turret.glb:', err))
     .finally(() => draco.dispose());
