@@ -30,11 +30,25 @@
 
 <!-- Hub rule (13 Dec, owner: "there's like 20 tests"): at most 3 tests above the Archive, only ones the owner
      should run now. Finished or old tests go inside the Archive. Exactly one "now". -->
-<a class="test now" href="./?bench=quick&amp;view=cockpit">
+<a class="test now" href="./?bench=quick&amp;view=aft">
+  <div class="name">CREW SPEED 1: cabin view with the new RAF crew (navigator + wireless op close up)</div>
+  <div class="meta"><span class="look">Put the phone down, don't touch</span> · about 2 minutes</div>
+</a>
+<a class="test next" href="./?bench=quick&amp;view=cockpit">
+  <div class="name">CREW SPEED 2: cockpit with the new pilot + engineer</div>
+  <div class="meta"><span class="look">Put the phone down, don't touch</span> · about 2 minutes</div>
+</a>
+<a class="test" href="./?view=aft&amp;test=look&amp;secs=90">
+  <div class="name">CREW LOOK: cabin, look left at the navigator, down at the wireless op, forward at the pilots</div>
+  <div class="meta"><span class="look">Look around slowly</span> · 90 seconds</div>
+</a>
+<details class="archive">
+<summary>Archive: older tests (only if asked)</summary>
+<a class="test" href="./?bench=quick&amp;view=cockpit">
   <div class="name">SPEED 1: cockpit with all the new props + cabin (warm-up 90 s, then measures)</div>
   <div class="meta"><span class="look">Put the phone down, don't touch</span> · about 2 minutes</div>
 </a>
-<a class="test next" href="./?bench=quick&amp;view=aft">
+<a class="test" href="./?bench=quick&amp;view=aft">
   <div class="name">SPEED 2: walk-back cabin view (the heaviest view for triangles)</div>
   <div class="meta"><span class="look">Put the phone down, don't touch</span> · about 2 minutes</div>
 </a>
@@ -42,8 +56,6 @@
   <div class="name">LOOK: rear turret, jagged ice gone from the open panel</div>
   <div class="meta"><span class="look">Look around slowly</span> · 1 minute</div>
 </a>
-<details class="archive">
-<summary>Archive: older tests (only if asked)</summary>
 <a class="test" href="./?view=cockpit&amp;test=look&amp;secs=120">
   <div class="name">LOOK 1: cockpit + cabin. Turn round and look behind too (new Meshy props, walls, clutter)</div>
   <div class="meta"><span class="look">Look around slowly, all directions</span> · 2 minutes</div>
