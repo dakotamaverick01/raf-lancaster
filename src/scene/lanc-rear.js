@@ -5,6 +5,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
+import { cutBoxes } from './lanc-cockpit-props.js';
 import { attachFlashShader } from './flash.js';
 
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
@@ -37,6 +38,41 @@ function dropIceRim(geo) {
     if (!rim) keep.push(idx.getX(t), idx.getX(t + 1), idx.getX(t + 2));
   }
   geo.setIndex(keep);
+}
+
+// Claude (14 Dec): the owner's Meshy Browning .303 replaces Neon's four baked guns (cut at load).
+// Meshy gun lies along X, muzzle at -X, feed chute on +Z; 1.9 m long in the file -> 0.55 scale = 1.05 m.
+const GUN_GLB = 'assets/models/meshy-browning.glb';
+const GUNS = [[0.215, 0.965], [0.295, 0.940]]; // [x, y] per side (inboard, outboard); breech z 10.88
+const GUN_CUTS = [-1, 1].map((s) => ({
+  min: [s > 0 ? 0.165 : -0.345, 0.86, 10.83], max: [s > 0 ? 0.345 : -0.165, 1.03, 11.92] }));
+
+function addGuns(group, loader, ctx) {
+  return loader.loadAsync(GUN_GLB).then((gltf) => {
+    const src = gltf.scene;
+    src.traverse((o) => {
+      if (!o.isMesh) return;
+      const m = o.material;
+      m.roughness = Math.max(m.roughness, 0.45);
+      m.metalness = Math.min(m.metalness, 0.6);
+      m.emissive = new THREE.Color(0xffffff);
+      m.emissiveMap = m.map;
+      m.color.setScalar(0.55);
+      m.emissiveIntensity = 0.05; // dark silhouette with a little steel, like the turret bake
+      if (ctx) attachFlashShader(m, ctx, 'lanc_rear_gun');
+      o.castShadow = false;
+    });
+    for (const side of [-1, 1]) for (const [x, y] of GUNS) {
+      const pitch = new THREE.Group();
+      pitch.position.set(side * x, y, 10.845 + 0.523);
+      pitch.rotation.x = 0.06;
+      const gun = src.clone();
+      gun.scale.set(0.55, 0.55, 0.55 * side); // chute outboard on both sides (mirror for port)
+      gun.rotation.y = Math.PI / 2;
+      pitch.add(gun);
+      group.add(pitch);
+    }
+  }).catch((err) => console.error('[lanc-rear] Browning:', err));
 }
 
 function createRearPerspexMaterial(mats, ctx) {
@@ -106,11 +142,13 @@ export function buildRearSection(mats, ctx = null) {
           obj.material = hookFlash(mat, mats, ctx, 'lanc_rear_baked');
           obj.castShadow = false;
           obj.receiveShadow = true;
+          cutBoxes(obj, GUN_CUTS);
         }
         if (srcMat && srcMat !== obj.material && srcMat.dispose) srcMat.dispose();
       });
 
       group.add(root);
+      return addGuns(group, loader, ctx);
     })
     .catch((err) => console.error('[lanc-rear] Failed to load rear-turret.glb:', err))
     .finally(() => draco.dispose());
