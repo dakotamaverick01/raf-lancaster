@@ -11,7 +11,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 (AAA-trailer look). Smooth on a **warm** iPhone is non-negotiable.
 
 ## Status (overwrite every session; a new chat resumes from here)
-**Where we are (14 Dec):** S1, S2 done. **Now: S3 crew** (merged 14 Dec, waiting on the owner's CREW SPEED tests). Only 4 men are ever on screen (pilot, engineer, nav, wireless op); the rear-gunner camera is his eyes, mid-upper never in view. Then S4 the run itself.
+**Where we are (14 Dec):** S1, S2, **S3 crew DONE** (owner: "near perfect"; warm bench cabin 20.6 ms, cockpit 15 ms of 26; crew 2.6 / 2.0 ms of 4). **Next: S4 the run itself.** Only 4 men are ever on screen (pilot, engineer, nav, wireless op); rear-gunner camera is his eyes.
 Frame budget: steady 30 fps, every view <= 26 ms warm. Quick bench 13 Dec 16:30 CT, all props in: cockpit **14.5 ms**, walk-back cabin **21 ms** (crew 5.3 of its 4.0: rebuild the crew lighter in S3).
 
 | Piece | State | Still needed |
@@ -23,7 +23,7 @@ Frame budget: steady 30 fps, every view <= 26 ms warm. Quick bench 13 Dec 16:30 
 | Ground / sky / flak | town Rudd + factory, fires, searchlights, flak, bombers, markers | none for S2 |
 | Sound | four Merlins, flak, radio voice filter | the voices themselves (S4 lines) |
 | Film look | one-pass night-raid grade + bloom | none |
-| Crew | Owner's 2 Meshy RAF men rigged (11k tris each, half the old crew); station poses: pilot on yoke, engineer at panel, nav writing, wireless op at set | phone speed test (CREW SPEED 1/2), pose tweaks |
+| Crew | Owner's 2 Meshy RAF men rigged (11k tris each, half the old crew); station poses: pilot on yoke, engineer at panel, nav writing, wireless op at set | none (hands at work: writing, Morse key, dial, yoke, switches; crew-work.js) |
 
 Not every station needs a full redo: there are only 4 camera spots (cockpit, nose, aft cabin, turret), and 3 are now built.
 **S3 crew:** owner makes two Meshy body types (flying kit; battledress + Mae West), Claude rigs them with the Whiskey 7 pipeline (bpy) and varies kit per seat; must cost less than the old crew (5.3 ms at aft, budget 4).
@@ -106,6 +106,7 @@ The owner pastes the Copy, never types numbers.
 ## Helper log
 | Task | Who | Rounds | Claude repairs | Result |
 | --- | --- | --- | --- | --- |
+| S3 crew (2 Meshy men, poses, hands) | Claude | 3 | motion pile-up fix (mixer skips unchanged bones), nav pose, hand jobs | merged 14 Dec (PR 8, 9, 11); crew 2.6 ms aft (was 5.3) |
 | NEON-010 fill the fuselage | Neon | 2 | wired main.js; spar step stand-in removed | merged 13 Dec; +2 draws, +15k tris |
 | NEON-009 nose + Mk XIV | Neon | 2 | wired main.js; nose stand-ins removed; bomb aimer figure hidden in nose view (camera is his eyes) | merged 13 Dec |
 | NEON-008 burning ground | Neon | 2 | none | merged 13 Dec; mock-up, then factory + old town + build |
