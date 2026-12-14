@@ -263,7 +263,8 @@ export function createBeams(root, ctx, GY) {
         ty = swY + (tgtY - swY) * w;
         tz = swZ + (tgtZ - swZ) * w;
         const vl = hypot(tx - bx, ty - GY, tz - bz) || 1;
-        len = BEAM_LEN + (vl * 1.28 - BEAM_LEN) * w;
+        // Run well past the bomber (it sits ~60% up the beam) so the tip fade doesn't hide the cone at the plane.
+        len = BEAM_LEN + (vl * 1.7 - BEAM_LEN) * w;
       } else if (holdDefault) {
         tx = target.x + (b.isCone ? sin(t * 0.9 + b.p1) * 8 : 0);
         ty = target.y + (b.isCone ? cos(t * 0.7 + b.p2) * 5 : 0);

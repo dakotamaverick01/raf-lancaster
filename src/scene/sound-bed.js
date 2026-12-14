@@ -212,6 +212,15 @@ export function create(ctx) {
       g.linearRampToValueAtTime(1.0, now + hold + 0.25);
     },
 
+    // Slow engine fade for the ending (director cue): down by db over secs, and stays down.
+    fade(db = 18, secs = 10) {
+      if (!ac || !graph) return;
+      const now = ac.currentTime, g = graph.engineDuck.gain;
+      g.cancelScheduledValues(now);
+      g.setValueAtTime(g.value, now);
+      g.linearRampToValueAtTime(Math.pow(10, -Math.abs(db) / 20), now + Math.max(0.1, secs));
+    },
+
     thump() {},
     _onReady(fn) { if (ac && graph) fn(ac, graph); else readyCallbacks.push(fn); },
     _setFlakStats(nodes, bursts) {
