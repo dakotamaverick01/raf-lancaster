@@ -8,21 +8,31 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { loadMeshyRig, meshyVariant } from './meshy-man.js';
 import { createCrewLayer } from './crew-layer.js';
+import { bakeStationClip, pinHands } from './crew-pose.js';
+
+// Station poses (plane coords, metres; see crew-pose.js). Men without one keep a seated Whiskey 7 idle.
+const POSES = {
+  'Pilot':       { lean: { spine_02: [0.06, 0, 0] }, hands: { l: [-0.60, 0.80, -2.92], r: [-0.28, 0.80, -2.92] }, look: [-0.40, 1.30, -7], drift: { l: [0.01, 0.012, 0], r: [0.01, 0.012, 0], look: [0.4, 0.15, 0] }, period: 7 },
+  'Engineer':    { lean: { spine_02: [0.08, 0, 0] }, hands: { r: [0.74, 0.95, -2.45] }, look: [0.83, 0.92, -2.55], drift: { r: [0, 0.03, 0.04], look: [0, 0.1, 0.25] }, period: 9 },
+  'Navigator':   { lean: { spine_02: [0.22, 0, 0], spine_03: [0.12, 0, 0] }, hands: { r: [-0.62, 0.80, -0.70], l: [-0.60, 0.80, -0.40] }, look: [-0.66, 0.76, -0.55], drift: { r: [0.03, 0, 0.05], look: [0, 0, -0.12] }, period: 5 },
+  'Wireless Op': { lean: { spine_02: [0.10, 0, 0] }, hands: { r: [-0.62, 0.79, 0.52], l: [-0.66, 1.0, 0.80] }, look: [-0.76, 1.02, 0.62], drift: { l: [0, 0.03, 0.02], look: [0, 0.08, 0.1] }, period: 8 },
+};
 
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
 const CLIPS_JSON = 'assets/men/anims/clips.json';
 const NEAR_COUNT = 3;
 const SHADOW_LAYER = 1;
+const NOLAYER = new URLSearchParams(location.search).has('nolayer');
 
 // Crew positions in aircraft local coordinates (-Z forward, +X starboard, +Y up).
 // Whiskey 7's Meshy rig faces +Z in local bind pose, so yaw = PI faces forward (-Z).
 const CREW = [
   { role: 'Pilot',       body: 1, pos: [-0.44, 0.30, -2.56], yaw: Math.PI,          pitch: 0,    side: -1, idle: 'idle_stoic' },
-  { role: 'Engineer',    body: 2, pos: [0.46,  0.28, -2.35], yaw: Math.PI + 0.18,   pitch: 0,    side: 1,  idle: 'idle_nervous' },
-  { role: 'Bomb Aimer',  body: 3, pos: [-0.16, -0.06, -4.35], yaw: Math.PI,         pitch: 1.50, side: -1, idle: 'idle_window' },
+  { role: 'Engineer',    body: 1, pos: [0.46,  0.28, -2.35], yaw: Math.PI + 0.18,   pitch: 0,    side: 1,  idle: 'idle_nervous' },
+  { role: 'Bomb Aimer',  body: 1, pos: [-0.16, -0.06, -4.35], yaw: Math.PI,         pitch: 1.50, side: -1, idle: 'idle_window' },
   { role: 'Navigator',   body: 2, pos: [-0.30, 0.24, -0.58], yaw: -Math.PI / 2,     pitch: 0,    side: -1, idle: 'idle_fidget' },
-  { role: 'Wireless Op', body: 1, pos: [-0.30, 0.24,  0.65], yaw: -Math.PI / 2,     pitch: 0,    side: -1, idle: 'idle_stoic' },
-  { role: 'Mid-Upper',   body: 3, pos: [0.0,   1.10,  4.20], yaw: 0,                pitch: 0,    side: 1,  idle: 'idle_nervous' },
+  { role: 'Wireless Op', body: 2, pos: [-0.30, 0.24,  0.65], yaw: -Math.PI / 2,     pitch: 0,    side: -1, idle: 'idle_stoic' },
+  { role: 'Mid-Upper',   body: 1, pos: [0.0,   1.10,  4.20], yaw: 0,                pitch: 0,    side: 1,  idle: 'idle_nervous' },
   { role: 'Rear Gunner', body: 1, pos: [0.0,   0.48, 10.18], yaw: 0,                pitch: 0,    side: -1, idle: 'idle_stoic' },
 ];
 
@@ -92,13 +102,12 @@ export function create(ctx) {
   }
 
   (async () => {
-    const [r1, r2, r3, entries] = await Promise.all([
+    const [r1, r2, entries] = await Promise.all([
       loadMeshyRig(1),
       loadMeshyRig(2),
-      loadMeshyRig(3),
       loadClips(),
     ]);
-    const rigs = { 1: r1, 2: r2, 3: r3 };
+    const rigs = { 1: r1, 2: r2 };
     const rand = seeded(1943);
 
     for (const spec of CREW) {
@@ -131,7 +140,10 @@ export function create(ctx) {
       holder.add(cloned);
       group.add(holder);
 
-      const clip = pickIdle(entries, spec.idle, rand);
+      const pose = POSES[spec.role];
+      const clip = pose
+        ? bakeStationClip(cloned, holder, ctx.plane, pickIdle(entries, 'idle_nervous', rand), pose, `station_${spec.role}`)
+        : pickIdle(entries, spec.idle, rand);
       const mixer = new THREE.AnimationMixer(cloned);
       const action = mixer.clipAction(clip);
       action.setLoop(THREE.LoopRepeat, Infinity);
@@ -142,6 +154,7 @@ export function create(ctx) {
 
       const man = {
         seat: spec.role,
+        pose,
         idle: spec.idle,
         side: spec.side,
         holder,
@@ -189,7 +202,8 @@ export function create(ctx) {
         if (!seen) continue;
         m.mixer.update(m.banked);
         m.banked = 0;
-        layer.applyMan(m);
+        if (!NOLAYER) layer.applyMan(m);
+        if (m.pose) pinHands(m, ctx.plane);
         m.root.updateMatrixWorld(true);
       }
     },

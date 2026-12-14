@@ -35,7 +35,10 @@ ctx.load = VALID_LOADS.has(qLoad) ? qLoad : 1;
 ctx.benchTargets = {};
 
 // Fixed-seat drag-to-look (no walking), matching Whiskey 7's drag feel.
-const seat = lancInside.VIEWS[viewName];
+// ?cam=x,y,z,yaw,pitch: review-only free camera (Claude's posing shots); the view's modules stay the same.
+const camQ = (q.get('cam') || '').split(',').map(Number);
+const seat = camQ.length === 5 && camQ.every(Number.isFinite)
+  ? { x: camQ[0], y: camQ[1], z: camQ[2], yaw: camQ[3], pitch: camQ[4] } : lancInside.VIEWS[viewName];
 let yaw = seat.yaw, pitch = seat.pitch;
 let lookId = null, lookX = 0, lookY = 0;
 const dom = ctx.renderer.domElement;
