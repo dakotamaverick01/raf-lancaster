@@ -25,8 +25,8 @@ varying vec4 vC, vH;
 varying float vD;
 void main() {
   vU = uv; vC = aC; vH = aH;
-  vD = length(aP.xyz);
   vec4 m = modelViewMatrix * vec4(aP.xyz, 1.0);
+  vD = length(m.xyz);
   float w = aP.w;
   if (aH.a > 2.5) {
     m.xy += position.xy * w;
@@ -85,7 +85,7 @@ void main() {
   gl_FragColor = vec4(col, 1.0);
 }`;
 
-export function createTracers(root, load, GY) {
+export function createTracers(root, load, GY, ctx) {
   const maxTr = Math.max(120, Math.round(320 * load));
   const geo = new THREE.InstancedBufferGeometry();
   geo.setIndex([0, 1, 2, 0, 2, 3]);
@@ -128,36 +128,54 @@ export function createTracers(root, load, GY) {
   ];
   let trIdx = 0;
 
+  const tracerRate = () => {
+    const rd = ctx?.raid;
+    if (!rd) return 1;
+    if (rd.level < 0.3 || abs(rd.travel) > 5800) return 0;
+    const prox = 1 - sstep(2200, 5800, abs(rd.travel));
+    return clamp((rd.level - 0.25) / 0.75, 0, 1) * prox;
+  };
+
   function startEmitter(e) {
     const tp = e.type;
     const sd = random() < 0.5 ? -1 : 1;
     const behind = random() < 0.28;
-    e.gx = sd * rand(120, 620);
-    e.gz = behind ? rand(180, 680) : -rand(160, 760);
+    const wgx = sd * rand(120, 620);
+    const wgz = behind ? rand(180, 680) : -rand(160, 760);
+    let wvx, wvy, wvz;
     e.t = 0;
     if (tp === 0) {
       const r = random();
       e.pal = r < 0.62 ? 0 : r < 0.84 ? 1 : 2;
       e.n = floor(rand(5, 10));
       e.iv = rand(0.065, 0.11);
-      e.vy = rand(380, 540);
-      e.vx = -sd * rand(40, 210);
-      e.vz = rand(-75, 75);
+      wvy = rand(380, 540);
+      wvx = -sd * rand(40, 210);
+      wvz = rand(-75, 75);
     } else {
       e.pal = 3;
       e.n = floor(rand(4, 8));
       e.iv = rand(0.18, 0.30);
-      e.vy = rand(280, 390);
-      e.vx = -sd * rand(30, 160);
-      e.vz = rand(-55, 55);
+      wvy = rand(280, 390);
+      wvx = -sd * rand(30, 160);
+      wvz = rand(-55, 55);
     }
+    const rd = ctx?.raid;
+    const tr = rd ? rd.travel : 0, tn = rd ? rd.turn : 0;
+    const ct = Math.cos(tn), st = Math.sin(tn);
+    e.gx = wgx * ct + wgz * st;
+    e.gz = -wgx * st + wgz * ct + tr;
+    e.vx = wvx * ct + wvz * st;
+    e.vy = wvy;
+    e.vz = -wvx * st + wvz * ct;
+    e.far = clamp(abs(wgx) / 280, 0.8, 1.8);
   }
 
   function spawnRound(e) {
     const tr = tracers[trIdx];
     trIdx = (trIdx + 1) % maxTr;
     const tp = e.type;
-    const far = clamp(abs(e.gx) / 280, 0.8, 1.8);
+    const far = e.far || clamp(abs(e.gx) / 280, 0.8, 1.8);
     tr.on = 1; tr.type = tp; tr.pal = e.pal; tr.a = 0;
     tr.x = e.gx + rand(-4, 4);
     tr.y = GY + 15;
@@ -179,15 +197,16 @@ export function createTracers(root, load, GY) {
   }
 
   function stepSim(dt) {
+    const rate = tracerRate();
     for (let i = 0; i < emits.length; i++) {
       const e = emits[i];
       if (e.n > 0) {
         if ((e.t -= dt) <= 0) {
-          spawnRound(e);
+          if (rate > 0) spawnRound(e);
           e.t += e.iv;
           if (--e.n <= 0) e.cd = e.type === 1 ? rand(0.9, 2.2) : rand(0.35, 1.0);
         }
-      } else if ((e.cd -= dt) <= 0) {
+      } else if (rate > 0 && (e.cd -= dt * rate) <= 0) {
         startEmitter(e);
       }
     }
@@ -208,7 +227,9 @@ export function createTracers(root, load, GY) {
     }
   }
 
-  for (let i = 0; i < 40; i++) stepSim(0.08);
+  if (tracerRate() > 0.05) {
+    for (let i = 0; i < 40; i++) stepSim(0.08);
+  }
 
   function update(dt) {
     stepSim(dt);

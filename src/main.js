@@ -14,6 +14,7 @@ import * as lancAft from './scene/lanc-aft.js';
 import * as lancAir from './scene/lanc-air.js';
 import * as motion from './scene/motion.js';
 import * as shake from './scene/shake.js';
+import * as bombRaid from './scene/bomb-raid.js';
 import * as bombGround from './scene/bomb-ground.js';
 import * as bombGroundVideo from './scene/bomb-ground-video.js';
 import * as bombMarkers from './scene/bomb-markers.js';
@@ -73,11 +74,13 @@ const SCENE_MODULES = [
   ['lanc-crew', lancCrew],
   ['motion', motion],
   ['shake', shake],
+  ['bomb-raid', bombRaid],
   q.get('ground') === 'video' ? ['bomb-ground-video', bombGroundVideo] : ['bomb-ground', bombGround],   // NEON-003 A/B
   ['bomb-markers', bombMarkers],
   ['bomb-bombers', bombBombers],
   ['bomb-sky', bombSky],
 ];
+if (q.has('raidtest')) ctx.raidTest = q.get('raidtest');
 if (!q.has('nosound')) {
   SCENE_MODULES.push(['sound-bed', soundBed], ['sound-flak', soundFlak], ['sound-radio', soundRadio]);
 }

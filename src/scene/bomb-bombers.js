@@ -122,9 +122,18 @@ export function create(ctx) {
 
   let doomAge = 0;
   const DOOM_LOOP = 26;
+  let lastScripted = null;
 
   return {
     update(dt, t) {
+      const scripted = !!ctx.raid?.scripted;
+      if (scripted !== lastScripted) {
+        lastScripted = scripted;
+        mesh.setColorAt(0, scripted ? colDark : colConed);
+        if (count > 1) mesh.setColorAt(1, scripted ? colDark : colDoom);
+        if (mesh.instanceColor) mesh.instanceColor.needsUpdate = true;
+      }
+
       doomAge = (doomAge + dt) % DOOM_LOOP;
       const du = doomAge / DOOM_LOOP;
 
@@ -132,14 +141,16 @@ export function create(ctx) {
       for (let i = 0; i < count; i++) {
         const s = ships[i];
         let x, y, z, rx = 0, ry = 0, rz = 0;
+        const isConed = !scripted && s.role === 'coned';
+        const isDoom = !scripted && s.role === 'doomed';
 
-        if (s.role === 'coned') {
+        if (isConed) {
           x = s.x + Math.sin(t * 0.22) * 14;
           y = s.y + Math.sin(t * 0.34) * 5;
           z = s.z + Math.cos(t * 0.16) * 8;
           rz = Math.sin(t * 0.28) * 0.08;
           conedPos.x = x; conedPos.y = y; conedPos.z = z;
-        } else if (s.role === 'doomed') {
+        } else if (isDoom) {
           // Gentle burning spiral dive then reset smoothly.
           x = s.x + Math.sin(du * 2.2) * 45 + du * 65;
           y = s.y - du * du * 420;
@@ -152,6 +163,7 @@ export function create(ctx) {
           y = s.y + Math.cos(t * s.spd * 0.8 + s.p) * 3.5;
           z = s.z + Math.sin(t * 0.14 + s.p) * 12;
           rz = Math.sin(t * 0.4 + s.p) * 0.04;
+          if (s.role === 'coned') { conedPos.x = x; conedPos.y = y; conedPos.z = z; }
         }
 
         dummy.position.set(x, y, z);
@@ -161,8 +173,6 @@ export function create(ctx) {
         mesh.setMatrixAt(i, dummy.matrix);
 
         // Faint Merlin exhaust glow spots on each nacelle.
-        const isConed = s.role === 'coned';
-        const isDoom = s.role === 'doomed';
         for (let k = 0; k < 4; k++) {
           const off = NACELLE_EXHAUST_OFFSETS[k];
           const gi = gn * 4;

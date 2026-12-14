@@ -27,12 +27,14 @@ function seeded(seed) {
 }
 
 const GROUND_VS = /* glsl */ `
-varying vec3 vW;
+varying vec2 vLocalXZ;
+varying float vWorldDist;
 varying vec2 vUv;
 void main() {
   vUv = uv;
+  vLocalXZ = position.xz;
   vec4 wp = modelMatrix * vec4(position, 1.0);
-  vW = wp.xyz;
+  vWorldDist = length(wp.xyz);
   gl_Position = projectionMatrix * viewMatrix * wp;
 }`;
 
@@ -41,13 +43,14 @@ uniform sampler2D uColorMap;
 uniform sampler2D uGlowMap;
 uniform float uTime;
 uniform float uDrift;
-varying vec3 vW;
+varying vec2 vLocalXZ;
+varying float vWorldDist;
 varying vec2 vUv;
 
 void main() {
   // Drift UV along +v so painted town moves toward +Z in lockstep with 3D fire & smoke sprites.
   vec2 gUv = vec2(vUv.x, fract(vUv.y + uDrift / ${GROUND_SIZE.toFixed(1)}));
-  float dist = length(vW.xz);
+  float dist = length(vLocalXZ);
 
   // Decode sRGB ground-color.jpg to linear and keep blackout districts dark.
   vec3 base = pow(texture2D(uColorMap, gUv).rgb, vec3(2.2)) * 0.62;
@@ -69,8 +72,8 @@ void main() {
 
   vec3 col = base + fire * smoothstep(0.02, 0.12, g);
 
-  // Horizon fade into night haze so ground plane edge never shows.
-  float hFade = smoothstep(1860.0, 1120.0, dist);
+  // Horizon fade into night haze so ground plane edge and 4 km far plane never pop.
+  float hFade = smoothstep(1860.0, 1120.0, dist) * smoothstep(3950.0, 3150.0, vWorldDist);
   col = mix(vec3(0.006, 0.009, 0.015), col, hFade);
 
   gl_FragColor = vec4(col, 1.0);
@@ -90,6 +93,7 @@ void main() {
   vec3 wp = vec3(aP.x, aP.y, aP.z + uDrift);
   wp.z = mod(wp.z + ${HALF_GROUND.toFixed(1)}, ${GROUND_SIZE.toFixed(1)}) - ${HALF_GROUND.toFixed(1)};
   vec4 mv = modelViewMatrix * vec4(wp, 1.0);
+  float farFade = smoothstep(3950.0, 3150.0, length(mv.xyz));
   mv.xy += position.xy * sz;
   gl_Position = projectionMatrix * mv;
 
@@ -97,7 +101,7 @@ void main() {
   vec3 cLow = vec3(1.55, 0.24, 0.02);
   vec3 cHi  = vec3(2.95, 1.10, 0.20);
   vCol = mix(cLow, cHi, heat);
-  vInt = flick * (0.24 + 0.46 * heat);
+  vInt = flick * (0.24 + 0.46 * heat) * farFade;
 }`;
 
 const FIRE_FS = /* glsl */ `
@@ -124,10 +128,10 @@ void main() {
   vU = uv;
   vPhase = aM.x;
   vHeat = aM.y;
-  vAlpha = aM.z;
   vec3 wp = vec3(aP.x, aP.y, aP.z + uDrift);
   wp.z = mod(wp.z + ${HALF_GROUND.toFixed(1)}, ${GROUND_SIZE.toFixed(1)}) - ${HALF_GROUND.toFixed(1)};
   vec4 mv = modelViewMatrix * vec4(wp, 1.0);
+  vAlpha = aM.z * smoothstep(3950.0, 3150.0, length(mv.xyz));
   float sway = sin(uTime * 0.45 + vPhase) * 28.0 * uv.y;
   mv.x += position.x * aP.w + sway;
   mv.y += position.y * aM.w;
@@ -265,7 +269,7 @@ export function create(ctx) {
 
   const root = new THREE.Group();
   root.name = 'bombGroundGroup';
-  ctx.scene.add(root);
+  (ctx.raidRoot || ctx.scene).add(root);
 
   // 2. Instanced fire sprites (<= 400 * load, 1 draw call, GLOW_LAYER additive).
   const f = makeQuadGeo(fireCount);
@@ -360,7 +364,7 @@ export function create(ctx) {
   let drift = 0;
   return {
     update(dt, t) {
-      drift = (drift + dt * SCROLL_SPEED) % GROUND_SIZE;
+      drift = ctx.raid?.scripted ? 0 : (drift + dt * SCROLL_SPEED) % GROUND_SIZE;
       groundMat.uniforms.uTime.value = t;
       groundMat.uniforms.uDrift.value = drift;
       fireMat.uniforms.uTime.value = t;

@@ -75,7 +75,7 @@ export function create(ctx) {
 
   const root = new THREE.Group();
   root.name = 'bombMarkersGroup';
-  ctx.scene.add(root);
+  (ctx.raidRoot || ctx.scene).add(root);
 
   // 1. Target-indicator cascades (3 red, 3 green * load) + white parachute flares.
   const cascadeCount = Math.max(2, Math.round(CASCADES_BASE * load));
