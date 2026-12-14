@@ -49,6 +49,8 @@ export function create(ctx) {
   const toLoad = [...new Set(LINES.filter((l) => VOICED.has(l[4]) && l[0] >= startAt).map((l) => l[4]))];
   const subsOn = q.get('subs') !== '0';
   while (cueI < CUES.length && CUES[cueI][0] < startAt - 12) cueI++;   // ?from: replay the last 12 s of cues at board
+  // ...and the long-burning greens from any time before, so a mid-run start still shows the aiming point.
+  let lateGreens = CUES.filter((c) => c[0] < startAt - 12 && c[1] === 'raid.markers.green');
 
   function cut(i) {
     shotI = i;
@@ -97,6 +99,7 @@ export function create(ctx) {
     update(dt) {
       if (!ctx.started) return;
       if (warmed === 0 || (warmed === 1 && t > 6)) { warm(); warmed++; }
+      if (lateGreens.length) { lateGreens.forEach((c) => fire(c[1])); lateGreens = []; }
       t += dt;
       // Voices load one at a time, in order, mostly under the opening black (14 Dec: loading all 32 at once
       // stuttered the first 35 s on the phone).

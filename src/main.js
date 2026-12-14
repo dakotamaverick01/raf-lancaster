@@ -47,11 +47,17 @@ const seat = camQ.length === 5 && camQ.every(Number.isFinite)
 // ?run (S4): the director owns the camera (ctx.shot); a drag looks around on top of it, as far as the seat's
 // ctx.shot.look allows. Let go and the look stays put; after 4 s idle it drifts slowly home, and at the big
 // moments (ctx.shot.pull) it swings back quickly. Every cut re-centres it.
+// The rear seat is a turret (owner, 14 Dec: the slow scripted sweep felt like "a rotating restaurant"): your
+// drag sets where the guns should point and the turret chases it hydraulically (speed limit, run-up, settle,
+// a little shudder while it moves). It never drifts home on its own; you own it. ctx.look carries the
+// turret's swing for the turret model (NEON-014).
 const directed = q.has('run');
-let idle = 0, lastCut = 0;
+let idle = 0, lastCut = 0, ty = 0, tp = 0, vy = 0, vp = 0;
+const TURRET_MAX = 1.1, TURRET_PITCH_MAX = 0.7;   // rad/s, about a real hydraulic turret's slew
+ctx.look = { yaw: 0, pitch: 0, turret: false, moving: 0 };
 const clampLook = () => {
   const L = ctx.shot?.look; if (!L) return;
-  yaw = Math.max(-L.yaw, Math.min(L.yaw, yaw)); pitch = Math.max(-L.down, Math.min(L.up, pitch));
+  ty = Math.max(-L.yaw, Math.min(L.yaw, ty)); tp = Math.max(-L.down, Math.min(L.up, tp));
 };
 let yaw = directed ? 0 : seat.yaw, pitch = directed ? 0 : seat.pitch;
 let lookId = null, lookX = 0, lookY = 0;
@@ -63,9 +69,13 @@ dom.addEventListener('pointerdown', (e) => {
 });
 dom.addEventListener('pointermove', (e) => {
   if (e.pointerId !== lookId) return;
-  yaw -= (e.clientX - lookX) * LOOK_SPEED;
-  pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch - (e.clientY - lookY) * LOOK_SPEED));
-  if (directed) clampLook();
+  if (directed) {
+    ty -= (e.clientX - lookX) * LOOK_SPEED; tp -= (e.clientY - lookY) * LOOK_SPEED;
+    clampLook();
+  } else {
+    yaw -= (e.clientX - lookX) * LOOK_SPEED;
+    pitch = Math.max(-PITCH_LIMIT, Math.min(PITCH_LIMIT, pitch - (e.clientY - lookY) * LOOK_SPEED));
+  }
   lookX = e.clientX; lookY = e.clientY;
 });
 const releaseLook = (e) => { if (e.pointerId === lookId) lookId = null; };
@@ -134,13 +144,29 @@ function frame(now) {
 
   if (ctx.shot) {
     const s = ctx.shot;
-    if (s.cut !== lastCut) { lastCut = s.cut; yaw = pitch = 0; idle = 0; }
+    if (s.cut !== lastCut) { lastCut = s.cut; yaw = pitch = ty = tp = vy = vp = 0; idle = 0; }
     clampLook();
+    const turret = ctx.view === 'rear';
     idle = lookId === null ? idle + dt : 0;
-    const rate = lookId !== null ? 0 : s.pull ? 2.2 : idle > 4 ? 0.35 : 0;   // per second
-    if (rate) { const k = Math.exp(-dt * rate); yaw *= k; pitch *= k; }
+    const rate = lookId !== null ? 0 : s.pull ? 2.2 : idle > 4 && !turret ? 0.35 : 0;   // per second
+    if (rate) { const k = Math.exp(-dt * rate); ty *= k; tp *= k; }
+    let shake = 0;
+    if (turret) {
+      // Hydraulic chase: wanted speed from the gap, capped; speed eases in and out (no instant starts).
+      const wy = Math.max(-TURRET_MAX, Math.min(TURRET_MAX, (ty - yaw) * 3.2));
+      const wp = Math.max(-TURRET_PITCH_MAX, Math.min(TURRET_PITCH_MAX, (tp - pitch) * 3.2));
+      const e = Math.min(1, dt * 5);
+      vy += (wy - vy) * e; vp += (wp - vp) * e;
+      yaw += vy * dt; pitch += vp * dt;
+      const m = Math.min(1, (Math.abs(vy) + Math.abs(vp)) / 0.6);
+      shake = m * 0.0022;
+      ctx.look.moving = m;
+    } else {
+      yaw = ty; pitch = tp; vy = vp = 0; ctx.look.moving = 0;
+    }
+    ctx.look.yaw = yaw; ctx.look.pitch = pitch; ctx.look.turret = turret;
     ctx.camera.position.set(s.x, s.y, s.z);
-    ctx.camera.rotation.set(s.pitch + pitch, s.yaw + yaw, 0);
+    ctx.camera.rotation.set(s.pitch + pitch + shake * Math.sin(t * 71), s.yaw + yaw + shake * Math.sin(t * 53 + 1), 0);
   } else {
     ctx.camera.position.set(seat.x, seat.y, seat.z);
     ctx.camera.rotation.set(pitch, yaw, 0);

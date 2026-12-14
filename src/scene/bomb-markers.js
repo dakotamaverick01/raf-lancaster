@@ -7,6 +7,10 @@ const GROUND_Y = -950;
 const CASCADES_BASE = 6;
 const SPARKS_PER = 26;
 const INCENDIARY_BASE = 2000;
+// Review 14 Dec (owner: "hard to tell which we're supposed to be targeting"): greens sit ON the aiming point
+// (the Works, bomb-raid.js WORKS_X/Z), reds lie beyond it (overshooting, as Kingfisher says). In ?run the
+// greens only appear once the first green is cued.
+const AIM_X = 20, AIM_Z = -920, OVERSHOOT = 480;
 
 function seeded(seed) {
   let s = seed | 0;
@@ -123,9 +127,10 @@ export function create(ctx) {
     const bp = basePos[i % basePos.length];
     const spread = i >= basePos.length ? 180 : 0;
     const isRed = (bp[2] + (i >= basePos.length ? i : 0)) % 2 === 0;
+    const jx = (rand() - 0.5) * 2, jz = (rand() - 0.5) * 2;
     return {
-      x: bp[0] + (spread ? (rand() - 0.5) * spread : 0),
-      z: bp[1] + (spread ? (rand() - 0.5) * spread : 0),
+      x: isRed ? bp[0] * 1.4 + (spread ? jx * spread : 0) : AIM_X + jx * 70,
+      z: isRed ? bp[1] - OVERSHOOT + (spread ? jz * spread : 0) : AIM_Z + jz * 70,
       topY: gY + 420 + rand() * 190,
       phase: rand() * 9.0,
       period: 8.5 + rand() * 3.5,
@@ -152,6 +157,7 @@ export function create(ctx) {
     })),
   }));
   let cueIdx = 0;
+  let greens = new URLSearchParams(location.search).has('run') ? 0 : 1, greensOn = greens > 0;
   let cueSeq = 0;
 
   if (ctx.raid?._hooks) {
@@ -159,14 +165,14 @@ export function create(ctx) {
       const c = cueCascades[cueIdx];
       cueIdx = (cueIdx + 1) % MAX_CUES;
       const isRed = colour !== 'green';
-      const spreadX = isRed ? -460 + (cueSeq % 2) * 90 : 320 - (cueSeq % 2) * 80;
+      if (!isRed) greensOn = true;
       cueSeq++;
       c.on = true;
       c.age = 0;
-      c.life = 22;
+      c.life = isRed ? 22 : 100;   // greens burn on through the run-up and the release
       c.isRed = isRed;
-      c.x = 20 + spreadX + (rand() - 0.5) * 60;
-      c.z = -840 + (rand() - 0.5) * 80;
+      c.x = isRed ? AIM_X - 260 + (cueSeq % 2) * 120 + (rand() - 0.5) * 60 : AIM_X + (rand() - 0.5) * 50;
+      c.z = isRed ? AIM_Z - OVERSHOOT + (rand() - 0.5) * 80 : AIM_Z + (rand() - 0.5) * 50;
       c.topY = gY + 1850 + rand() * 120; // ~+900 m, cleanly in dark sky above the horizon glow band
     };
   }
@@ -230,9 +236,12 @@ export function create(ctx) {
     update(dt, t) {
       incMat.uniforms.uTime.value = t;
 
+      if (greensOn && greens < 1) greens = Math.min(1, greens + dt / 4);
       let n = 0;
       for (let i = 0; i < cascades.length; i++) {
         const c = cascades[i];
+        if (!c.isRed && greens <= 0) continue;
+        const gk = c.isRed ? 1 : greens;
         const cyc = ((t + c.phase) % c.period) / c.period;
         const cr = c.isRed ? 4.4 : 0.55;
         const cg = c.isRed ? 0.42 : 4.2;
@@ -240,8 +249,8 @@ export function create(ctx) {
 
         // Ground burn pool under each indicator
         const pi = n * 4;
-        pArr[pi] = c.x; pArr[pi + 1] = gY + 14; pArr[pi + 2] = c.z; pArr[pi + 3] = 88;
-        cArr[pi] = cr; cArr[pi + 1] = cg; cArr[pi + 2] = cb; cArr[pi + 3] = 0.55 + 0.15 * Math.sin(t * 3.1 + c.phase);
+        pArr[pi] = c.x; pArr[pi + 1] = gY + 14; pArr[pi + 2] = c.z; pArr[pi + 3] = c.isRed ? 88 : 130;
+        cArr[pi] = cr; cArr[pi + 1] = cg; cArr[pi + 2] = cb; cArr[pi + 3] = gk * (c.isRed ? 0.4 : 0.8) * (0.7 + 0.2 * Math.sin(t * 3.1 + c.phase));
         n++;
 
         // Falling main head
@@ -251,7 +260,7 @@ export function create(ctx) {
         pArr[hi + 1] = hy;
         pArr[hi + 2] = c.z;
         pArr[hi + 3] = 44;
-        cArr[hi] = cr; cArr[hi + 1] = cg; cArr[hi + 2] = cb; cArr[hi + 3] = 1.45 * (1 - cyc * 0.4);
+        cArr[hi] = cr; cArr[hi + 1] = cg; cArr[hi + 2] = cb; cArr[hi + 3] = gk * 1.45 * (1 - cyc * 0.4);
         n++;
 
         // Cascading sparks falling out of the burst
@@ -264,7 +273,7 @@ export function create(ctx) {
           if (sy < gY + 4) continue;
           const si = n * 4;
           pArr[si] = sx; pArr[si + 1] = sy; pArr[si + 2] = sz; pArr[si + 3] = sp.sz * (1 - age * 0.45);
-          cArr[si] = cr; cArr[si + 1] = cg; cArr[si + 2] = cb; cArr[si + 3] = (1 - age) * 1.35;
+          cArr[si] = cr; cArr[si + 1] = cg; cArr[si + 2] = cb; cArr[si + 3] = gk * (1 - age) * 1.35;
           n++;
         }
       }
