@@ -14,7 +14,7 @@ import { bakeStationClip, pinHands, calmLife, undoLife } from './crew-pose.js';
 const POSES = {
   'Pilot':       { lean: { spine_02: [0.06, 0, 0] }, hands: { l: [-0.60, 0.80, -2.92], r: [-0.28, 0.80, -2.92] }, look: [-0.40, 1.30, -7], drift: { l: [0.006, 0.006, 0], r: [0.006, 0.006, 0], look: [0.25, 0.08, 0] }, period: 14 },
   'Engineer':    { lean: { spine_02: [0.08, 0, 0] }, hands: { r: [0.74, 0.95, -2.45] }, look: [0.83, 0.92, -2.55], drift: { r: [0, 0.015, 0.02], look: [0, 0.04, 0.1] }, period: 16 },
-  'Navigator':   { lean: { spine_01: [-0.08, 0, 0], spine_03: [0.06, 0, 0] }, hands: { r: [-0.62, 0.80, -0.70], l: [-0.60, 0.80, -0.40] }, look: [-0.66, 0.76, -0.55], drift: { r: [0.02, 0, 0.03], look: [0, 0, -0.06] }, period: 11 },
+  'Navigator':   { lean: { spine_01: [-0.08, 0, 0], spine_03: [0.06, 0, 0] }, hands: { r: [-0.72, 0.77, -0.68], l: [-0.70, 0.77, -0.44] }, look: [-0.72, 0.74, -0.58], drift: { r: [0.02, 0, 0.03], look: [0, 0, -0.06] }, period: 11 },
   'Wireless Op': { lean: { spine_01: [-0.06, 0, 0], spine_02: [0.03, 0, 0] }, hands: { r: [-0.62, 0.79, 0.52], l: [-0.66, 1.0, 0.80] }, look: [-0.76, 1.02, 0.62], drift: { l: [0, 0.015, 0.01], look: [0, 0.04, 0.05] }, period: 13 },
 };
 
