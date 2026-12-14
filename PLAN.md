@@ -11,7 +11,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 (AAA-trailer look). Smooth on a **warm** iPhone is non-negotiable.
 
 ## Status (overwrite every session; a new chat resumes from here)
-**Where we are (13 Dec 19:05 CT):** S1 done. **S2 (look + sound) DONE** (owner signed off 13 Dec). **Now: S3 crew.** Then S4 the run itself.
+**Where we are (14 Dec):** S1, S2 done. **Now: S3 crew** (merged 14 Dec, waiting on the owner's CREW SPEED tests). Only 4 men are ever on screen (pilot, engineer, nav, wireless op); the rear-gunner camera is his eyes, mid-upper never in view. Then S4 the run itself.
 Frame budget: steady 30 fps, every view <= 26 ms warm. Quick bench 13 Dec 16:30 CT, all props in: cockpit **14.5 ms**, walk-back cabin **21 ms** (crew 5.3 of its 4.0: rebuild the crew lighter in S3).
 
 | Piece | State | Still needed |
@@ -23,7 +23,7 @@ Frame budget: steady 30 fps, every view <= 26 ms warm. Quick bench 13 Dec 16:30 
 | Ground / sky / flak | town Rudd + factory, fires, searchlights, flak, bombers, markers | none for S2 |
 | Sound | four Merlins, flak, radio voice filter | the voices themselves (S4 lines) |
 | Film look | one-pass night-raid grade + bloom | none |
-| Crew | Whiskey 7 paratroopers (wrong kit) | S3: Meshy RAF aircrew, Claude rigs (needs Blender) |
+| Crew | Owner's 2 Meshy RAF men rigged (11k tris each, half the old crew); station poses: pilot on yoke, engineer at panel, nav writing, wireless op at set | phone speed test (CREW SPEED 1/2), pose tweaks |
 
 Not every station needs a full redo: there are only 4 camera spots (cockpit, nose, aft cabin, turret), and 3 are now built.
 **S3 crew:** owner makes two Meshy body types (flying kit; battledress + Mae West), Claude rigs them with the Whiskey 7 pipeline (bpy) and varies kit per seat; must cost less than the old crew (5.3 ms at aft, budget 4).

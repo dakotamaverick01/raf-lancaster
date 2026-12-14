@@ -15,6 +15,8 @@ const SKINS = [
   [0.74, 0.64, 0.55],
 ];
 
+// New RAF aircrew (stage 3): 1 = Irvin jacket + mask (pilot, engineer, aimer, gunners), 2 = battledress + Mae West.
+const CREW_FILES = new URLSearchParams(location.search).has('oldcrew') ? {} : { 1: 'assets/men/crew/crew1.gltf', 2: 'assets/men/crew/crew2.gltf', 3: 'assets/men/crew/crew1.gltf' };
 const cached = new Map();
 const variants = new Map();
 
@@ -83,7 +85,7 @@ export async function loadMeshyRig(bodyId = 1) {
     draco.setDecoderPath(DRACO_CDN);
     const loader = new GLTFLoader();
     loader.setDRACOLoader(draco);
-    cached.set(key, loader.loadAsync(`assets/men/meshy/man${key}.gltf`).finally(() => draco.dispose()));
+    cached.set(key, loader.loadAsync((CREW_FILES[key] || `assets/men/meshy/man${key}.gltf`)).finally(() => draco.dispose()));
   }
   const gltf = await cached.get(key);
   let nearMesh = null, farMesh = null, base = null;
