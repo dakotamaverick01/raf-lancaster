@@ -239,7 +239,9 @@ export function create(ctx) {
     const wz = WORKS_X * s + localZ * c;
     const dist = Math.hypot(wx, wy, wz);
 
-    const fade = sstep(FADE_NEAR, FADE_FAR, dist);
+    // The nose looks down at the real town, so there the band would hang over it (owner 14 Dec: "something wrong
+    // with the lights and fires on the way in"): it sits too high for the nose's down-look, so the nose never shows it.
+    const fade = ctx.view === 'nose' ? 0 : sstep(FADE_NEAR, FADE_FAR, dist);
     if (fade <= 0.002) {
       farGroup.visible = false;
       return;
