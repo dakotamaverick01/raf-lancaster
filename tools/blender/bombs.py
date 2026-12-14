@@ -40,13 +40,13 @@ ATLAS_SIZE = 512
 BAKE_SAMPLES = int(os.environ.get("BOMBS_BAKE_SAMPLES", "16"))
 RENDER_SAMPLES = int(os.environ.get("BOMBS_SAMPLES", "48"))
 
-# VIEWS.nose from src/scene/lanc-inside.js (50 deg vFOV, 844x390 phone landscape)
+# Beat 8 ("Bombs gone") tilted nose camera from run-script.js / nose-now.jpg
 RENDER_W = 844
 RENDER_H = 390
 CAM_VFOV_DEG = 50.0
-NOSE_CAM_THREE = (0.10, 0.30, -4.28)
-NOSE_CAM_YAW = 0.07
-NOSE_CAM_PITCH = -0.20
+NOSE_CAM_THREE = (0.100, 0.436, -4.280)
+NOSE_CAM_YAW = 0.0824
+NOSE_CAM_PITCH = -0.3581
 
 
 def t2b(tx, ty, tz):
@@ -385,8 +385,8 @@ def make_baked_material(atlas_img):
 
     out = nt.nodes.new("ShaderNodeOutputMaterial")
     bsdf = nt.nodes.new("ShaderNodeBsdfPrincipled")
-    bsdf.inputs["Roughness"].default_value = 0.68
-    bsdf.inputs["Metallic"].default_value = 0.22
+    bsdf.inputs["Roughness"].default_value = 0.48
+    bsdf.inputs["Metallic"].default_value = 0.28
 
     tex = nt.nodes.new("ShaderNodeTexImage")
     tex.image = atlas_img
@@ -458,47 +458,37 @@ def setup_mockup_lighting_and_compositor(col):
     scene.render.image_settings.file_format = "JPEG"
     scene.render.image_settings.quality = 88
 
-    # Dim cold night ambient so shadows never clip to pure black
+    # Near-black night world so bombs read as dark silhouettes against the bright fires & haze
     world = bpy.data.worlds.new("NightDropWorld")
     scene.world = world
     world.use_nodes = True
     bg = world.node_tree.nodes.get("Background")
-    bg.inputs["Color"].default_value = (0.04, 0.06, 0.11, 1.0)
-    bg.inputs["Strength"].default_value = 0.55
+    bg.inputs["Color"].default_value = (0.015, 0.022, 0.036, 1.0)
+    bg.inputs["Strength"].default_value = 0.12
 
-    # 1. Strong warm orange-red firelight from the burning town directly underneath
-    l_fire = bpy.data.lights.new("CityFireBelow", type="SUN")
-    l_fire.color = (1.0, 0.38, 0.08)
-    l_fire.energy = 8.5
-    l_fire.angle = math.radians(32.0)
-    o_fire = bpy.data.objects.new("CityFireBelow", l_fire)
+    # 1. Thin fiery orange underside rim from the burning city directly below/ahead
+    l_fire = bpy.data.lights.new("CityFireRim", type="SUN")
+    l_fire.color = (1.0, 0.26, 0.03)
+    l_fire.energy = 4.2
+    l_fire.angle = math.radians(14.0)
+    o_fire = bpy.data.objects.new("CityFireRim", l_fire)
     col.objects.link(o_fire)
-    # Shine upward from below-forward
-    dir_up = t2b(-0.15, 0.92, -0.35).normalized()
+    # Shine upward and slightly back toward the camera so ONLY the lower belly rim catches orange
+    dir_up = t2b(0.05, 0.86, 0.50).normalized()
     o_fire.rotation_euler = dir_up.to_track_quat("-Z", "Y").to_euler()
 
-    # 2. Secondary deep amber fire fill from below-starboard
-    l_fire2 = bpy.data.lights.new("CityFireFill", type="SUN")
-    l_fire2.color = (1.0, 0.24, 0.04)
-    l_fire2.energy = 3.2
-    l_fire2.angle = math.radians(45.0)
-    o_fire2 = bpy.data.objects.new("CityFireFill", l_fire2)
-    col.objects.link(o_fire2)
-    dir_up2 = t2b(0.55, 0.78, 0.25).normalized()
-    o_fire2.rotation_euler = dir_up2.to_track_quat("-Z", "Y").to_euler()
-
-    # 3. Crisp cool blue-white searchlight catching the upper/port flank
-    l_sl = bpy.data.lights.new("SearchlightFlash", type="SUN")
-    l_sl.color = (0.76, 0.89, 1.0)
-    l_sl.energy = 5.2
-    l_sl.angle = math.radians(5.0)
-    o_sl = bpy.data.objects.new("SearchlightFlash", l_sl)
+    # 2. Brief, tight cool-white searchlight glint along one grazing edge
+    l_sl = bpy.data.lights.new("SearchlightGlint", type="SUN")
+    l_sl.color = (0.82, 0.91, 1.0)
+    l_sl.energy = 2.4
+    l_sl.angle = math.radians(2.5)
+    o_sl = bpy.data.objects.new("SearchlightGlint", l_sl)
     col.objects.link(o_sl)
-    # Grazing searchlight beam from upper-port across the drum flank (matches nose-now.jpg)
-    dir_sl = t2b(0.84, -0.42, 0.34).normalized()
+    # Grazing angle from port-forward so only a slim edge flashes white
+    dir_sl = t2b(0.82, -0.18, 0.54).normalized()
     o_sl.rotation_euler = dir_sl.to_track_quat("-Z", "Y").to_euler()
 
-    # Compositor: alpha-over the rendered bombs onto review/NEON-013/nose-now.jpg
+    # Compositor: clean alpha-over onto review/NEON-013/nose-now.jpg (no glare/glow)
     scene.use_nodes = True
     ct = scene.node_tree
     ct.nodes.clear()
@@ -511,20 +501,11 @@ def setup_mockup_lighting_and_compositor(col):
         n_bg = ct.nodes.new("CompositorNodeImage")
         n_bg.image = bg_img
 
-        # Slight glare on bright searchlight/fire highlights so bombs match the film pass
-        n_glare = ct.nodes.new("CompositorNodeGlare")
-        n_glare.glare_type = "FOG_GLOW"
-        n_glare.quality = "MEDIUM"
-        n_glare.mix = -0.35
-        n_glare.threshold = 0.75
-        n_glare.size = 6
-
         n_over = ct.nodes.new("CompositorNodeAlphaOver")
         n_over.use_premultiply = False
 
-        ct.links.new(n_rl.outputs["Image"], n_glare.inputs["Image"])
         ct.links.new(n_bg.outputs["Image"], n_over.inputs[1])
-        ct.links.new(n_glare.outputs["Image"], n_over.inputs[2])
+        ct.links.new(n_rl.outputs["Image"], n_over.inputs[2])
         ct.links.new(n_over.outputs["Image"], n_out.inputs["Image"])
     else:
         ct.links.new(n_rl.outputs["Image"], n_out.inputs["Image"])
@@ -582,14 +563,14 @@ def render_mockups(obj_cookie, obj_sbc):
     bpy.context.scene.camera = cam
     setup_mockup_lighting_and_compositor(col_mock)
 
-    # --- Shot 1: Cookie ~15 m below, just dropped ---
-    # Framed cleanly in the lower-right clear glass, below the horizon and clear of the Mk XIV sight.
+    # --- Shot 1: Cookie just gone, low in clear glass, large (~1/6 of frame height at ~14 m) ---
+    # Dark near-black silhouette against the bright searchlight/fire haze, strictly inside clear glass.
     col_s1 = bpy.data.collections.new("Shot1")
     col_mock.children.link(col_s1)
     place_instance(
         "Cookie_S1", obj_cookie.data, col_s1,
-        pos_three=screen_to_world_three(0.71, 0.59, 17.0),
-        rot_deg_three=(-24.0, -34.0, 14.0),
+        pos_three=screen_to_world_three(0.69, 0.58, 13.8),
+        rot_deg_three=(-42.0, -28.0, 16.0),
     )
 
     bpy.context.scene.render.filepath = OUT_MOCK_1
@@ -599,29 +580,27 @@ def render_mockups(obj_cookie, obj_sbc):
     for o in list(col_s1.objects):
         bpy.data.objects.remove(o, do_unlink=True)
 
-    # --- Shot 2: ~2 s later, cookie ~70-80 m below & away + 10 SBCs strung out after it ---
-    # Entire stick stays below the horizon in the clear right blister window, descending
-    # from beneath our nose down into the burning town.
+    # --- Shot 2: ~2 s later: cookie small & deep below, 10 SBCs strung out above it in a falling line ---
+    # Entire stick stays well below the horizon and strictly inside the clear glass aperture.
     col_s2 = bpy.data.collections.new("Shot2")
     col_mock.children.link(col_s2)
 
     place_instance(
         "Cookie_S2", obj_cookie.data, col_s2,
-        pos_three=screen_to_world_three(0.75, 0.72, 70.0),
-        rot_deg_three=(-44.0, -36.0, 24.0),
+        pos_three=screen_to_world_three(0.75, 0.72, 62.0),
+        rot_deg_three=(-52.0, -32.0, 22.0),
     )
 
-    rng = random.Random(194409)
+    rng = random.Random(194413)
     for i in range(10):
-        # f = 0 is oldest SBC (closest to cookie), f = 1 is newest (just left the bay)
+        # f = 0 is oldest SBC (deepest, just above cookie), f = 1 is newest (highest in falling line)
         f = i / 9.0
-        dist = 58.0 - f * 37.0 + rng.uniform(-1.0, 1.0)
-        # Descending arc below the horizon from beneath the nose (u=0.63, v=0.45) to cookie (u=0.75, v=0.72)
-        u = 0.735 - f * 0.105 + math.sin(f * math.pi) * 0.015 + rng.uniform(-0.010, 0.010)
-        v = 0.680 - f * 0.235 + (1.0 - f) * 0.015 + rng.uniform(-0.008, 0.008)
-        pitch = -42.0 + f * 22.0 + rng.uniform(-30.0, 30.0)
-        yaw = -34.0 + rng.uniform(-42.0, 42.0)
-        roll = rng.uniform(-80.0, 80.0)
+        dist = 54.0 - f * 28.0 + rng.uniform(-0.8, 0.8)
+        u = 0.740 - f * 0.115 + math.sin(f * math.pi) * 0.012 + rng.uniform(-0.007, 0.007)
+        v = 0.685 - f * 0.235 + rng.uniform(-0.006, 0.006)
+        pitch = -50.0 + f * 18.0 + rng.uniform(-24.0, 24.0)
+        yaw = -28.0 + rng.uniform(-35.0, 35.0)
+        roll = rng.uniform(-75.0, 75.0)
         place_instance(
             f"SBC_S2_{i:02d}", obj_sbc.data, col_s2,
             pos_three=screen_to_world_three(u, v, dist),
@@ -650,13 +629,13 @@ def main():
     print(f"[bombs] Built meshes: Cookie={n_cookie} tris (<=600), SBC={n_sbc} tris (<=200)")
 
     # Procedural pre-bake materials:
-    # 0 = RAF dull dark green bomb paint, 1 = ochre-yellow HE stencil band,
-    # 2 = muted crimson nose ring, 3 = dark gunmetal/cast iron hardware
+    # 0 = dull dark RAF green bomb paint, 1 = muted weathered ochre stencil band (no yellow glow),
+    # 2 = dark dull brick-red nose ring, 3 = near-black cast iron hardware
     pre_mats = [
-        make_prebake_material("BombGreen",  (0.065, 0.095, 0.048), (0.042, 0.062, 0.032), rough=0.80, ao_strength=0.45),
-        make_prebake_material("BombYellow", (0.580, 0.430, 0.075), (0.420, 0.300, 0.055), rough=0.72, ao_strength=0.35),
-        make_prebake_material("BombRed",    (0.380, 0.055, 0.035), (0.250, 0.038, 0.025), rough=0.76, ao_strength=0.35),
-        make_prebake_material("BombDark",   (0.045, 0.052, 0.042), (0.028, 0.032, 0.028), rough=0.65, ao_strength=0.50),
+        make_prebake_material("BombGreen",  (0.022, 0.036, 0.018), (0.014, 0.022, 0.012), rough=0.82, ao_strength=0.50),
+        make_prebake_material("BombYellow", (0.140, 0.100, 0.022), (0.095, 0.068, 0.016), rough=0.78, ao_strength=0.40),
+        make_prebake_material("BombRed",    (0.090, 0.018, 0.012), (0.060, 0.012, 0.008), rough=0.80, ao_strength=0.40),
+        make_prebake_material("BombDark",   (0.014, 0.016, 0.014), (0.009, 0.010, 0.009), rough=0.68, ao_strength=0.55),
     ]
     for o in (obj_cookie, obj_sbc):
         for m in pre_mats:
