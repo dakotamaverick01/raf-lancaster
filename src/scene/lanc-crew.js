@@ -8,14 +8,14 @@ import { DRACOLoader } from 'three/addons/loaders/DRACOLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { loadMeshyRig, meshyVariant } from './meshy-man.js';
 import { createCrewLayer } from './crew-layer.js';
-import { bakeStationClip, pinHands } from './crew-pose.js';
+import { bakeStationClip, pinHands, calmLife, undoLife } from './crew-pose.js';
 
 // Station poses (plane coords, metres; see crew-pose.js). Men without one keep a seated Whiskey 7 idle.
 const POSES = {
-  'Pilot':       { lean: { spine_02: [0.06, 0, 0] }, hands: { l: [-0.60, 0.80, -2.92], r: [-0.28, 0.80, -2.92] }, look: [-0.40, 1.30, -7], drift: { l: [0.01, 0.012, 0], r: [0.01, 0.012, 0], look: [0.4, 0.15, 0] }, period: 7 },
-  'Engineer':    { lean: { spine_02: [0.08, 0, 0] }, hands: { r: [0.74, 0.95, -2.45] }, look: [0.83, 0.92, -2.55], drift: { r: [0, 0.03, 0.04], look: [0, 0.1, 0.25] }, period: 9 },
-  'Navigator':   { lean: { spine_02: [0.22, 0, 0], spine_03: [0.12, 0, 0] }, hands: { r: [-0.62, 0.80, -0.70], l: [-0.60, 0.80, -0.40] }, look: [-0.66, 0.76, -0.55], drift: { r: [0.03, 0, 0.05], look: [0, 0, -0.12] }, period: 5 },
-  'Wireless Op': { lean: { spine_02: [0.10, 0, 0] }, hands: { r: [-0.62, 0.79, 0.52], l: [-0.66, 1.0, 0.80] }, look: [-0.76, 1.02, 0.62], drift: { l: [0, 0.03, 0.02], look: [0, 0.08, 0.1] }, period: 8 },
+  'Pilot':       { lean: { spine_02: [0.06, 0, 0] }, hands: { l: [-0.60, 0.80, -2.92], r: [-0.28, 0.80, -2.92] }, look: [-0.40, 1.30, -7], drift: { l: [0.006, 0.006, 0], r: [0.006, 0.006, 0], look: [0.25, 0.08, 0] }, period: 14 },
+  'Engineer':    { lean: { spine_02: [0.08, 0, 0] }, hands: { r: [0.74, 0.95, -2.45] }, look: [0.83, 0.92, -2.55], drift: { r: [0, 0.015, 0.02], look: [0, 0.04, 0.1] }, period: 16 },
+  'Navigator':   { lean: { spine_01: [-0.08, 0, 0], spine_03: [0.06, 0, 0] }, hands: { r: [-0.62, 0.80, -0.70], l: [-0.60, 0.80, -0.40] }, look: [-0.66, 0.76, -0.55], drift: { r: [0.02, 0, 0.03], look: [0, 0, -0.06] }, period: 11 },
+  'Wireless Op': { lean: { spine_01: [-0.06, 0, 0], spine_02: [0.03, 0, 0] }, hands: { r: [-0.62, 0.79, 0.52], l: [-0.66, 1.0, 0.80] }, look: [-0.76, 1.02, 0.62], drift: { l: [0, 0.015, 0.01], look: [0, 0.04, 0.05] }, period: 13 },
 };
 
 const DRACO_CDN = 'https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/libs/draco/gltf/';
@@ -80,7 +80,7 @@ export function create(ctx) {
   const layer = createCrewLayer(ctx);
   const men = [];
   let ready = false;
-  let bumpTimer = 4.5;
+  let bumpTimer = 4.5, lifeT = 0;
 
   ctx.crew = Object.freeze({ group, men });
 
@@ -166,7 +166,7 @@ export function create(ctx) {
         isNear: false,
       };
       layer.initMan(man, rand);
-      layer.applyMan(man);
+      if (!pose) layer.applyMan(man);
       man.root.updateMatrixWorld(true);
       men.push(man);
     }
@@ -187,6 +187,7 @@ export function create(ctx) {
         }
       }
       layer.stepTimers(men, dt);
+      lifeT += dt;
       // Only draw and animate men the camera can see (we only ever see one crew position at a time).
       // A hidden man banks his time and catches up in one step when he comes back into view.
       ctx.camera.updateMatrixWorld();
@@ -200,10 +201,11 @@ export function create(ctx) {
         m.holder.visible = seen;
         m.banked = (m.banked || 0) + dt;
         if (!seen) continue;
+        if (m.pose) undoLife(m);
         m.mixer.update(m.banked);
         m.banked = 0;
-        if (!NOLAYER) layer.applyMan(m);
-        if (m.pose) pinHands(m, ctx.plane);
+        if (m.pose) { if (!NOLAYER) calmLife(m, lifeT); pinHands(m, ctx.plane); }
+        else if (!NOLAYER) layer.applyMan(m);
         m.root.updateMatrixWorld(true);
       }
     },
