@@ -19,13 +19,13 @@ export const VIEWS = {
 // walls lit themselves evenly for inspecting details); flash scales how hard flak, fires and searchlights
 // light the inside; the 3 live lights stay 3 but move per view so each pool falls where the eye is.
 // ?lit = the old even inspection light. Costs nothing: same lights, same draws, only numbers.
-const LIT = { fill: 1, flash: 1, moon: 1.45 };
+const LIT = { fill: 1, flash: 1, moon: 1.45, wrap: 0.22 };
 export const NIGHT = {
   cockpit: { fill: 0.7, flash: 1.25, moon: 1.2 },
-  nose:    { fill: 0.25, flash: 1.5, moon: 0.7,
+  nose:    { fill: 0.25, flash: 1.5, wrap: 0.06, moon: 0.7,
     glow: [0xe8a038, 0.5, 1.2, [0.10, 0.20, -4.55]],     // sight lamp pooling on the bombsight head
     lamp: [0xe04824, 0.9, 2.2, [-0.25, 0.55, -3.95]] },  // dim red lamp behind the aimer's shoulder
-  aft:     { fill: 0.1, flash: 1.5, moon: 0.4,
+  aft:     { fill: 0.1, flash: 1.7, wrap: 0.06, moon: 0.4,
     glow: [0xe8a038, 0.7, 1.3, [-0.72, 1.32, 0.62]],     // warm dial glow on the wireless set
     lamp: [0xe0602a, 0.9, 1.25, [-0.50, 1.25, -0.62]] },  // the navigator's angle lamp over his table
   rear:    { fill: 0.55, flash: 1.4, moon: 1.1 },
@@ -159,7 +159,7 @@ export function create(ctx) {
   ctx.night = isLit ? { ...LIT } : { ...LIT, ...(NIGHT[ctx.view] || {}) };
   const qFill = parseFloat(new URLSearchParams(location.search).get('fill'));   // review: ?fill=0.3 tries a lighter/darker cabin
   if (Number.isFinite(qFill)) ctx.night.fill = qFill;
-  if (ctx.flashUniforms) ctx.flashUniforms.uFlashGain.value = ctx.night.flash;
+  if (ctx.flashUniforms) { ctx.flashUniforms.uFlashGain.value = ctx.night.flash; ctx.flashUniforms.uFlashWrap.value = ctx.night.wrap; }
   const loader = new THREE.TextureLoader();
 
   // Physical materials for nose/aft/rear + shared lightweight edge-frosted canopy glass + radio dial.
