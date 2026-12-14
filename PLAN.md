@@ -12,6 +12,7 @@ night, ending with the bomb run on a fictional industrial target. Same visual ba
 
 ## Status (overwrite every session; a new chat resumes from here)
 **Where we are (14 Dec):** S1–S3 DONE. **S4 (the run itself) started 14 Dec.** Aft bench with cabin smoke + dust: **21.2 ms** of 26 (was 20.6; "! restore drop" = one all-on phase read >25% faster than the median, i.e. noise, median used). Cockpit 15 ms.
+**S4 gate PASSED 14 Dec** (owner: "incredibly good"): whole `?run` warm on the phone, worst 10 s = **18.2 ms** of 26, locked 30. Left: NEON-013c bombs, early stutter fix (voices loaded one by one), polish.
 **S4 plan:** Claude: director + animatic (`?run`: the 3:45 from `src/scene/run-script.js`, runtime cuts between seats, directed camera with springy peek, subtitles, title/end cards). Neon in parallel: NEON-011 raid on a script (`ctx.raid`: town approaches from 12 km, cues), NEON-012 sound effects (`ctx.sound.fx`), NEON-013 bombs away (`ctx.drop`). Voices: owner makes them on the **ElevenLabs free plan** from Claude's sheet (credit "elevenlabs.io" on the end card). Gate: whole run warm on the phone, ≤ 26 ms throughout. Not in S4: fighter, corkscrew, flight home, mid-upper view.
 Only 4 men are ever on screen (pilot, engineer, nav, wireless op); rear-gunner camera is his eyes.
 Frame budget: steady 30 fps, every view <= 26 ms warm.
