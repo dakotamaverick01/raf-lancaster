@@ -72,9 +72,11 @@ void main() {
 
   vec3 col = base + fire * smoothstep(0.02, 0.12, g);
 
-  // Horizon fade into night haze so ground plane edge and 4 km far plane never pop.
-  float hFade = smoothstep(1860.0, 1120.0, dist) * smoothstep(3950.0, 3150.0, vWorldDist);
-  col = mix(vec3(0.006, 0.009, 0.015), col, hFade);
+  // Soft edge + radial fade over outer ~600 m to true black so the 3.8 km square never shows hard edges.
+  float edgeX = smoothstep(1900.0, 1300.0, abs(vLocalXZ.x));
+  float edgeZ = smoothstep(1900.0, 1300.0, abs(vLocalXZ.y));
+  float hFade = edgeX * edgeZ * smoothstep(1860.0, 1180.0, dist) * smoothstep(3950.0, 3150.0, vWorldDist);
+  col *= hFade;
 
   gl_FragColor = vec4(col, 1.0);
 }`;
@@ -93,7 +95,8 @@ void main() {
   vec3 wp = vec3(aP.x, aP.y, aP.z + uDrift);
   wp.z = mod(wp.z + ${HALF_GROUND.toFixed(1)}, ${GROUND_SIZE.toFixed(1)}) - ${HALF_GROUND.toFixed(1)};
   vec4 mv = modelViewMatrix * vec4(wp, 1.0);
-  float farFade = smoothstep(3950.0, 3150.0, length(mv.xyz));
+  float edgeFade = smoothstep(1860.0, 1260.0, length(wp.xz)) * smoothstep(1900.0, 1300.0, max(abs(wp.x), abs(wp.z)));
+  float farFade = smoothstep(3950.0, 3150.0, length(mv.xyz)) * edgeFade;
   mv.xy += position.xy * sz;
   gl_Position = projectionMatrix * mv;
 
@@ -131,7 +134,8 @@ void main() {
   vec3 wp = vec3(aP.x, aP.y, aP.z + uDrift);
   wp.z = mod(wp.z + ${HALF_GROUND.toFixed(1)}, ${GROUND_SIZE.toFixed(1)}) - ${HALF_GROUND.toFixed(1)};
   vec4 mv = modelViewMatrix * vec4(wp, 1.0);
-  vAlpha = aM.z * smoothstep(3950.0, 3150.0, length(mv.xyz));
+  float edgeFade = smoothstep(1860.0, 1260.0, length(wp.xz)) * smoothstep(1900.0, 1300.0, max(abs(wp.x), abs(wp.z)));
+  vAlpha = aM.z * smoothstep(3950.0, 3150.0, length(mv.xyz)) * edgeFade;
   float sway = sin(uTime * 0.45 + vPhase) * 28.0 * uv.y;
   mv.x += position.x * aP.w + sway;
   mv.y += position.y * aM.w;

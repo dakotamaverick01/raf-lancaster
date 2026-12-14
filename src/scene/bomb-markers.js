@@ -44,12 +44,15 @@ attribute vec4 aM; // x=phase, y=speed, z=size, w=warmMix
 uniform float uTime;
 varying float vTwinkle;
 varying float vWarm;
+varying float vEdge;
 void main() {
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
   float dist = max(80.0, -mv.z);
   float tw = 0.55 + 0.45 * sin(uTime * aM.y + aM.x) * sin(uTime * aM.y * 0.47 + aM.x * 1.9);
   vTwinkle = tw;
   vWarm = aM.w;
+  float edge = smoothstep(1850.0, 1250.0, length(position.xz)) * smoothstep(1900.0, 1300.0, max(abs(position.x), abs(position.z)));
+  vEdge = edge * smoothstep(3950.0, 3150.0, length(mv.xyz));
   gl_PointSize = clamp((aM.z * 900.0) / dist, 1.5, 9.0) * (0.75 + 0.35 * tw);
   gl_Position = projectionMatrix * mv;
 }`;
@@ -57,14 +60,16 @@ void main() {
 const INC_FS = /* glsl */ `
 varying float vTwinkle;
 varying float vWarm;
+varying float vEdge;
 void main() {
+  if (vEdge < 0.005) discard;
   vec2 d = (gl_PointCoord - 0.5) * 2.0;
   float r2 = dot(d, d);
   if (r2 > 1.0) discard;
   float mask = exp(-r2 * 4.5);
   vec3 mag = vec3(3.2, 3.0, 2.55);   // blinding magnesium white
   vec3 amb = vec3(3.6, 2.05, 0.65);  // warm amber incendiary
-  vec3 col = mix(mag, amb, vWarm) * (mask * (0.45 + 1.15 * vTwinkle));
+  vec3 col = mix(mag, amb, vWarm) * (mask * (0.45 + 1.15 * vTwinkle) * vEdge);
   gl_FragColor = vec4(col, 1.0);
 }`;
 
@@ -77,10 +82,12 @@ export function create(ctx) {
   root.name = 'bombMarkersGroup';
   (ctx.raidRoot || ctx.scene).add(root);
 
-  // 1. Target-indicator cascades (3 red, 3 green * load) + white parachute flares.
+  // 1. Target-indicator cascades (3 red, 3 green * load) + white parachute flares + up to 6 cued cascades.
   const cascadeCount = Math.max(2, Math.round(CASCADES_BASE * load));
   const flareCount = Math.max(1, Math.round(3 * Math.min(load, 1.5)));
-  const maxQuads = cascadeCount * (1 + SPARKS_PER + 1) + flareCount * 2;
+  const MAX_CUES = 6;
+  const CUE_SPARKS = 36;
+  const maxQuads = cascadeCount * (1 + SPARKS_PER + 1) + flareCount * 2 + MAX_CUES * (2 + CUE_SPARKS);
 
   const qGeo = new THREE.InstancedBufferGeometry();
   qGeo.setIndex([0, 1, 2, 0, 2, 3]);
@@ -132,6 +139,37 @@ export function create(ctx) {
       })),
     };
   });
+
+  // Cued target-indicator cascades (ctx.raid.markers('red' | 'green')): burst ~1,200 m above aiming point.
+  const cueCascades = Array.from({ length: MAX_CUES }, () => ({
+    on: false, age: 0, life: 22, isRed: true, x: 20, z: -840, topY: gY + 1200,
+    sparks: Array.from({ length: CUE_SPARKS }, () => ({
+      ang: rand() * Math.PI * 2,
+      spd: 28 + rand() * 95,
+      fall: 55 + rand() * 95,
+      delay: rand() * 0.45,
+      sz: 24 + rand() * 26,
+    })),
+  }));
+  let cueIdx = 0;
+  let cueSeq = 0;
+
+  if (ctx.raid?._hooks) {
+    ctx.raid._hooks.markers = (colour) => {
+      const c = cueCascades[cueIdx];
+      cueIdx = (cueIdx + 1) % MAX_CUES;
+      const isRed = colour !== 'green';
+      const spreadX = isRed ? -460 + (cueSeq % 2) * 90 : 320 - (cueSeq % 2) * 80;
+      cueSeq++;
+      c.on = true;
+      c.age = 0;
+      c.life = 22;
+      c.isRed = isRed;
+      c.x = 20 + spreadX + (rand() - 0.5) * 60;
+      c.z = -840 + (rand() - 0.5) * 80;
+      c.topY = gY + 1850 + rand() * 120; // ~+900 m, cleanly in dark sky above the horizon glow band
+    };
+  }
 
   const flares = Array.from({ length: flareCount }, (_, i) => ({
     x: (i - (flareCount - 1) * 0.5) * 260 + (rand() - 0.5) * 90,
@@ -228,6 +266,60 @@ export function create(ctx) {
           pArr[si] = sx; pArr[si + 1] = sy; pArr[si + 2] = sz; pArr[si + 3] = sp.sz * (1 - age * 0.45);
           cArr[si] = cr; cArr[si + 1] = cg; cArr[si + 2] = cb; cArr[si + 3] = (1 - age) * 1.35;
           n++;
+        }
+      }
+
+      // Cued target-indicator cascades bursting high (~1,200 m+ above aiming point) and dripping down.
+      const tr = ctx.raid ? ctx.raid.travel : 0;
+      const emitCueQuad = (lx, ly, lz, sz, cr, cg, cb, a) => {
+        const dz = lz - tr;
+        const dist = Math.hypot(lx, ly, dz);
+        let px = lx, py = ly, pz = lz, ps = sz;
+        if (dist > 2800) {
+          const s = 2800 / dist;
+          px = lx * s;
+          py = ly * s;
+          pz = tr + dz * s;
+          ps = sz * Math.max(0.6, s);
+        }
+        const idx = n * 4;
+        pArr[idx] = px; pArr[idx + 1] = py; pArr[idx + 2] = pz; pArr[idx + 3] = ps;
+        cArr[idx] = cr; cArr[idx + 1] = cg; cArr[idx + 2] = cb; cArr[idx + 3] = a;
+        n++;
+      };
+
+      for (let i = 0; i < cueCascades.length; i++) {
+        const c = cueCascades[i];
+        if (!c.on) continue;
+        c.age += dt;
+        if (c.age >= c.life) { c.on = false; continue; }
+        const u = c.age / c.life;
+        const fade = Math.min(1, c.age / 0.25) * (1 - Math.max(0, (u - 0.72) / 0.28));
+        const cr = c.isRed ? 6.4 : 0.28;
+        const cg = c.isRed ? 0.28 : 6.2;
+        const cb = c.isRed ? 0.12 : 0.85;
+
+        // Bursting main head dripping slowly down
+        const headY = Math.max(gY + 24, c.topY - c.age * 36);
+        const flashPop = Math.exp(-c.age * 2.2) * 1.6;
+        emitCueQuad(c.x, headY, c.z, 120 + flashPop * 80, cr, cg, cb, (1.8 + flashPop) * fade);
+
+        // Ground burn pool lighting up beneath the cascade
+        const poolI = Math.min(1, c.age / 4.0) * fade;
+        if (poolI > 0.02) {
+          emitCueQuad(c.x, gY + 18, c.z, 160, cr, cg, cb, 0.8 * poolI);
+        }
+
+        // Dripping chandelier sparks fanning out and falling
+        for (let j = 0; j < c.sparks.length; j++) {
+          const sp = c.sparks[j];
+          const sa = c.age - sp.delay;
+          if (sa <= 0) continue;
+          const su = Math.min(1, sa / 10.0);
+          const sx = c.x + Math.cos(sp.ang) * sp.spd * (0.45 + su * 2.6);
+          const sz = c.z + Math.sin(sp.ang) * sp.spd * (0.45 + su * 2.6);
+          const sy = Math.max(gY + 8, headY + 22 - sa * 24 - su * su * sp.fall * 4.4);
+          emitCueQuad(sx, sy, sz, sp.sz * (1.35 - su * 0.45), cr, cg, cb, (1.75 - su * 0.7) * fade);
         }
       }
 

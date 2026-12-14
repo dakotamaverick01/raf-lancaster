@@ -1,8 +1,8 @@
-// Raid script control panel (ctx.raid) and far-town horizon stand-in (NEON-011).
+// Raid script control panel (ctx.raid) and far-town horizon stand-in (NEON-011 / NEON-011b).
 // Owns ctx.raidRoot (moved/rotated around the aircraft at world origin) so ground, fires,
 // smoke, markers, incendiaries, searchlights, flak and tracers move as one town.
-// Beyond ~3.2 km, a 2-draw half-res GLOW_LAYER stand-in (glowing city smudge + distant beams)
-// cross-fades smoothly over ~1.2 km so the town is visible from 12 km out with zero pop.
+// Beyond ~3.1 km, a 2-draw half-res GLOW_LAYER stand-in (flat 8:1 horizon fire band + distant
+// searchlights) cross-fades smoothly over ~1.2 km so the town is visible from 12 km out with zero pop.
 import * as THREE from 'three';
 import { GLOW_LAYER, setGlowAdditive } from '../core/glow.js';
 
@@ -12,6 +12,7 @@ const WORKS_Z = -920;
 const PROXY_DIST = 3200;
 const FADE_NEAR = 3100;
 const FADE_FAR = 4300;
+const CONE_DURATION = 26;
 
 const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
 const sstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -33,28 +34,28 @@ void main() {
   float x = (vUv.x - 0.5) * 2.0;
   float y = vUv.y;
 
-  // Burning city firelight + illuminated low smoke/haze canopy rising above the horizon line.
-  // vUv.y = 0 is GROUND_Y (-950 m); vUv.y ~ 0.36 is aircraft horizon (y=0); rises to +1700 m.
-  float horiz = smoothstep(0.02, 0.26, y) * smoothstep(1.0, 0.24, y);
-  float spread = exp(-x * x * 2.2);
-  float wideHaze = exp(-x * x * 0.95) * smoothstep(0.04, 0.30, y) * pow(clamp(1.0 - max(0.0, y - 0.28) / 0.72, 0.0, 1.0), 1.45);
+  // Wide, low, flat horizontal band hugging the horizon (no round dome).
+  // Soft taper at left/right edges, brightest along its lower horizon strip, fading up into lit smoke.
+  float edgeX = smoothstep(1.0, 0.22, abs(x));
+  float horizLine = exp(-pow((y - 0.20) * 6.8, 2.0)) * smoothstep(0.0, 0.14, y);
+  float lowBand = smoothstep(0.02, 0.18, y) * pow(clamp(1.0 - max(0.0, y - 0.18) / 0.82, 0.0, 1.0), 2.1);
 
-  // Main fire clusters (BLAZE_A, WORKS_CENTER, BLAZE_B) reflecting off low smoke canopy.
-  float f1 = exp(-pow((x + 0.28) * 3.2, 2.0) - pow((y - 0.38) * 4.2, 2.0)) * (0.86 + 0.14 * sin(uTime * 2.4 + 0.7));
-  float f2 = exp(-pow((x - 0.02) * 2.7, 2.0) - pow((y - 0.36) * 4.0, 2.0)) * (0.86 + 0.14 * sin(uTime * 1.9 + 2.1));
-  float f3 = exp(-pow((x - 0.30) * 3.4, 2.0) - pow((y - 0.37) * 4.4, 2.0)) * (0.86 + 0.14 * sin(uTime * 2.8 + 4.3));
-  float band = exp(-pow((y - 0.34) * 3.8, 2.0)) * spread * (0.80 + 0.20 * sin(uTime * 1.5 + x * 8.0));
+  // Subtle horizontal fire-district irregularity along the horizon (no circular blobs).
+  float undul = 0.78 + 0.14 * sin(x * 7.5 + 0.6) + 0.08 * cos(x * 15.0 - uTime * 1.4);
+  float flick = 0.90 + 0.10 * sin(uTime * 2.2 + x * 11.0) * cos(uTime * 1.3 - x * 6.0);
+  float smoke = 0.82 + 0.18 * sin(x * 14.0 + uTime * 0.35) * cos(y * 7.0 - uTime * 0.45);
 
-  float core = clamp(f1 * 0.95 + f2 * 1.15 + f3 * 0.85 + band * 0.75, 0.0, 1.5);
-  float haze = wideHaze * (0.62 + 0.38 * horiz);
+  float lineI = horizLine * edgeX * undul * flick;
+  float hazeI = lowBand * edgeX * (0.72 + 0.28 * undul) * smoke;
 
-  vec3 crimson = vec3(1.05, 0.13, 0.015);
-  vec3 orange  = vec3(2.25, 0.48, 0.045);
-  vec3 hot     = vec3(2.80, 1.05, 0.18);
+  // Deep crimson lit smoke above, dull-to-bright fire orange hugging the horizon line.
+  vec3 crimson = vec3(1.15, 0.16, 0.018);
+  vec3 orange  = vec3(2.85, 0.72, 0.075);
+  vec3 ember   = vec3(3.40, 1.35, 0.24);
 
-  vec3 col = crimson * (haze * 0.85) + orange * (core * 0.56) + hot * pow(clamp(core - 0.50, 0.0, 1.0), 1.6) * 0.42;
-  float smoke = 0.72 + 0.28 * sin(x * 11.0 + uTime * 0.35) * cos(y * 8.0 - uTime * 0.55);
-  col *= smoke * uFade * (0.72 + 0.28 * uLevel);
+  vec3 col = crimson * (hazeI * 0.75) + orange * (lineI * 1.05) + ember * (lineI * lineI * 0.42);
+  // Clearly readable at 12 km (level 0.15) without blowing out to white at 5 km (level 0.6).
+  col *= uFade * (1.05 + 0.35 * uLevel);
 
   if (col.r + col.g + col.b < 0.002) discard;
   gl_FragColor = vec4(col, 0.0);
@@ -76,7 +77,7 @@ varying vec2 vUv;
 void main() {
   float x = (vUv.x - 0.5) * 2.0;
   float y = vUv.y;
-  float vFade = smoothstep(0.0, 0.06, y) * smoothstep(1.0, 0.16, y) * pow(max(0.0, 1.0 - y), 0.48);
+  float vFade = smoothstep(0.0, 0.06, y) * smoothstep(1.0, 0.14, y) * pow(max(0.0, 1.0 - y), 0.52);
   float edgeX = smoothstep(1.0, 0.78, abs(x));
   if (vFade * edgeX < 0.002) discard;
 
@@ -89,23 +90,23 @@ void main() {
     if (vis < 0.005) continue;
 
     float seed = fract(sin(fi * 78.233 + 12.9898) * 43758.5453);
-    float bx = mix(-0.56, 0.56, fract(fi * 0.381966 + 0.17));
+    float bx = mix(-0.62, 0.62, fract(fi * 0.381966 + 0.17));
     float sway = sin(uTime * (spd * (0.7 + 0.6 * seed)) + fi * 1.93) * (0.24 + 0.28 * uLevel);
-    float tilt = (bx * 0.42) + (seed - 0.5) * 0.48 + sway;
+    float tilt = (bx * 0.38) + (seed - 0.5) * 0.44 + sway;
 
     float cx = bx + tilt * y;
-    float halfW = mix(0.011, 0.048, y);
+    float halfW = mix(0.008, 0.036, y);
     float d = abs(x - cx) / halfW;
     if (d > 2.8) continue;
 
-    float beam = exp(-d * d * 2.4) * vFade;
-    float src = exp(-pow((x - bx) * 36.0, 2.0) - pow((y - 0.04) * 28.0, 2.0)) * 0.9;
+    float beam = exp(-d * d * 2.5) * vFade;
+    float src = exp(-pow((x - bx) * 42.0, 2.0) - pow((y - 0.035) * 28.0, 2.0)) * 0.75;
     float isMaster = i == 0 ? 1.0 : 0.0;
     vec3 bCol = mix(vec3(0.68, 0.92, 1.48), vec3(1.05, 1.28, 1.80), isMaster);
-    sum += bCol * ((beam * (0.58 + 0.38 * isMaster) + src) * vis);
+    sum += bCol * ((beam * (0.56 + 0.36 * isMaster) + src) * vis);
   }
 
-  vec3 col = sum * edgeX * uFade * (0.85 + 0.65 * uLevel);
+  vec3 col = sum * edgeX * uFade * (0.88 + 0.55 * uLevel);
   if (col.r + col.g + col.b < 0.002) discard;
   gl_FragColor = vec4(col, 0.0);
 }`;
@@ -119,6 +120,13 @@ export function create(ctx) {
   let travel = 0;
   let turn = 0;
   let level = 1;
+
+  const coneState = {
+    active: false,
+    t: 0,
+    done: false,
+    hitPending: false,
+  };
 
   // Internal hook registry so bomb-* modules register cue handlers cleanly.
   const hooks = {
@@ -174,6 +182,7 @@ export function create(ctx) {
     get travel() { return travel; },
     get turn() { return turn; },
     get level() { return level; },
+    _cone: coneState,
     _hooks: hooks,
 
     setTravel(metres) {
@@ -191,6 +200,10 @@ export function create(ctx) {
       hooks.markers?.(colour === 'green' ? 'green' : 'red');
     },
     cone() {
+      coneState.active = true;
+      coneState.t = 0;
+      coneState.done = false;
+      coneState.hitPending = true;
       hooks.cone?.();
     },
     closeBurst(side) {
@@ -240,17 +253,18 @@ export function create(ctx) {
     farGroup.position.set(px, py, pz);
     farGroup.lookAt(0, py, 0);
 
-    // Perspective-accurate angular size: fire-lit smoke canopy rises ~2.6 km above ground, beams ~4.2 km.
+    // Flat ~8:1 horizon fire band hugging the apparent horizon line + tall searchlight beams rising above it.
     const scale = PROXY_DIST * invD;
-    const glowW = 4600 * scale;
-    const glowH = 2650 * scale;
+    const glowW = 10400 * scale;
+    const glowH = 1300 * scale;
+    const horizLift = 1120 * scale;
     farGlowMesh.scale.set(glowW, glowH, 1);
-    farGlowMesh.position.set(0, glowH * 0.5, 0);
+    farGlowMesh.position.set(0, horizLift + glowH * 0.34, 0);
 
-    const beamW = 3600 * scale;
-    const beamH = 4200 * scale;
+    const beamW = 6800 * scale;
+    const beamH = 3800 * scale;
     farBeamsMesh.scale.set(beamW, beamH, 1);
-    farBeamsMesh.position.set(0, beamH * 0.5, 18);
+    farBeamsMesh.position.set(0, horizLift + beamH * 0.46, 18);
 
     farGlowMat.uniforms.uTime.value = t;
     farGlowMat.uniforms.uFade.value = fade;
@@ -264,6 +278,14 @@ export function create(ctx) {
   return {
     update(dt, t) {
       updateFarStandin(t);
+
+      if (coneState.active) {
+        coneState.t += dt;
+        if (coneState.t >= CONE_DURATION) {
+          coneState.active = false;
+          coneState.done = true;
+        }
+      }
 
       if (testAction && ctx.started) {
         testElapsed += dt;
