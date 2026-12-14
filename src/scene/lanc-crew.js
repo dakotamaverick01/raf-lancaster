@@ -93,6 +93,8 @@ export function create(ctx) {
 
   ctx.crew = Object.freeze({ group, men });
 
+  let lodView = null;
+  const OCC_LAYER = 3;   // glow.js OCCLUDER_LAYER
   function updateLod() {
     const camPos = ctx.camera.position;
     const order = men.map((m, i) => ({ i, d: m.holder.position.distanceToSquared(camPos) }))
@@ -105,7 +107,9 @@ export function create(ctx) {
         m.nearMesh.visible = isNear;
         m.farMesh.visible = true;
         m.farMesh.castShadow = isNear;
+        const occ = m.farMesh.layers.isEnabled(OCC_LAYER);
         m.farMesh.layers.set(isNear ? SHADOW_LAYER : 0);
+        if (occ) m.farMesh.layers.enable(OCC_LAYER);   // keep the glow-occluder tag (glow.js)
       }
     }
   }
@@ -186,6 +190,9 @@ export function create(ctx) {
   return {
     update(dt) {
       if (!ready || !men.length) return;
+      // The nearest men get the detailed mesh and cast shadows: re-pick at every cut (review 14 Dec: picked once
+      // at load from the cockpit, so the wireless operator stayed low-detail right by the lens in the cabin).
+      if (ctx.view !== lodView) { lodView = ctx.view; updateLod(); }
       // Gentle periodic flak bump so flinch + camera shudder exercise in NEON-001.
       if (!ctx.flashControlled && ctx.motion) {
         bumpTimer -= dt;

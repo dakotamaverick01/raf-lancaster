@@ -77,13 +77,23 @@ export function cutBoxes(root, cuts = CUTS) {
 }
 
 export function loadProps(ctx, group, loader) {
-  return PROPS.map((p) =>
-    loader.loadAsync(p.file).then((gltf) => {
-      const root = gltf.scene;
+  // A prop used more than once (crew panel x4, fuse box x2) loads and decodes once; the repeats are clones that
+  // share its geometry, textures and material (review 14 Dec). Repeats of one file share the same glow.
+  const cache = new Map();
+  return PROPS.map((p) => {
+    const first = !cache.has(p.file);
+    if (first) cache.set(p.file, loader.loadAsync(p.file).then((gltf) => { prep(gltf.scene, p); return gltf.scene; }));
+    return cache.get(p.file).then((tpl) => {
+      const root = first ? tpl : tpl.clone();
       root.name = p.name;
       root.scale.setScalar(p.scale);
       root.position.set(...p.pos);
       root.rotation.y = p.rotY || 0;
+      group.add(root);
+    }).catch((err) => console.error(`[lanc-cockpit] Failed to load ${p.file}:`, err));
+  });
+
+  function prep(root, p) {
       root.traverse((obj) => {
         if (!obj.isMesh) return;
         const mat = obj.material;
@@ -101,6 +111,5 @@ export function loadProps(ctx, group, loader) {
         obj.castShadow = false;
         obj.receiveShadow = true;
       });
-      group.add(root);
-    }).catch((err) => console.error(`[lanc-cockpit] Failed to load ${p.file}:`, err)));
+  }
 }
