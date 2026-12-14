@@ -91,7 +91,7 @@ export const LOOK = {
 export const PULL = [[63.5, 66.5], [87, 90.5], [108.5, 111], [136.5, 138.5], [153, 156.5], [173.5, 176], [188, 191]];
 
 export const CUES = [
-  [44, 'fx.loop.wind.on'], [65, 'fx.loop.wind.off'],
+  [44, 'fx.loop.wind.on'], [46, 'turretFx.window'], [65, 'fx.loop.wind.off'],
   [66, 'raid.markers.red'], [70, 'raid.markers.green'], [84, 'raid.markers.green'],
   [88, 'raid.cone'],
   [119.7, 'fx.doorsOpen'], [122, 'fx.loop.sight.on'],

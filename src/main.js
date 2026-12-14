@@ -12,6 +12,7 @@ import * as lancKit from './scene/lanc-kit.js';
 import * as lancNose from './scene/lanc-nose.js';
 import * as lancAft from './scene/lanc-aft.js';
 import * as lancAir from './scene/lanc-air.js';
+import * as turretAir from './scene/turret-air.js';
 import * as motion from './scene/motion.js';
 import * as shake from './scene/shake.js';
 import * as bombRaid from './scene/bomb-raid.js';
@@ -94,6 +95,7 @@ const SCENE_MODULES = [
   ['lanc-kit', lancKit],
   ['lanc-nose', lancNose],
   ['lanc-air', lancAir],
+  ['turret-air', turretAir],
   ['lanc-crew', lancCrew],
   ['motion', motion],
   ['shake', shake],
@@ -165,6 +167,8 @@ function frame(now) {
       yaw = ty; pitch = tp; vy = vp = 0; ctx.look.moving = 0;
     }
     ctx.look.yaw = yaw; ctx.look.pitch = pitch; ctx.look.turret = turret;
+    // The turret model (NEON-014) swings with the gunner's view: same angle, measured from straight back.
+    if (turret) ctx.rearTurret?.setYaw?.(s.yaw - lancInside.VIEWS.rear.yaw + yaw);
     ctx.camera.position.set(s.x, s.y, s.z);
     ctx.camera.rotation.set(s.pitch + pitch + shake * Math.sin(t * 71), s.yaw + yaw + shake * Math.sin(t * 53 + 1), 0);
   } else {

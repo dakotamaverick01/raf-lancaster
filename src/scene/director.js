@@ -82,6 +82,7 @@ export function create(ctx) {
         if (a === 'loop') ctx.sound.fx.loop?.(b, c === 'on');
         else ctx.sound.fx.play?.(a, b ? { pan: b === 'left' ? -0.6 : b === 'right' ? 0.6 : 0 } : {});
       } else if (sys === 'drop' && ctx.drop?.[a]) ctx.drop[a]();
+      else if (sys === 'turretFx' && ctx.turretFx?.[a]) ctx.turretFx[a]();
     } catch (e) { console.warn('cue', what, e); }
   }
 
