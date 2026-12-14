@@ -206,7 +206,10 @@ export function create(ctx) {
         m.holder.getWorldPosition(_sphere.center);
         _sphere.center.y += 0.6;
         // In the nose view the camera IS the bomb aimer (looking through the Mk XIV sight): never draw him there.
-        const seen = !(m.seat === 'Bomb Aimer' && ctx.view === 'nose') && _frustum.intersectsSphere(_sphere);
+        // Same for the rear gunner in the rear view (14 Dec: drawn around the camera, his body blacked out the
+        // searchlights and fires in the glow pass, which draws both sides of every face).
+        const own = (m.seat === 'Bomb Aimer' && ctx.view === 'nose') || (m.seat === 'Rear Gunner' && ctx.view === 'rear');
+        const seen = !own && _frustum.intersectsSphere(_sphere);
         m.holder.visible = seen;
         m.banked = (m.banked || 0) + dt;
         if (!seen) continue;
