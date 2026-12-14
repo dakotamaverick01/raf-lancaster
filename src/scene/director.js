@@ -83,6 +83,7 @@ export function create(ctx) {
         else ctx.sound.fx.play?.(a, b ? { pan: b === 'left' ? -0.6 : b === 'right' ? 0.6 : 0 } : {});
       } else if (sys === 'drop' && ctx.drop?.[a]) ctx.drop[a]();
       else if (sys === 'turretFx' && ctx.turretFx?.[a]) ctx.turretFx[a]();
+      else if (sys === 'sound' && ctx.sound?.[a]) ctx.sound[a](Number(b), Number(c));
     } catch (e) { console.warn('cue', what, e); }
   }
 
@@ -114,9 +115,14 @@ export function create(ctx) {
       if (i !== shotI) cut(i);
       const shot = SHOTS[i], seat = VIEWS[shot.view];
       const [dy, dp] = camKeys(shot.cam, t);
-      let lift = 0;
-      if (shot.lift && t > shot.lift) { const u = t - shot.lift; lift = 0.22 * Math.min(1, u / 0.5) * Math.exp(-Math.max(0, u - 0.5) / 2.5); }
-      Object.assign(ctx.shot, { x: seat.x, y: seat.y + lift, z: seat.z, yaw: seat.yaw + dy, pitch: seat.pitch + dp });
+      // Bombs gone: the plane, 4 tons lighter, leaps up (stronger 14 Dec: a sharp rise and a nose-up kick).
+      let lift = 0, kick = 0;
+      if (shot.lift && t > shot.lift) {
+        const u = t - shot.lift;
+        lift = 0.5 * Math.min(1, u / 0.3) * Math.exp(-Math.max(0, u - 0.3) / 2.2);
+        kick = 0.06 * Math.sin(Math.min(1, u / 0.35) * Math.PI * 0.5) * Math.exp(-u / 1.4);
+      }
+      Object.assign(ctx.shot, { x: seat.x, y: seat.y + lift, z: seat.z, yaw: seat.yaw + dy, pitch: seat.pitch + dp + kick });
 
       ctx.shot.pull = PULL.some(([a, b]) => t >= a && t < b);
 

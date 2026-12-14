@@ -17,13 +17,13 @@ export const SHOTS = [
   { at: 125, view: 'nose',    cam: [[125, 0, -0.1], [155, 0.02, -0.16]] },          // 7 left, left... steady
   { at: 155, view: 'nose',    cam: [[155, 0.02, -0.16], [160, 0.0, -0.26]], lift: 155.4 }, // 8 bombs gone
   { at: 160, view: 'cockpit', cam: [[160, 0, -0.03], [176, 0.02, -0.05], [180, -0.25, -0.02]] }, // 9 hold her for the photo
-  { at: 180, view: 'rear',    cam: [[180, 0, -0.16], [215, 0, -0.3]] },       // 10 the city burns behind
+  { at: 180, view: 'rear',    cam: [[180, 0, -0.16], [192, 0.05, -0.2], [215, 0.3, -0.3]] },  // the turret drifts round to the city       // 10 the city burns behind
 ];
 
 // Black overlay: [time, opacity] keys (eased). Titles: [from, to, text, kind].
 export const BLACK = [[0, 1], [8, 1], [10.5, 0], [207, 0], [215, 1], [LENGTH, 1]];
 export const CARDS = [
-  [2, 7.5, 'Tonight’s target: RUDD', 'title'],
+  [2, 7.5, 'RAF Lancaster PB164\nOver Germany\nNovember 1944', 'title'],
   [216, 224, 'Bomber Command lost 55,573 aircrew.\nTheir average age was 22.', 'end'],
 ];
 
@@ -100,4 +100,5 @@ export const CUES = [
   [166, 'fx.photo'], [175, 'raid.photoflash'],
   [178, 'fx.doorsClose'],
   [180, 'fx.loop.wind.on'],
+  [203, 'sound.fade.18.11'],   // the engines fade away under the closing black
 ];

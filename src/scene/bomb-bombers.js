@@ -212,7 +212,7 @@ export function create(ctx) {
 
         if (isScriptCone) {
           // Ahead and ~22 deg left, cleanly above the horizon glow (matches run-script.js beat 5).
-          const bx = -78, by = 44, bz = -195;
+          const bx = -62, by = 44, bz = -195; // -62: clear of the canopy strut (visual pass 14 Dec)
           if (cone?.done) {
             x = bx; y = -1200; z = bz; sc = 0;
           } else if (cone?.active) {
